@@ -37,8 +37,10 @@ EPOCAS_TREINO = 5
 # Parâmetros do modelo de golos (afinados no backtesting; ver CLAUDE.md).
 MODELO = {
     "xi": 0.0019,          # decaimento temporal por dia (meia-vida ≈ 1 ano)
-    "reg_forca": 2.0,      # penalização L2 das forças de ataque/defesa
+    "reg_forca": 6.0,      # penalização L2 das forças de ataque/defesa
+    "esticar": 1.2,        # compensa o encolhimento das forças (calibração dos favoritos)
     "reg_parte": 15.0,     # penalização L2 dos desvios por parte (encolhe para a média da liga)
+    "peso_remates": 0.3,   # peso do xG / remates à baliza no alvo do treino (0 = só golos)
     "prior_novo_ataque": -0.20,   # força inicial de equipas promovidas
     "prior_novo_defesa": -0.15,
     "max_golos_parte": 10,

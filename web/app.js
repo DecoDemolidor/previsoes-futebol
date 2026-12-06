@@ -17,7 +17,10 @@ const fN = (x, d = 2) => (x == null || isNaN(x) ? "—" : nf(d).format(x));
 const fPct = (p) => (p == null ? "—" : nf(1).format(p * 100) + "%");
 const fOdd = (p) => (p > 0.0005 ? nf(2).format(1 / p) : "—");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const dataLonga = (iso) => new Date(iso).toLocaleDateString("pt-PT", { timeZone: FUSO, weekday: "long", day: "numeric", month: "long" });
+const dataLonga = (iso) => {
+  const s = new Date(iso).toLocaleDateString("pt-PT", { timeZone: FUSO, weekday: "long", day: "numeric", month: "long" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-PT", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
 const dataHora = (iso) => new Date(iso).toLocaleString("pt-PT", { timeZone: FUSO, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const classeProb = (p) => (p >= LIMIARES.muitoAlta ? "muito-alta" : p >= LIMIARES.alta ? "alta" : "");

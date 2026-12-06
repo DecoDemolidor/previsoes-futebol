@@ -40,6 +40,7 @@ class ModeloLiga:
     novas: set[str] = field(default_factory=set)
     data_treino: str = ""
     n_jogos: int = 0
+    esticar: float = 1.0
 
     def _idx(self, eq: str):
         return self.equipas.index(eq) if eq in self.equipas else None
@@ -56,11 +57,12 @@ class ModeloLiga:
         """Golos esperados por parte: {'l1','m1','l2','m2','rho1','rho2'}."""
         Ac, Dc, ac, dc = self._forca(casa)
         Af, Df, af, df = self._forca(fora)
+        e = self.esticar  # corrige o encolhimento das forças pela regularização (afinado no backtesting)
         out = {}
         for p, s in ((1, 1.0), (2, -1.0)):
             k = p - 1
-            out[f"l{p}"] = float(np.exp(self.alfa[k] + self.gama[k] + Ac + s * ac - Df - s * df))
-            out[f"m{p}"] = float(np.exp(self.alfa[k] + Af + s * af - Dc - s * dc))
+            out[f"l{p}"] = float(np.exp(self.alfa[k] + self.gama[k] + e * (Ac + s * ac - Df - s * df)))
+            out[f"m{p}"] = float(np.exp(self.alfa[k] + e * (Af + s * af - Dc - s * dc)))
             out[f"rho{p}"] = float(self.rho[k])
         return out
 
@@ -97,6 +99,26 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
     ya1 = j["int_fora"].to_numpy(float)
     yh2 = np.clip(j["golos_casa"].to_numpy(float) - yh1, 0, None)
     ya2 = np.clip(j["golos_fora"].to_numpy(float) - ya1, 0, None)
+    golos_reais = (yh1, ya1, yh2, ya2)  # a correção de Dixon-Coles usa sempre os golos reais
+
+    # Alvo "suavizado": mistura os golos com uma medida menos aleatória da qualidade das
+    # oportunidades (xG quando existe; senão remates à baliza × taxa de conversão da liga).
+    ws = p.get("peso_remates", 0.0)
+    if ws > 0 and {"rb_casa", "rb_fora"} <= set(j.columns):
+        gh, ga = yh1 + yh2, ya1 + ya2
+        sh, sa = j["rb_casa"].to_numpy(float), j["rb_fora"].to_numpy(float)
+        ok = np.isfinite(sh) & np.isfinite(sa)
+        if ok.sum() > 50:
+            conv = np.sum(w[ok] * (gh[ok] + ga[ok])) / max(np.sum(w[ok] * (sh[ok] + sa[ok])), 1e-9)
+            xh = j["xg_casa"].to_numpy(float) if "xg_casa" in j else np.full(len(j), np.nan)
+            xa = j["xg_fora"].to_numpy(float) if "xg_fora" in j else np.full(len(j), np.nan)
+            ph = np.where(np.isfinite(xh), xh, conv * sh)
+            pa = np.where(np.isfinite(xa), xa, conv * sa)
+            val = np.isfinite(ph) & np.isfinite(pa)
+            f1 = np.sum(w * (yh1 + ya1)) / max(np.sum(w * (gh + ga)), 1e-9)  # fração dos golos na 1.ª parte
+            mix = lambda y, prox, fr: np.where(val, (1 - ws) * y + ws * np.nan_to_num(prox) * fr, y)
+            yh1, ya1 = mix(yh1, ph, f1), mix(ya1, pa, f1)
+            yh2, ya2 = mix(yh2, ph, 1 - f1), mix(ya2, pa, 1 - f1)
 
     novas = set(novas or ())
     mA = np.array([p["prior_novo_ataque"] if e in novas else 0.0 for e in equipas])
@@ -140,7 +162,8 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
 
     # Correção de Dixon-Coles para cada parte, com as taxas já ajustadas.
     rho = np.zeros(2)
-    for k, s, yh, ya in ((0, 1.0, yh1, ya1), (1, -1.0, yh2, ya2)):
+    r_h1, r_a1, r_h2, r_a2 = golos_reais
+    for k, s, yh, ya in ((0, 1.0, r_h1, r_a1), (1, -1.0, r_h2, r_a2)):
         l = np.exp(al[k] + ga[k] + A[hi] + s * a[hi] - D[ai] - s * d[ai])
         m = np.exp(al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi])
         baixo = (yh <= 1) & (ya <= 1)
@@ -158,7 +181,7 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
     for e, i in pos.items():
         peso[e] = float(w[hi == i].sum() + w[ai == i].sum())
     return ModeloLiga(liga, equipas, A, D, a, d, al, ga, rho, peso, novas,
-                      str(pd.Timestamp(ate).date()), len(j))
+                      str(pd.Timestamp(ate).date()), len(j), p.get("esticar", 1.0))
 
 
 def equipas_novas(jogos: pd.DataFrame, epoca_atual: str) -> set[str]:

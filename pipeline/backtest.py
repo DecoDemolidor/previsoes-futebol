@@ -54,6 +54,11 @@ def _resultado(hg, ag, hh, ah):
     return out
 
 
+def _odds_validas(odds) -> bool:
+    o = np.asarray(odds, float)
+    return bool(np.all(np.isfinite(o)) and np.all(o > 1.0))
+
+
 def _sem_margem(odds):
     """Probabilidades implícitas sem margem (normalização proporcional)."""
     inv = 1.0 / np.asarray(odds, float)
@@ -98,7 +103,7 @@ def correr(ligas, epocas_teste, params=None, verbose=True):
             if teste.empty:
                 continue
             novas = equipas_novas(hist, ep)
-            semanas = teste["data"].dt.to_period("W-MON")
+            semanas = teste["data"].dt.tz_localize(None).dt.to_period("W-MON")
             for sem, bloco in teste.groupby(semanas):
                 inicio = bloco["data"].min().normalize()
                 treino = hist[hist["epoca"].isin(config.epocas_ate(ep, config.EPOCAS_TREINO))]
@@ -116,9 +121,9 @@ def correr(ligas, epocas_teste, params=None, verbose=True):
                              "golos": {"1p": (r["int_casa"], r["int_fora"]),
                                        "2p": (r["golos_casa"] - r["int_casa"], r["golos_fora"] - r["int_fora"]),
                                        "jogo": (r["golos_casa"], r["golos_fora"])}}
-                    if not np.isnan([r["fecho_1"], r["fecho_x"], r["fecho_2"]]).any():
+                    if _odds_validas([r["fecho_1"], r["fecho_x"], r["fecho_2"]]):
                         linha["mercado_1x2_jogo"] = _sem_margem([r["fecho_1"], r["fecho_x"], r["fecho_2"]])
-                    if not np.isnan([r["fecho_over25"], r["fecho_under25"]]).any():
+                    if _odds_validas([r["fecho_over25"], r["fecho_under25"]]):
                         linha["mercado_ou2.5_jogo"] = _sem_margem([r["fecho_over25"], r["fecho_under25"]])
                     linhas.append(linha)
         if verbose:
@@ -232,7 +237,8 @@ def main():
               f"| mercado {m['1x2_jogo']['odds_fecho']['log_loss']:.4f}")
     if not a.sem_relatorio:
         config.PASTA_RELATORIOS.mkdir(exist_ok=True)
-        params_tot = {**{k: config.MODELO[k] for k in ("xi", "reg_forca", "reg_parte")}, **params}
+        params_tot = {**{k: config.MODELO[k] for k in ("xi", "reg_forca", "reg_parte", "peso_remates", "esticar")},
+                      **params}
         (config.PASTA_RELATORIOS / "backtest.json").write_text(
             json.dumps({"gerado_em": datetime.now().isoformat(timespec="seconds"), "ligas": ligas,
                         "epocas": epocas, "parametros": params_tot, **res}, ensure_ascii=False, indent=1),
