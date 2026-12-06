@@ -4,6 +4,7 @@ cd /d "%~dp0"
 set "PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.local\git\cmd;%USERPROFILE%\.local\gh\bin;%PATH%"
 set "UV_PYTHON_INSTALL_DIR=%USERPROFILE%\.uv\python"
 set "UV_CACHE_DIR=%USERPROFILE%\.uv\cache"
+set "GH_CONFIG_DIR=%USERPROFILE%\.config\gh"
 rem Uso:
 rem   atualizar.bat         -> pede ao GitHub uma atualização agora (a app no telemóvel fica atualizada)
 rem   atualizar.bat local   -> corre tudo neste PC e abre a app em http://localhost:8000
