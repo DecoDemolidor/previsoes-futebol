@@ -3,6 +3,7 @@
   "short_name": "Previsões",
   "description": "Previsões estatísticas de futebol",
   "lang": "pt-PT",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

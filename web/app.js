@@ -263,6 +263,23 @@ window.addEventListener("hashchange", router);
 atualizarPill();
 router();
 
+// Botão "Instalar app": o Chrome avisa quando a app pode ser instalada.
+let pedidoInstalar = null;
+const botaoInstalar = document.getElementById("instalar");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  pedidoInstalar = e;
+  botaoInstalar.hidden = false;
+});
+botaoInstalar.addEventListener("click", async () => {
+  if (!pedidoInstalar) return;
+  pedidoInstalar.prompt();
+  await pedidoInstalar.userChoice;
+  pedidoInstalar = null;
+  botaoInstalar.hidden = true;
+});
+window.addEventListener("appinstalled", () => { botaoInstalar.hidden = true; });
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }

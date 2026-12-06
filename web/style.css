@@ -23,6 +23,7 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 12px 24px; }
 .marca { color: var(--texto); font-weight: 700; font-size: 17px; }
 .topo nav { display: flex; gap: 12px; align-items: center; font-size: 14px; }
 .pill { padding: 3px 10px; border-radius: 999px; background: var(--cartao2); color: var(--suave); font-size: 13px; }
+.pill.instalar { border: 0; background: var(--acento); color: #04121f; font-weight: 600; cursor: pointer; }
 .pill.ok { color: var(--ok); } .pill.desatualizado { color: var(--aviso); } .pill.falha { color: var(--erro); }
 .aviso { max-width: 760px; margin: 0 auto; padding: 14px; color: var(--suave); font-size: 12.5px; text-align: center;
   border-top: 1px solid var(--linha); }
