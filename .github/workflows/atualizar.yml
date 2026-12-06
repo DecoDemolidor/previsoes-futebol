@@ -89,6 +89,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           estado=$(python3 -c "import json;print(json.load(open('site/dados/estado.json'))['estado'])")
+          if [ "$estado" = "ok" ]; then
+            # tudo resolvido: fechar alertas antigos
+            for n in $(gh issue list --label alerta --state open --json number -q '.[].number'); do
+              gh issue close "$n" --comment "Resolvido automaticamente: a atualização de $(date -u +%Y-%m-%dT%H:%MZ) correu sem problemas."
+            done
+          fi
           if [ "$estado" = "falha" ]; then
             problemas=$(python3 -c "import json;print('\n'.join('- '+p for p in json.load(open('site/dados/estado.json'))['problemas']))")
             gh label create alerta --color d73a4a --force >/dev/null 2>&1 || true
