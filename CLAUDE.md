@@ -70,7 +70,14 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 8. **Service worker "rede primeiro":** dados frescos quando há internet, cópia guardada offline.
 9. **Registo pré-jogo:** um ficheiro por jogo, reescrito até à hora de início e depois congelado;
    o histórico Git do ramo `dados` prova a imutabilidade.
-10. **clubelo.com** não respondeu nos testes de 2026-12-06; para as competições europeias o plano B
+10. **Afinação (backtesting 2023/24–2025/26, 8117 jogos, 8 ligas):** `xi=0.0019`, `reg_forca=6`,
+    `reg_parte=15`, `peso_remates=0.3` (o alvo do treino mistura 70% golos + 30% xG, ou remates à
+    baliza × conversão da liga quando não há xG: menos ruído → melhor em todos os mercados),
+    `esticar=1.2` (compensa o encolhimento das forças; antes, os favoritos ganhavam mais vezes do que o
+    previsto). Resultado: log loss 1X2 0,9744 (odds de fecho: 0,9513); mais/menos 2,5: 0,6726 (fecho:
+    0,6633). Atenção: os parâmetros foram escolhidos nas mesmas épocas do relatório (ligeiro otimismo);
+    a avaliação honesta é a das previsões registadas (fase 4).
+11. **clubelo.com** não respondeu nos testes de 2026-12-06; para as competições europeias o plano B
     é um Elo próprio calculado a partir dos resultados.
 
 ## Tabela de cobertura (atualizar sempre)
