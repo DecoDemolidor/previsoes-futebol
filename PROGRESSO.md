@@ -1,7 +1,15 @@
 # PROGRESSO
 
-## Fase atual: MVP (fases 1–3 juntas) — à espera da conta GitHub
+## Fase atual: MVP (fases 1–3 juntas) — app publicada, à espera da instalação no Android
 Objetivo: app instalada no Chrome do Android até quinta-feira, 10 de dezembro de 2026.
+
+### Publicação (2026-12-06, noite)
+- [x] Repositório público https://github.com/DecoDemolidor/previsoes-futebol
+- [x] GitHub Pages ativo: https://decodemolidor.github.io/previsoes-futebol/
+- [x] Workflow a correr no GitHub (dados → treino → testes → registo no ramo `dados` → publicação).
+- [x] Alertas testados a sério: uma falha criou uma *issue*, que se fechou sozinha na execução seguinte.
+- [x] Nova tentativa automática quando a publicação no Pages falha (aconteceu e funcionou).
+- [ ] Primeira execução **agendada** (07:00 UTC de 2026-12-07) — confirmar.
 
 ### Feito (2026-12-06)
 - [x] Perguntas e plano aprovados.
@@ -22,9 +30,8 @@ cd C:\Users\pelle\Projetos\previsoes-futebol
 Abre http://localhost:8000 com as previsões reais.
 
 ### Falta (MVP)
-- [ ] Utilizador: criar a conta GitHub `Deco-Demolidor`.
-- [ ] Utilizador: chave do football-data.org no `.env` (calendário completo de 7 dias).
-- [ ] Criar o repositório público, ativar o GitHub Pages, colocar os secrets, primeira execução.
+- [x] Conta GitHub (`DecoDemolidor`), repositório, Pages, primeira execução.
+- [ ] Utilizador: chave do football-data.org no `.env` e como secret do GitHub (calendário de 7 dias).
 - [ ] Utilizador: instalar a app no Chrome do Android.
 - [ ] Confirmar uma atualização automática agendada.
 

@@ -9,6 +9,13 @@ App instalável (PWA) com previsões estatísticas para as ligas de futebol dos 
 (hoje + 7). Para cada mercado mostra a probabilidade do modelo e a odd justa (1/p). Um pipeline
 em Python corre no GitHub Actions 3 vezes por dia, gera JSON estáticos e publica no GitHub Pages.
 
+## Endereços
+- App: https://decodemolidor.github.io/previsoes-futebol/
+- Repositório (público): https://github.com/DecoDemolidor/previsoes-futebol (conta GitHub `DecoDemolidor`)
+- Commits com o email privado `365744535+DecoDemolidor@users.noreply.github.com`.
+- GitHub CLI: login guardado em `C:\Users\pelle\.config\gh` → definir sempre
+  `$env:GH_CONFIG_DIR = "C:\Users\pelle\.config\gh"` antes de usar o `gh`.
+
 ## Como correr (Windows / PowerShell)
 Ferramentas instaladas em pastas reais do utilizador (a app do Claude virtualiza o `AppData`):
 - uv: `C:\Users\pelle\.local\bin\uv.exe`; Pythons do uv: `C:\Users\pelle\.uv\python`
