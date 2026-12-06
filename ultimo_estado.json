@@ -1,0 +1,101 @@
+{
+ "atualizado_em": "2026-12-06T23:24:53+00:00",
+ "estado": "ok",
+ "fontes": {
+  "football-data.co.uk (resultados)": {
+   "ok": true,
+   "mensagem": "",
+   "desatualizado": false
+  },
+  "football-data.co.uk (próximos jogos)": {
+   "ok": true,
+   "mensagem": "",
+   "desatualizado": false
+  },
+  "football-data.org": {
+   "ok": false,
+   "mensagem": "sem chave de API: calendário limitado aos próximos dias",
+   "desatualizado": false
+  }
+ },
+ "avisos": [
+  "Calendário limitado: falta a chave do football-data.org."
+ ],
+ "problemas": [],
+ "janela": [
+  "2026-12-06",
+  "2026-12-13"
+ ],
+ "modelos": {
+  "P1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1331,
+   "rho": [
+    -0.0672,
+    0.0368
+   ]
+  },
+  "E0": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1650,
+   "rho": [
+    0.0628,
+    -0.022
+   ]
+  },
+  "SP1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1661,
+   "rho": [
+    -0.051,
+    0.0536
+   ]
+  },
+  "I1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1650,
+   "rho": [
+    0.0081,
+    0.0631
+   ]
+  },
+  "D1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1322,
+   "rho": [
+    -0.0332,
+    -0.1083
+   ]
+  },
+  "F1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1406,
+   "rho": [
+    0.0499,
+    -0.0228
+   ]
+  },
+  "N1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1350,
+   "rho": [
+    -0.0121,
+    -0.0276
+   ]
+  },
+  "T1": {
+   "treinado_ate": "2026-12-06",
+   "jogos": 1456,
+   "rho": [
+    0.0351,
+    -0.0141
+   ]
+  }
+ },
+ "registo": {
+  "novo": 5,
+  "atualizado": 0,
+  "congelado": 0
+ },
+ "versao_modelo": "dc-partes-1.0"
+}
