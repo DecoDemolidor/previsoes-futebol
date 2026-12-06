@@ -1,0 +1,22 @@
+[project]
+name = "previsoes-futebol"
+version = "0.1.0"
+description = "Previsões estatísticas de futebol (pipeline + PWA)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "requests",
+    "tzdata",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

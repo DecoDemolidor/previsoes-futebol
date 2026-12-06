@@ -1,0 +1,78 @@
+"""Verificações sobre os ficheiros que vão ser publicados (pasta site/).
+
+Corre depois de `python -m pipeline.atualizar`. Se a pasta não existir, os testes são ignorados.
+"""
+import json
+import os
+import re
+from datetime import datetime
+
+import pytest
+
+from pipeline import config
+
+SITE = config.PASTA_SITE
+DADOS = SITE / "dados"
+pytestmark = pytest.mark.skipif(not (DADOS / "jogos.json").exists(), reason="site ainda não gerado")
+
+
+def _ler(p):
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def test_json_validos():
+    for p in DADOS.rglob("*.json"):
+        _ler(p)  # falha se algum JSON for inválido
+
+
+def test_todos_os_jogos_tem_previsao():
+    idx = _ler(DADOS / "jogos.json")
+    for j in idx["jogos"]:
+        f = DADOS / "jogo" / f"{j['id']}.json"
+        assert f.exists(), f"jogo sem previsão: {j['id']}"
+        d = _ler(f)
+        assert d["mercados"], j["id"]
+        assert len(d["esperados"]["jogo"]) == 2
+
+
+def test_probabilidades_publicadas_coerentes():
+    for f in (DADOS / "jogo").glob("*.json"):
+        d = _ler(f)
+        for m in d["mercados"]:
+            ps = [p for _, p in m["opcoes"]]
+            assert all(0 <= p <= 1 for p in ps), (f.name, m["id"])
+            if m["particao"]:
+                assert abs(sum(ps) - 1) < 1e-4, (f.name, m["id"], m["escopo"], sum(ps))
+        e = d["esperados"]
+        for k in (0, 1):
+            assert abs(e["1p"][k] + e["2p"][k] - e["jogo"][k]) < 0.01, f.name
+
+
+def test_estado_valido():
+    e = _ler(DADOS / "estado.json")
+    assert e["estado"] in ("ok", "desatualizado", "falha")
+    datetime.fromisoformat(e["atualizado_em"])
+
+
+def test_nenhum_segredo_publicado():
+    segredos = []
+    env = config.RAIZ / ".env"
+    if env.exists():
+        for linha in env.read_text(encoding="utf-8").splitlines():
+            if "=" in linha and not linha.strip().startswith("#"):
+                v = linha.split("=", 1)[1].strip().strip('"').strip("'")
+                if len(v) >= 8:
+                    segredos.append(v)
+    for k in ("FOOTBALL_DATA_ORG_KEY", "API_FOOTBALL_KEY"):
+        if len(os.environ.get(k, "")) >= 8:
+            segredos.append(os.environ[k])
+    padroes = [re.compile(r"X-Auth-Token", re.I), re.compile(r"x-apisports-key", re.I)]
+    for p in SITE.rglob("*"):
+        if not p.is_file():
+            continue
+        assert p.name != ".env"
+        texto = p.read_bytes().decode("utf-8", "ignore")
+        for s in segredos:
+            assert s not in texto, f"segredo encontrado em {p}"
+        for pat in padroes:
+            assert not pat.search(texto), f"cabeçalho de autenticação em {p}"

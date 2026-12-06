@@ -1,0 +1,23 @@
+# Segredos — NUNCA no repositório
+.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Cache local de pedidos HTTP (reconstruível)
+cache/
+
+# Site gerado (publicado pelo GitHub Actions)
+site/
+
+# Estado local (no GitHub vive no ramo "dados")
+estado/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

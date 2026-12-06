@@ -1,0 +1,171 @@
+"""Modelo de golos Dixon-Coles por partes do jogo.
+
+Cada parte (1.ª e 2.ª) tem o seu próprio modelo de Poisson:
+
+    log λ_p (golos da casa) = α_p + γ_p + A_casa + s_p·a_casa − D_fora − s_p·d_fora
+    log μ_p (golos de fora) = α_p        + A_fora + s_p·a_fora − D_casa − s_p·d_casa
+
+  α_p   nível de golos da liga nessa parte        γ_p   vantagem de jogar em casa nessa parte
+  A, D  força de ataque e de defesa da equipa      s_p   +1 na 1.ª parte, −1 na 2.ª
+  a, d  desvio da equipa entre partes (equipas que rendem mais numa das partes), encolhido
+        para zero por penalização, para não reagir ao ruído.
+
+Os jogos são ponderados por exp(−ξ·dias) (mais peso aos recentes). Depois do ajuste de
+Poisson, estima-se a correção de Dixon-Coles (ρ) para os resultados baixos de cada parte.
+O jogo completo é a soma das duas partes, por isso parte + parte = jogo por construção.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize, minimize_scalar
+
+from . import config
+
+
+@dataclass
+class ModeloLiga:
+    liga: str
+    equipas: list[str]
+    A: np.ndarray
+    D: np.ndarray
+    a: np.ndarray
+    d: np.ndarray
+    alfa: np.ndarray      # [α_1, α_2]
+    gama: np.ndarray      # [γ_1, γ_2]
+    rho: np.ndarray       # [ρ_1, ρ_2]
+    peso_equipa: dict[str, float] = field(default_factory=dict)  # nº de jogos ponderado
+    novas: set[str] = field(default_factory=set)
+    data_treino: str = ""
+    n_jogos: int = 0
+
+    def _idx(self, eq: str):
+        return self.equipas.index(eq) if eq in self.equipas else None
+
+    def _forca(self, eq: str):
+        """(A, D, a, d) da equipa; uma equipa desconhecida recebe a força de uma promovida."""
+        i = self._idx(eq)
+        if i is None:
+            p = config.MODELO
+            return p["prior_novo_ataque"], p["prior_novo_defesa"], 0.0, 0.0
+        return self.A[i], self.D[i], self.a[i], self.d[i]
+
+    def taxas(self, casa: str, fora: str) -> dict:
+        """Golos esperados por parte: {'l1','m1','l2','m2','rho1','rho2'}."""
+        Ac, Dc, ac, dc = self._forca(casa)
+        Af, Df, af, df = self._forca(fora)
+        out = {}
+        for p, s in ((1, 1.0), (2, -1.0)):
+            k = p - 1
+            out[f"l{p}"] = float(np.exp(self.alfa[k] + self.gama[k] + Ac + s * ac - Df - s * df))
+            out[f"m{p}"] = float(np.exp(self.alfa[k] + Af + s * af - Dc - s * dc))
+            out[f"rho{p}"] = float(self.rho[k])
+        return out
+
+    def poucos_dados(self, eq: str) -> bool:
+        return self.peso_equipa.get(eq, 0.0) < 5.0
+
+
+def _tau(x, y, l, m, rho):
+    t = np.ones_like(l)
+    t = np.where((x == 0) & (y == 0), 1 - l * m * rho, t)
+    t = np.where((x == 0) & (y == 1), 1 + l * rho, t)
+    t = np.where((x == 1) & (y == 0), 1 + m * rho, t)
+    t = np.where((x == 1) & (y == 1), 1 - rho, t)
+    return t
+
+
+def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | None = None,
+            novas: set[str] | None = None) -> ModeloLiga:
+    """Ajusta o modelo com os jogos anteriores a `ate` (colunas: data, casa, fora,
+    golos_casa, golos_fora, int_casa, int_fora)."""
+    p = {**config.MODELO, **(params or {})}
+    j = jogos[(jogos["data"] < ate)].dropna(subset=["int_casa", "int_fora", "golos_casa", "golos_fora"])
+    if len(j) < 30:
+        raise ValueError(f"{liga}: poucos jogos para treinar ({len(j)})")
+    equipas = sorted(set(j["casa"]) | set(j["fora"]))
+    n = len(equipas)
+    pos = {e: i for i, e in enumerate(equipas)}
+    hi = j["casa"].map(pos).to_numpy()
+    ai = j["fora"].map(pos).to_numpy()
+    dias = (ate - j["data"]).dt.total_seconds().to_numpy() / 86400.0
+    w = np.exp(-p["xi"] * dias)
+
+    yh1 = j["int_casa"].to_numpy(float)
+    ya1 = j["int_fora"].to_numpy(float)
+    yh2 = np.clip(j["golos_casa"].to_numpy(float) - yh1, 0, None)
+    ya2 = np.clip(j["golos_fora"].to_numpy(float) - ya1, 0, None)
+
+    novas = set(novas or ())
+    mA = np.array([p["prior_novo_ataque"] if e in novas else 0.0 for e in equipas])
+    mD = np.array([p["prior_novo_defesa"] if e in novas else 0.0 for e in equipas])
+    rf, rp = p["reg_forca"], p["reg_parte"]
+
+    # vetor: A(n) D(n) a(n) d(n) α1 α2 γ1 γ2
+    def desemp(x):
+        return x[:n], x[n:2 * n], x[2 * n:3 * n], x[3 * n:4 * n], x[4 * n:4 * n + 2], x[4 * n + 2:4 * n + 4]
+
+    def f(x):
+        A, D, a, d, al, ga = desemp(x)
+        nll = 0.0
+        g = np.zeros_like(x)
+        for k, s, yh, ya in ((0, 1.0, yh1, ya1), (1, -1.0, yh2, ya2)):
+            ll = al[k] + ga[k] + A[hi] + s * a[hi] - D[ai] - s * d[ai]
+            lm = al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi]
+            el, em = np.exp(ll), np.exp(lm)
+            nll += np.sum(w * (el - yh * ll)) + np.sum(w * (em - ya * lm))
+            rl = w * (el - yh)   # derivada em ordem a log λ
+            rm = w * (em - ya)
+            g[:n] += np.bincount(hi, rl, n) + np.bincount(ai, rm, n)
+            g[n:2 * n] += -np.bincount(ai, rl, n) - np.bincount(hi, rm, n)
+            g[2 * n:3 * n] += s * (np.bincount(hi, rl, n) + np.bincount(ai, rm, n))
+            g[3 * n:4 * n] += -s * (np.bincount(ai, rl, n) + np.bincount(hi, rm, n))
+            g[4 * n + k] += rl.sum() + rm.sum()
+            g[4 * n + 2 + k] += rl.sum()
+        nll += rf * (np.sum((A - mA) ** 2) + np.sum((D - mD) ** 2)) + rp * (np.sum(a ** 2) + np.sum(d ** 2))
+        g[:n] += 2 * rf * (A - mA)
+        g[n:2 * n] += 2 * rf * (D - mD)
+        g[2 * n:3 * n] += 2 * rp * a
+        g[3 * n:4 * n] += 2 * rp * d
+        return nll, g
+
+    x0 = np.zeros(4 * n + 4)
+    media = max(np.average(yh1 + ya1, weights=w) / 2, 0.1)
+    x0[4 * n:4 * n + 2] = np.log([media, max(np.average(yh2 + ya2, weights=w) / 2, 0.1)])
+    x0[4 * n + 2:] = 0.2
+    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 2000})
+    A, D, a, d, al, ga = desemp(res.x)
+
+    # Correção de Dixon-Coles para cada parte, com as taxas já ajustadas.
+    rho = np.zeros(2)
+    for k, s, yh, ya in ((0, 1.0, yh1, ya1), (1, -1.0, yh2, ya2)):
+        l = np.exp(al[k] + ga[k] + A[hi] + s * a[hi] - D[ai] - s * d[ai])
+        m = np.exp(al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi])
+        baixo = (yh <= 1) & (ya <= 1)
+
+        def nll_rho(r):
+            t = _tau(yh[baixo], ya[baixo], l[baixo], m[baixo], r)
+            if np.any(t <= 0):
+                return 1e12
+            return -np.sum(w[baixo] * np.log(t))
+
+        lim = min(0.3, 0.99 / max(np.max(l * m), 1e-9))
+        rho[k] = minimize_scalar(nll_rho, bounds=(-lim, lim), method="bounded").x
+
+    peso = {}
+    for e, i in pos.items():
+        peso[e] = float(w[hi == i].sum() + w[ai == i].sum())
+    return ModeloLiga(liga, equipas, A, D, a, d, al, ga, rho, peso, novas,
+                      str(pd.Timestamp(ate).date()), len(j))
+
+
+def equipas_novas(jogos: pd.DataFrame, epoca_atual: str) -> set[str]:
+    """Equipas que jogam esta época mas não jogaram na anterior (promovidas)."""
+    atual = jogos[jogos["epoca"] == epoca_atual]
+    ant = jogos[jogos["epoca"] == config.epoca_anterior(epoca_atual)]
+    if ant.empty:
+        return set()
+    eq_ant = set(ant["casa"]) | set(ant["fora"])
+    return (set(atual["casa"]) | set(atual["fora"])) - eq_ant

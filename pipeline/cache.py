@@ -1,0 +1,100 @@
+"""Cache local (SQLite) de pedidos HTTP, com novas tentativas e limites de ritmo.
+
+- Não repete pedidos enquanto a cópia guardada for recente (respeita os limites das fontes).
+- Se a fonte falhar, devolve a última cópia guardada e assinala que pode estar desatualizada.
+- Os cabeçalhos (onde vivem as chaves de API) nunca são guardados nem escritos em logs.
+"""
+from __future__ import annotations
+
+import sqlite3
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlparse
+
+import requests
+
+from . import config
+
+AGENTE = "previsoes-futebol/0.1 (projeto pessoal, sem fins comerciais)"
+
+# Intervalo mínimo entre pedidos ao mesmo servidor (segundos).
+RITMO = {
+    "api.football-data.org": 6.5,   # plano gratuito: 10 pedidos/minuto
+    "v3.football.api-sports.io": 2.0,
+    "www.football-data.co.uk": 1.0,
+}
+
+
+class ErroFonte(Exception):
+    """A fonte falhou e não há cópia em cache."""
+
+
+@dataclass
+class Resposta:
+    corpo: bytes
+    obtido_em: float
+    da_cache: bool
+    desatualizado: bool  # True se a fonte falhou e usámos uma cópia antiga
+
+
+class Cache:
+    def __init__(self, caminho: Path | None = None):
+        caminho = caminho or (config.PASTA_CACHE / "http.sqlite")
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(caminho)
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS http (url TEXT PRIMARY KEY, obtido_em REAL, corpo BLOB)"
+        )
+        self.sessao = requests.Session()
+        self.sessao.headers["User-Agent"] = AGENTE
+        self._ultimo: dict[str, float] = {}
+
+    def _guardado(self, url: str):
+        return self.db.execute("SELECT obtido_em, corpo FROM http WHERE url=?", (url,)).fetchone()
+
+    def _esperar(self, url: str) -> None:
+        host = urlparse(url).netloc
+        minimo = RITMO.get(host, 1.0)
+        falta = self._ultimo.get(host, 0) + minimo - time.time()
+        if falta > 0:
+            time.sleep(falta)
+        self._ultimo[host] = time.time()
+
+    def obter(self, url: str, idade_max: float, cabecalhos: dict | None = None,
+              tentativas: int = 3, aceitar_404: bool = False) -> Resposta | None:
+        """Devolve o conteúdo de `url`, usando a cache se tiver menos de `idade_max` segundos.
+
+        Com aceitar_404=True, um 404 devolve None (ex.: época que ainda não começou).
+        """
+        guardado = self._guardado(url)
+        if guardado and time.time() - guardado[0] < idade_max:
+            return Resposta(guardado[1], guardado[0], True, False)
+
+        erro = ""
+        for i in range(tentativas):
+            self._esperar(url)
+            try:
+                r = self.sessao.get(url, headers=cabecalhos or {}, timeout=40)
+                if r.status_code == 404 and aceitar_404:
+                    return None
+                if r.status_code == 429:  # limite de pedidos: esperar mais
+                    erro = "limite de pedidos (429)"
+                    time.sleep(30 * (i + 1))
+                    continue
+                r.raise_for_status()
+                agora = time.time()
+                self.db.execute("INSERT OR REPLACE INTO http VALUES (?,?,?)", (url, agora, r.content))
+                self.db.commit()
+                return Resposta(r.content, agora, False, False)
+            except requests.RequestException as e:
+                # Só o tipo de erro e o código: nunca os cabeçalhos do pedido.
+                codigo = getattr(getattr(e, "response", None), "status_code", None)
+                erro = f"{type(e).__name__}" + (f" (HTTP {codigo})" if codigo else "")
+                time.sleep(3 * (i + 1))
+        if guardado:
+            return Resposta(guardado[1], guardado[0], True, True)
+        raise ErroFonte(f"{urlparse(url).netloc}: {erro}")
+
+    def fechar(self) -> None:
+        self.db.close()

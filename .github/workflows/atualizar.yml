@@ -1,0 +1,117 @@
+name: Atualizar previsões
+
+on:
+  schedule:
+    # Hora UTC. Inverno: 07h, 13h e 19h em Lisboa; verão: 08h, 14h e 20h.
+    - cron: "0 7,13,19 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "web/**", "tests/**", "reports/**", "pyproject.toml", "uv.lock", ".github/workflows/atualizar.yml"]
+
+permissions:
+  contents: write   # guardar o registo de previsões no ramo "dados"
+  pages: write
+  id-token: write
+  issues: write     # alertas
+  actions: write    # manter o agendamento ativo
+
+concurrency:
+  group: atualizar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ramo de dados (registo imutável de previsões)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin dados:dados; then
+            git worktree add estado dados
+          else
+            git worktree add --orphan -b dados estado
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+
+      - name: Cache de pedidos HTTP
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: http-${{ github.run_id }}
+          restore-keys: http-
+
+      - name: Dados, treino e previsões
+        env:
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: uv run --locked python -m pipeline.atualizar
+
+      - name: Testes (se falharem, nada é publicado)
+        env:
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: uv run --locked pytest -q
+
+      - name: Guardar registo no ramo "dados"
+        run: |
+          cd estado
+          git add -A
+          git commit -q -m "Dados $(date -u +%Y-%m-%dT%H:%MZ)" || echo "sem alterações"
+          git push -q origin dados
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Manter o agendamento ativo
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/atualizar.yml/enable" || true
+
+      - name: Alerta se uma fonte falhou
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          estado=$(python3 -c "import json;print(json.load(open('site/dados/estado.json'))['estado'])")
+          if [ "$estado" = "falha" ]; then
+            problemas=$(python3 -c "import json;print('\n'.join('- '+p for p in json.load(open('site/dados/estado.json'))['problemas']))")
+            gh label create alerta --color d73a4a --force >/dev/null 2>&1 || true
+            if [ -z "$(gh issue list --label alerta --state open --json number -q '.[].number')" ]; then
+              gh issue create --label alerta --title "⚠️ Falha numa fonte de dados" \
+                --body "A atualização correu e a app foi publicada, mas há problemas:"$'\n\n'"$problemas"$'\n\n'"Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            fi
+          fi
+
+  alerta-falha:
+    needs: atualizar
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Criar issue de alerta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create alerta --color d73a4a --force >/dev/null 2>&1 || true
+          if [ -z "$(gh issue list --label alerta --state open --json number -q '.[].number')" ]; then
+            gh issue create --label alerta --title "❌ A atualização automática falhou" \
+              --body "A versão anterior da app continua online. Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
