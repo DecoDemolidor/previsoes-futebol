@@ -22,9 +22,26 @@ def id_jogo(liga: str, data: pd.Timestamp, casa: str, fora: str) -> str:
 def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timestamp,
            odds_ref: dict | None = None, extra: dict | None = None, neutro: bool = False,
            avisos: list[str] | None = None, cantos_mod=None,
-           jogadores: dict | None = None) -> tuple[dict, dict, dict]:
-    """Devolve (resumo para a lista, detalhe para a página do jogo, registo pré-jogo)."""
+           jogadores: dict | None = None, contexto: dict | None = None,
+           estat_mods: dict | None = None) -> tuple[dict, dict, dict]:
+    """Devolve (resumo para a lista, detalhe para a página do jogo, registo pré-jogo).
+
+    `contexto` (fatores.Contexto.liga/.europa): fatores do jogo; os validados no backtesting
+    ajustam as taxas ANTES de todos os mercados (golos, marcadores), os outros são só informação.
+    `estat_mods`: {"remates"|"remates_baliza"|"cartoes": modelo} (P3, só jogo completo)."""
     t = modelo.taxas(casa, fora, neutro)
+    ctx_out, reg_ctx = None, None
+    if contexto:
+        from . import fatores
+        t_base = t
+        t, aj = fatores.ajustar_taxas(t, contexto["fc"], contexto["ff"], contexto["ef"], contexto.get("chave_casa"))
+        usados = list(contexto["ef"].get("nomes", [])) + (["casa_equipa"] if contexto["ef"].get("casa_equipa") else [])
+        ctx_out = {"tipo": contexto["tipo"], "casa": contexto["casa"], "fora": contexto["fora"],
+                   "fator_casa_liga": contexto.get("fator_casa_liga"), "efeitos": aj["efeitos"],
+                   "ajuste": {"casa": aj["golos_casa"], "fora": aj["golos_fora"]}, "fatores_ativos": usados,
+                   "notas": contexto.get("notas", []),
+                   "esperados_sem_ajuste": [round(t_base["l1"] + t_base["l2"], 3), round(t_base["m1"] + t_base["m2"], 3)]}
+        reg_ctx = {"ajuste": [aj["golos_casa"], aj["golos_fora"]], "efeitos": [[e["lado"], e["fator"]] for e in aj["efeitos"]]}
     mat = mercados.matrizes(t, config.MODELO["max_golos_parte"])
     esp = {e: [round(x, 3) for x in mercados.esperados(mat[e])] for e in mercados.ESCOPOS}
     marc, reg_marc = None, None
@@ -61,6 +78,15 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
                        "fracao_1p": [round(x, 4) for x in cantos_mod.fracao_1p] if cantos_mod.fracao_1p else None}
         reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora, neutro)], "k": round(cantos_mod.k, 4),
                       "fracao_1p": info_cantos["fracao_1p"]}
+    esp_estat, reg_estat = {}, {}
+    for stat, m in (estat_mods or {}).items():
+        if m is None or m.poucos_dados(casa) or m.poucos_dados(fora):
+            continue
+        from . import estatisticas
+        M = estatisticas.matriz(m, casa, fora, stat, neutro)
+        esp_estat[stat] = estatisticas.esperados(M)
+        lista += estatisticas.mercados(M, casa, fora, stat)
+        reg_estat[stat] = {"medias": [round(x, 4) for x in m.medias(casa, fora, neutro)], "k": round(m.k, 4)}
     avisos = list(avisos or [])
     for eq in (casa, fora):
         if eq not in modelo.equipas:
@@ -86,6 +112,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         "esperados": esp,
         "cantos": esp_cantos,
         "cantos_info": info_cantos,
+        "estatisticas": esp_estat or None,
+        "contexto": ctx_out,
         "marcadores": marc,
         "mercados": lista,
         "exato": {e: mercados.resultado_exato(mat[e]) for e in mercados.ESCOPOS},
@@ -105,4 +133,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         registo["cantos"] = reg_cantos
     if reg_marc:
         registo["marcadores"] = reg_marc
+    if reg_estat:
+        registo["estatisticas"] = reg_estat
+    if reg_ctx:
+        registo["contexto"] = reg_ctx
     return resumo, detalhe, registo

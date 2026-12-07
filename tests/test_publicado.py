@@ -75,6 +75,32 @@ def test_marcadores_publicados_coerentes():
             assert abs(soma_prim - 1) < 1e-3, (f.name, soma_prim)
 
 
+def test_contexto_e_estatisticas_publicados_coerentes():
+    """O ajuste de contexto respeita o limite e bate certo com os golos esperados publicados;
+    os fatores ativos são os de config; remates/cartões esperados batem com os mercados."""
+    lim = math.expm1(0.15) + 1e-3
+    for f in (DADOS / "jogo").glob("*.json"):
+        d = _ler(f)
+        c = d.get("contexto")
+        if c:
+            ef = config.HISTORIAL if c["tipo"] == "europa" else config.FATORES
+            assert set(c["fatores_ativos"]) <= set(ef.get("nomes", [])) | {"casa_equipa"}, f.name
+            for k, i in (("casa", 0), ("fora", 1)):
+                a = c["ajuste"][k]
+                assert -lim <= a <= lim, (f.name, a)
+                # golos esperados publicados = sem ajuste × (1 + ajuste)
+                assert abs(c["esperados_sem_ajuste"][i] * (1 + a) - d["esperados"]["jogo"][i]) < 0.01, f.name
+            if not c["efeitos"]:
+                assert c["ajuste"] == {"casa": 0.0, "fora": 0.0}, f.name
+        s = d.get("estatisticas")
+        if s:
+            assert d["liga"] in config.LIGAS, f.name
+            for stat, (ec, efo) in s.items():
+                ms = [m for m in d["mercados"] if m["grupo"] == stat]
+                assert ms and all(m["escopo"] == "jogo" for m in ms), (f.name, stat)
+                assert 0 < ec < 60 and 0 < efo < 60, (f.name, stat)
+
+
 def test_estado_valido():
     e = _ler(DADOS / "estado.json")
     assert e["estado"] in ("ok", "desatualizado", "falha")

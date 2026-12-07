@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cantos, config, equipas, europa, jogadores, registo
+from . import cantos, config, equipas, estatisticas, europa, fatores, jogadores, recalibrar, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
@@ -207,6 +207,27 @@ def main() -> int:
                 avisos.append(msg)
             return None
 
+    # 4d) Fatores de contexto: calendário (descanso, jogos europeus) e classificação de cada equipa
+    ctx_fat = None
+    try:
+        ctx_fat = fatores.Contexto(cache, hist, cal, ep, apifootball.ano_api(ep))
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"Fatores de contexto: {type(e).__name__}: {e} (previsões sem ajuste de contexto).")
+
+    def contexto_de(fn, liga):
+        """Chama fn(r, neutro) sem deixar que uma falha nos fatores impeça a previsão."""
+        def f(r, neutro):
+            if ctx_fat is None:
+                return None
+            try:
+                return fn(r, neutro)
+            except Exception as e:  # noqa: BLE001
+                msg = f"Fatores de contexto ({liga}): {type(e).__name__}: {e}"
+                if msg not in avisos:
+                    avisos.append(msg)
+                return None
+        return f
+
     # 5) Treinar e prever
     resumos, n_reg = [], {"novo": 0, "atualizado": 0, "congelado": 0}
     pasta_dados = config.PASTA_SITE / "dados"
@@ -214,7 +235,8 @@ def main() -> int:
         shutil.rmtree(pasta_dados)
     modelos_info = {}
 
-    def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None, epoca_df=None) -> None:
+    def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None, epoca_df=None, ctx_fn=None,
+                 estat_mods=None) -> None:
         for _, r in jogos_cal.sort_values("data").iterrows():
             ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
             jor = r.get("jornada")
@@ -226,11 +248,13 @@ def main() -> int:
             res, det, reg = prever(mod, liga, r["casa"], r["fora"], r["data"],
                                    {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
                                    extra, neutro=neutro, cantos_mod=cantos_mod,
-                                   jogadores=dados_jogadores(liga, r, epoca_df))
+                                   jogadores=dados_jogadores(liga, r, epoca_df),
+                                   contexto=ctx_fn(r, neutro) if ctx_fn else None, estat_mods=estat_mods)
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             n_reg[registo.guardar(reg, t0)] += 1
 
+    params_auto = recalibrar.parametros_ativos()   # alterados pela recalibração automática (fase 9)
     for liga in config.LIGAS:
         jogos_liga = cal[cal["liga"] == liga]
         if hist[liga].empty:
@@ -239,7 +263,7 @@ def main() -> int:
             continue
         try:
             novas = equipas_novas(hist[liga], ep)
-            mod = ajustar(hist[liga], liga, pd.Timestamp(t0), novas=novas)
+            mod = ajustar(hist[liga], liga, pd.Timestamp(t0), params=params_auto, novas=novas)
         except Exception as e:  # noqa: BLE001
             problemas.append(f"{liga}: falha no treino ({type(e).__name__}: {e})")
             continue
@@ -253,7 +277,19 @@ def main() -> int:
                                             "jogos_com_partes": mod_c.n_jogos_partes}
         except Exception as e:  # noqa: BLE001
             problemas.append(f"{liga}: falha no modelo de cantos ({type(e).__name__}: {e})")
-        publicar(liga, mod, jogos_liga, mod_c, epocas_api.get(liga))
+        # P3: remates, remates à baliza e cartões (só jogo completo; uma falha só os torna indisponíveis)
+        estat_m = {}
+        if len(jogos_liga):
+            h_est = estatisticas.preparar(hist[liga])
+            for stat in estatisticas.ESTATS:
+                try:
+                    estat_m[stat] = estatisticas.ajustar(h_est, liga, pd.Timestamp(t0), stat)
+                except Exception as e:  # noqa: BLE001
+                    avisos.append(f"{liga}: {estatisticas.ESTATS[stat]['nome'].lower()} indisponíveis ({type(e).__name__}: {e})")
+            if estat_m:
+                modelos_info[liga]["estatisticas"] = {s: m.n_jogos for s, m in estat_m.items()}
+        ctx_fn = contexto_de(lambda r, neutro, liga=liga, mod=mod: ctx_fat.liga(liga, r["casa"], r["fora"], r["data"], mod, neutro), liga)
+        publicar(liga, mod, jogos_liga, mod_c, epocas_api.get(liga), ctx_fn, estat_m)
 
     # 5') Competições só com dados da API-Football: europeias (modelo entre ligas) e Liga Saudita
     recolha_cantos: dict = {}
@@ -325,12 +361,20 @@ def main() -> int:
                                           "rho": [round(x, 4) for x in mod.rho]}
                 mod_c = modelo_cantos(de["treino"], "europa", de["grupos"])
                 eu = de["europa"]
+                ctx_eu = None
+                if ctx_fat is not None:
+                    try:   # historial europeu de 10 épocas (as passadas ficam guardadas 30 dias)
+                        ctx_fat.preparar_europa(cache, de, mod, ano)
+                        ctx_eu = contexto_de(lambda r, neutro: ctx_fat.europa(r, neutro), "europeias")
+                        modelos_info["europa"]["historial_completo"] = ctx_fat.eu["completo"]
+                    except Exception as e:  # noqa: BLE001
+                        avisos.append(f"Historial europeu: {type(e).__name__}: {e} (sem ajuste pelo historial).")
                 for cod, c in config.COMPETICOES_API.items():
                     if c["tipo"] != "europa":
                         continue
                     df = eu[eu["liga"] == cod]
                     hist[cod] = df[df["estado"] == "TERMINADO"].copy()
-                    publicar(cod, mod, na_janela(df), mod_c, df)
+                    publicar(cod, mod, na_janela(df), mod_c, df, ctx_eu)
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
         for cod, h in ligas_api.items():
@@ -366,7 +410,20 @@ def main() -> int:
         avaliacao_info = {"jogos_avaliados": aval["n_jogos"], "a_espera_de_resultado": aval["pendentes"]}
     except Exception as e:  # noqa: BLE001
         problemas.append(f"Avaliação: {type(e).__name__}: {e}")
-        avaliacao_info = None
+        avaliacao_info, aval = None, None
+
+    # 5c) Auto-recalibração: só se a calibração piorar de forma consistente (vale a partir da próxima atualização)
+    recal_info = {"parametros": {**{k: config.MODELO[k] for k in recalibrar.PERMITIDOS}, **params_auto}}
+    try:
+        precisa, motivo = recalibrar.verificar(aval, t0)
+        recal_info["verificacao"] = motivo
+        if precisa:
+            entrada = recalibrar.recalibrar({k: v for k, v in hist.items() if k in config.LIGAS}, t0, motivo)
+            recal_info["ultima"] = entrada
+            if entrada["mudou"]:
+                avisos.append(f"Recalibração automática: {entrada['antes']} → {entrada['melhor']} ({motivo}).")
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"Recalibração: {type(e).__name__}: {e}")
 
     # 6) Estado do sistema
     if problemas:
@@ -387,19 +444,24 @@ def main() -> int:
         "jogadores": info_jog,
         "registo": n_reg,
         "avaliacao": avaliacao_info,
+        "recalibracao": recal_info,
+        "fatores": {"ligas": config.FATORES.get("nomes", []), "europa": config.HISTORIAL.get("nomes", []),
+                    "contexto_disponivel": ctx_fat is not None},
         "versao_modelo": config.VERSAO_MODELO,
     }
     ligas = {k: {"nome": v["nome"], "pais": v["pais"], "ordem": v["ordem"]} for k, v in config.TODAS.items()}
     _escrever(pasta_dados / "jogos.json", {"gerado_em": estado["atualizado_em"], "ligas": ligas,
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
-    for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json"):
+    for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json", "backtest_estatisticas.json",
+                 "backtest_fatores.json", "backtest_historial.json"):
         bt = config.PASTA_RELATORIOS / nome
         if bt.exists():
             shutil.copy(bt, pasta_dados / nome)
-    aval = config.PASTA_ESTADO / "avaliacao.json"
-    if aval.exists():
-        shutil.copy(aval, pasta_dados / "avaliacao.json")
+    for nome in ("avaliacao.json", "recalibracoes.json"):
+        f = config.PASTA_ESTADO / nome
+        if f.exists():
+            shutil.copy(f, pasta_dados / nome)
 
     # 7) Copiar a app (web/) para o site
     for f in config.PASTA_WEB.rglob("*"):
