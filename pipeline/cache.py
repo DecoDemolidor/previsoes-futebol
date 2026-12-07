@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -78,6 +79,9 @@ class Cache:
         `validar(corpo) -> str | None` devolve uma mensagem de erro se a resposta (HTTP 200) não
         servir (ex.: "limite diário atingido"): não é guardada e usa-se a cópia antiga, se houver.
         """
+        simular = os.environ.get("PF_SIMULAR_FALHA")
+        if simular and simular in url:   # teste de alertas (fase 9): esta fonte "está em baixo" e sem cópia
+            raise ErroFonte(f"{urlparse(url).netloc}: falha simulada (PF_SIMULAR_FALHA)")
         guardado = self._guardado(url)
         if guardado and time.time() - guardado[0] < idade_max:
             return Resposta(guardado[1], guardado[0], True, False)

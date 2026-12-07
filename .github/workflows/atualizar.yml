@@ -5,6 +5,11 @@ on:
     # Hora UTC. Inverno: 07h, 13h e 19h em Lisboa; verão: 08h, 14h e 20h.
     - cron: "0 7,13,19 * * *"
   workflow_dispatch:
+    inputs:
+      simular_falha:
+        description: "Teste de alertas: parte do endereço de uma fonte a dar como em baixo (ex.: fixtures.csv). Vazio = normal."
+        required: false
+        default: ""
   push:
     branches: [main]
     paths: ["pipeline/**", "web/**", "tests/**", "reports/**", "pyproject.toml", "uv.lock", ".github/workflows/atualizar.yml"]
@@ -55,6 +60,7 @@ jobs:
         env:
           FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          PF_SIMULAR_FALHA: ${{ github.event.inputs.simular_falha }}
         run: uv run --locked python -m pipeline.atualizar
 
       - name: Testes (se falharem, nada é publicado)
