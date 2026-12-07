@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T15:30:51+00:00",
+ "atualizado_em": "2026-12-07T20:12:24+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1331,
     "k": 13.25,
-    "jogos_com_partes": 50
+    "jogos_com_partes": 54
    },
    "estatisticas": {
     "remates": 1331,
@@ -63,7 +63,7 @@
    "cantos": {
     "jogos": 1650,
     "k": 14.59,
-    "jogos_com_partes": 84
+    "jogos_com_partes": 90
    },
    "estatisticas": {
     "remates": 1650,
@@ -81,7 +81,7 @@
    "cantos": {
     "jogos": 1661,
     "k": 14.22,
-    "jogos_com_partes": 78
+    "jogos_com_partes": 82
    },
    "estatisticas": {
     "remates": 1661,
@@ -91,15 +91,15 @@
   },
   "I1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1658,
+   "jogos": 1659,
    "rho": [
-    0.0229,
-    0.0631
+    0.0274,
+    0.0629
    ],
    "cantos": {
     "jogos": 1650,
     "k": 10.4,
-    "jogos_com_partes": 85
+    "jogos_com_partes": 88
    },
    "estatisticas": {
     "remates": 1650,
@@ -117,7 +117,7 @@
    "cantos": {
     "jogos": 1322,
     "k": 17.59,
-    "jogos_com_partes": 65
+    "jogos_com_partes": 72
    },
    "estatisticas": {
     "remates": 1322,
@@ -135,7 +135,7 @@
    "cantos": {
     "jogos": 1406,
     "k": 11.25,
-    "jogos_com_partes": 66
+    "jogos_com_partes": 72
    },
    "estatisticas": {
     "remates": 1406,
@@ -153,7 +153,7 @@
    "cantos": {
     "jogos": 1350,
     "k": 12.81,
-    "jogos_com_partes": 66
+    "jogos_com_partes": 71
    },
    "estatisticas": {
     "remates": 1350,
@@ -163,15 +163,15 @@
   },
   "T1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1464,
+   "jogos": 1465,
    "rho": [
-    0.0431,
-    -0.0106
+    0.0397,
+    -0.0171
    ],
    "cantos": {
     "jogos": 1456,
     "k": 12.51,
-    "jogos_com_partes": 66
+    "jogos_com_partes": 71
    },
    "estatisticas": {
     "remates": 1456,
@@ -185,21 +185,112 @@
    "ligas_nacionais": 55,
    "equipas": 910,
    "rho": [
-    0.0007,
+    0.0008,
     -0.0131
    ],
+   "cantos": {
+    "jogos": 6926,
+    "k": 17.3,
+    "jogos_com_partes": 600
+   },
    "historial_completo": true
   },
   "SAU": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1281,
+   "jogos": 1282,
    "rho": [
-    -0.1281,
-    -0.002
-   ]
+    -0.131,
+    -0.0087
+   ],
+   "cantos": {
+    "jogos": 1281,
+    "k": 12.55,
+    "jogos_com_partes": 600
+   }
   }
  },
- "recolha_cantos": null,
+ "recolha_cantos": {
+  "pedidos": 600,
+  "jogos_terminados": 24918,
+  "jogos_consultados": 12000,
+  "com_cantos": 8207,
+  "em_falta": 12918,
+  "erro": null
+ },
+ "recolha_odds": {
+  "P1": {
+   "jogos": 10,
+   "com_odds": 10,
+   "pedidos": 10,
+   "erro": null
+  },
+  "E0": {
+   "jogos": 10,
+   "com_odds": 10,
+   "pedidos": 10,
+   "erro": null
+  },
+  "SP1": {
+   "jogos": 11,
+   "com_odds": 10,
+   "pedidos": 11,
+   "erro": null
+  },
+  "I1": {
+   "jogos": 10,
+   "com_odds": 10,
+   "pedidos": 10,
+   "erro": null
+  },
+  "D1": {
+   "jogos": 9,
+   "com_odds": 9,
+   "pedidos": 9,
+   "erro": null
+  },
+  "F1": {
+   "jogos": 9,
+   "com_odds": 9,
+   "pedidos": 9,
+   "erro": null
+  },
+  "N1": {
+   "jogos": 9,
+   "com_odds": 8,
+   "pedidos": 9,
+   "erro": null
+  },
+  "T1": {
+   "jogos": 9,
+   "com_odds": 9,
+   "pedidos": 9,
+   "erro": null
+  },
+  "CL": {
+   "jogos": 18,
+   "com_odds": 18,
+   "pedidos": 18,
+   "erro": null
+  },
+  "EL": {
+   "jogos": 18,
+   "com_odds": 18,
+   "pedidos": 18,
+   "erro": null
+  },
+  "ECL": {
+   "jogos": 18,
+   "com_odds": 18,
+   "pedidos": 18,
+   "erro": null
+  },
+  "SAU": {
+   "jogos": 9,
+   "com_odds": 7,
+   "pedidos": 9,
+   "erro": null
+  }
+ },
  "jogadores": {
   "ligas": {
    "P1": {
@@ -252,19 +343,20 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 144,
-  "congelado": 0
+  "atualizado": 140,
+  "congelado": 2
  },
  "avaliacao": {
-  "jogos_avaliados": 0,
-  "a_espera_de_resultado": 1
+  "jogos_avaliados": 3,
+  "a_espera_de_resultado": 2,
+  "marcadores_jogos_avaliados": 2
  },
  "recalibracao": {
   "parametros": {
    "esticar": 1.2,
    "xi": 0.0019
   },
-  "verificacao": "poucos jogos avaliados (0 < 150)"
+  "verificacao": "poucos jogos avaliados (3 < 150)"
  },
  "fatores": {
   "ligas": [
