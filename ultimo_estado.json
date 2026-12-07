@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T08:42:51+00:00",
+ "atualizado_em": "2026-12-07T14:17:43+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,12 @@
    "cantos": {
     "jogos": 1331,
     "k": 13.25,
-    "jogos_com_partes": 33
+    "jogos_com_partes": 38
+   },
+   "estatisticas": {
+    "remates": 1331,
+    "remates_baliza": 1331,
+    "cartoes": 1331
    }
   },
   "E0": {
@@ -58,7 +63,12 @@
    "cantos": {
     "jogos": 1650,
     "k": 14.59,
-    "jogos_com_partes": 59
+    "jogos_com_partes": 61
+   },
+   "estatisticas": {
+    "remates": 1650,
+    "remates_baliza": 1650,
+    "cartoes": 1650
    }
   },
   "SP1": {
@@ -71,7 +81,12 @@
    "cantos": {
     "jogos": 1661,
     "k": 14.22,
-    "jogos_com_partes": 49
+    "jogos_com_partes": 54
+   },
+   "estatisticas": {
+    "remates": 1661,
+    "remates_baliza": 1661,
+    "cartoes": 1661
    }
   },
   "I1": {
@@ -84,7 +99,12 @@
    "cantos": {
     "jogos": 1650,
     "k": 10.4,
-    "jogos_com_partes": 48
+    "jogos_com_partes": 60
+   },
+   "estatisticas": {
+    "remates": 1650,
+    "remates_baliza": 1650,
+    "cartoes": 1650
    }
   },
   "D1": {
@@ -97,7 +117,12 @@
    "cantos": {
     "jogos": 1322,
     "k": 17.59,
-    "jogos_com_partes": 44
+    "jogos_com_partes": 46
+   },
+   "estatisticas": {
+    "remates": 1322,
+    "remates_baliza": 1322,
+    "cartoes": 1322
    }
   },
   "F1": {
@@ -110,7 +135,12 @@
    "cantos": {
     "jogos": 1406,
     "k": 11.25,
-    "jogos_com_partes": 42
+    "jogos_com_partes": 49
+   },
+   "estatisticas": {
+    "remates": 1406,
+    "remates_baliza": 1406,
+    "cartoes": 1406
    }
   },
   "N1": {
@@ -123,7 +153,12 @@
    "cantos": {
     "jogos": 1350,
     "k": 12.81,
-    "jogos_com_partes": 44
+    "jogos_com_partes": 45
+   },
+   "estatisticas": {
+    "remates": 1350,
+    "remates_baliza": 1350,
+    "cartoes": 1350
    }
   },
   "T1": {
@@ -136,24 +171,30 @@
    "cantos": {
     "jogos": 1456,
     "k": 12.51,
-    "jogos_com_partes": 41
+    "jogos_com_partes": 47
+   },
+   "estatisticas": {
+    "remates": 1456,
+    "remates_baliza": 1456,
+    "cartoes": 1456
    }
   },
   "europa": {
    "treinado_ate": "2026-12-07",
-   "jogos": 22026,
+   "jogos": 23636,
    "ligas_nacionais": 55,
-   "equipas": 899,
+   "equipas": 910,
    "rho": [
-    -0.0,
-    -0.0142
-   ]
+    0.0007,
+    -0.0131
+   ],
+   "historial_completo": true
   },
   "SAU": {
    "treinado_ate": "2026-12-07",
    "jogos": 1281,
    "rho": [
-    -0.1282,
+    -0.1281,
     -0.002
    ]
   }
@@ -162,61 +203,78 @@
  "jogadores": {
   "ligas": {
    "P1": {
-    "paginas": 0,
-    "total": null,
-    "completa": false
+    "paginas": 28,
+    "total": 28,
+    "completa": true
    },
    "E0": {
-    "paginas": 0,
-    "total": null,
-    "completa": false
+    "paginas": 28,
+    "total": 28,
+    "completa": true
    },
    "SP1": {
-    "paginas": 0,
-    "total": null,
-    "completa": false
+    "paginas": 31,
+    "total": 31,
+    "completa": true
    },
    "I1": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 2,
+    "total": 33,
     "completa": false
    },
    "D1": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 1,
+    "total": 25,
     "completa": false
    },
    "F1": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 1,
+    "total": 26,
     "completa": false
    },
    "N1": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 1,
+    "total": 28,
     "completa": false
    },
    "T1": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 1,
+    "total": 26,
     "completa": false
    },
    "SAU": {
-    "paginas": 0,
-    "total": null,
+    "paginas": 1,
+    "total": 29,
     "completa": false
    }
   },
-  "pedidos_disponiveis": 0
+  "pedidos_disponiveis": 150
  },
  "registo": {
-  "novo": 0,
-  "atualizado": 144,
+  "novo": 7,
+  "atualizado": 137,
   "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 0,
-  "a_espera_de_resultado": 0
+  "a_espera_de_resultado": 1
  },
- "versao_modelo": "dc-partes-1.1"
+ "recalibracao": {
+  "parametros": {
+   "esticar": 1.2,
+   "xi": 0.0019
+  },
+  "verificacao": "poucos jogos avaliados (0 < 150)"
+ },
+ "fatores": {
+  "ligas": [
+   "luta_descida",
+   "sem_objetivos"
+  ],
+  "europa": [
+   "exp_cl"
+  ],
+  "contexto_disponivel": true
+ },
+ "versao_modelo": "dc-partes-1.2"
 }
