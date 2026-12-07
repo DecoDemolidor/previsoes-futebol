@@ -44,6 +44,11 @@ def test_probabilidades_publicadas_coerentes():
             assert all(0 <= p <= 1 for p in ps), (f.name, m["id"])
             if m["particao"]:
                 assert abs(sum(ps) - 1) < 1e-4, (f.name, m["id"], m["escopo"], sum(ps))
+            mk = m.get("mercado")   # odds das casas (API-Football): sem margem, coerentes com as opções
+            if mk:
+                assert len(mk["p"]) == len(m["opcoes"]) == len(mk["max"]) and mk["n"] >= 1, (f.name, m["id"])
+                assert all(0 < p < 1 for p in mk["p"]) and all(o > 1 for o in mk["max"]), (f.name, m["id"])
+                assert abs(sum(mk["p"]) - (2 if m["id"] == "dupla" else 1)) < 2e-3, (f.name, m["id"], m["escopo"])
         e = d["esperados"]
         for k in (0, 1):
             assert abs(e["1p"][k] + e["2p"][k] - e["jogo"][k]) < 0.01, f.name

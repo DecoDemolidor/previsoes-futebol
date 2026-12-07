@@ -25,6 +25,7 @@ const dataLonga = (iso) => {
 };
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-PT", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
 const dataHora = (iso) => new Date(iso).toLocaleString("pt-PT", { timeZone: FUSO, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const horaOdds = (iso) => (iso ? dataHora(iso) : "hora desconhecida");
 const classeProb = (p) => (p >= LIMIARES.muitoAlta ? "muito-alta" : p >= LIMIARES.alta ? "alta" : "");
 
 async function getJSON(url) {
@@ -197,9 +198,12 @@ function conteudoEstatisticas(j) {
 }
 
 function cartaoMercado(m) {
-  const ops = m.opcoes.map(([n, p]) => `<div class="op ${classeProb(p)}"><div class="n">${esc(n)}</div>
-    <div class="p">${fPct(p)}</div><div class="o">odd justa ${fOdd(p)}</div></div>`).join("");
-  return `<div class="mercado"><h3>${esc(m.nome)}${m.nota ? ` <span class="est">${esc(m.nota)}</span>` : ""}</h3><div class="opcoes">${ops}</div></div>`;
+  const mk = m.mercado;   // odds das casas (API-Football): só comparação, não mudam o modelo
+  const ops = m.opcoes.map(([n, p], i) => `<div class="op ${classeProb(p)}"><div class="n">${esc(n)}</div>
+    <div class="p">${fPct(p)}</div><div class="o">odd justa ${fOdd(p)}</div>${mk ? `<div class="mk">mercado ${fPct(mk.p[i])}
+    · ${mk.betano ? `Betano ${fN(mk.betano[i])}` : `máx. ${fN(mk.max[i])}`}</div>` : ""}</div>`).join("");
+  return `<div class="mercado"><h3>${esc(m.nome)}${m.nota ? ` <span class="est">${esc(m.nota)}</span>` : ""}${mk
+    ? ` <span class="suave peq">· mercado: ${mk.n} ${mk.n === 1 ? "casa" : "casas"}</span>` : ""}</h3><div class="opcoes">${ops}</div></div>`;
 }
 
 function seletorEscopo() {
@@ -251,6 +255,8 @@ function conteudoTab(j, st) {
 
 function conteudoOdds(j) {
   const r = j.odds_ref;
+  const refsApi = !j.odds_api ? [] : ["1x2", "ou2.5", "btts"].map((id) => j.mercados.find((m) => m.id === id && m.escopo === "jogo"))
+    .filter((m) => m && m.mercado);
   let h = "";
   if (r && r.media_1) {
     const inv = [1 / r.media_1, 1 / r.media_x, 1 / r.media_2];
@@ -273,8 +279,20 @@ function conteudoOdds(j) {
     }
     h += `<p class="suave peq">* Probabilidade implícita na odd média, sem a margem da casa. Fonte: ${esc(r.fonte)}.
       Uma diferença positiva NÃO garante valor: o mercado costuma ser mais preciso do que qualquer modelo público.</p></div>`;
+  } else if (refsApi.length) {
+    const refs = refsApi;
+    h +=`<div class="mercado"><h3>Odds de referência — mercado</h3>` + refs.map((m) => `<table class="ref" style="margin-top:6px">
+      <tr><th>${esc(m.nome)}</th><th>Melhor odd</th><th>Betano</th><th>Prob. mercado*</th><th>Modelo</th><th>Diferença</th></tr>`
+      + m.opcoes.map(([n, p], i) => {
+        const pm = m.mercado.p[i], d = p - pm;
+        return `<tr><td>${esc(n)}</td><td>${fN(m.mercado.max[i])}</td><td>${m.mercado.betano ? fN(m.mercado.betano[i]) : "—"}</td>
+          <td>${fPct(pm)}</td><td>${fPct(p)}</td><td class="${d > 0 ? "pos" : "neg"}">${d > 0 ? "+" : ""}${nf(1).format(d * 100)} pp</td></tr>`;
+      }).join("") + `</table>`).join("")
+      + `<p class="suave peq">* Média de ${j.odds_api.casas.length} casas sem a margem (API-Football, odds de ${horaOdds(j.odds_api.atualizado)}).
+      Os outros mercados mostram o "mercado" em cada cartão. Uma diferença positiva NÃO garante valor: o mercado costuma ser mais
+      preciso do que qualquer modelo público.</p></div>`;
   } else {
-    h += `<p class="indisp">Sem odds de referência para este jogo (o football-data.co.uk só as publica perto da jornada).</p>`;
+    h += `<p class="indisp">Sem odds de referência para este jogo (as casas só publicam odds 1 a 14 dias antes do jogo).</p>`;
   }
   const ms = j.mercados.filter((m) => m.escopo === ui.escopo);
   if (!ms.some((m) => m.id === ui.oddsMercado)) ui.oddsMercado = ms[0].id;
@@ -303,10 +321,13 @@ async function ligarOdds(j) {
   function desenharEntradas() {
     const m = mercadoAtual(j);
     const guardada = doJogo.find((c) => c.chave === chave());
+    // sem odds guardadas: a Betano vem preenchida com a última leitura da API-Football (a confirmar)
+    const daApi = !guardada && ui.oddsCasa === "Betano" && m.mercado?.betano ? m.mercado.betano : null;
     document.getElementById("o-entradas").innerHTML = `<div class="opcoes">${m.opcoes.map(([n], i) => {
-      const v = guardada ? guardada.opcoes[i]?.odd ?? "" : "";
+      const v = guardada ? guardada.opcoes[i]?.odd ?? "" : daApi ? daApi[i] : "";
       return `<label class="op">${esc(n)}<input class="odd" type="text" inputmode="decimal" data-i="${i}" placeholder="odd" value="${v ? String(v).replace(".", ",") : ""}"></label>`;
-    }).join("")}</div>`;
+    }).join("")}</div>${daApi ? `<p class="suave peq">Preenchido com as odds da Betano na API-Football
+      (de ${horaOdds(j.odds_api?.atualizado)}). Confirma na app da Betano antes de guardar: podem ter mudado.</p>` : ""}`;
     document.querySelectorAll("input.odd").forEach((inp) => inp.addEventListener("input", calcular));
     calcular();
   }
@@ -422,7 +443,9 @@ async function vistaJogo(id) {
       <div class="tabs">${TABS.map(([k, n]) => `<button class="tab ${ui.tab === k ? "ativo" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
       <div id="conteudo">${conteudoTab(j, st)}</div>
       <p class="suave peq">Probabilidades do modelo e odd justa (= 1 / probabilidade, sem margem). Fundo verde: probabilidade ≥ ${LIMIARES.alta * 100}%;
-      verde forte: ≥ ${LIMIARES.muitoAlta * 100}%. Modelo ${esc(j.modelo.versao)}, treinado com ${j.modelo.jogos_treino} jogos até ${esc(j.modelo.treinado_ate)}.</p>`;
+      verde forte: ≥ ${LIMIARES.muitoAlta * 100}%. Modelo ${esc(j.modelo.versao)}, treinado com ${j.modelo.jogos_treino} jogos até ${esc(j.modelo.treinado_ate)}.
+      ${j.odds_api ? `"Mercado": probabilidade média das casas de apostas sem a margem (${j.odds_api.casas.length} casas, API-Football,
+      odds de ${horaOdds(j.odds_api.atualizado)}); "Betano": a odd dessa casa no mesmo momento (pode já ter mudado). Só para comparar: não entra no modelo.` : ""}</p>`;
     app.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { ui.tab = b.dataset.tab; render(); }));
     app.querySelectorAll("[data-tabir]").forEach((b) => b.addEventListener("click", (ev) => {
       ev.preventDefault(); ui.tab = b.dataset.tabir; render();
@@ -480,7 +503,9 @@ async function vistaFiabilidade() {
     h += `<h2>Previsões registadas vs jogos reais</h2>
       <p class="suave peq">Previsões guardadas antes do início de cada jogo e nunca alteradas depois. ${a.n_jogos} jogos avaliados
       ${a.pendentes ? `(${a.pendentes} à espera do resultado)` : ""}. Calculado automaticamente em ${dataHora(a.gerado_em)}.</p>`
-      + tabelaMetricas(a.mercados) + golosEsperados(a.golos_esperados)
+      + tabelaMetricas(a.mercados, "Log loss mercado†") + `<p class="suave peq">† Odds de fecho (football-data.co.uk) no 1X2 e
+      mais/menos 2,5 das 8 ligas; nos outros casos, a última leitura das odds das casas antes do jogo (API-Football, média sem margem).
+      Entre parênteses, o modelo nos mesmos jogos.</p>` + golosEsperados(a.golos_esperados)
       + (a.cantos_esperados ? `<h2>Cantos esperados vs reais</h2><table class="metricas"><tr><th></th><th>Jogos</th><th>Esperado</th><th>Real</th><th>Erro médio</th></tr>
         <tr><td>Jogo</td><td>${a.cantos_esperados.jogo.n}</td><td>${fN(a.cantos_esperados.jogo.esperado_medio)}</td><td>${fN(a.cantos_esperados.jogo.real_medio)}</td>
         <td>${fN(a.cantos_esperados.jogo.erro_medio_absoluto)}</td></tr></table>` : "")
@@ -644,8 +669,8 @@ async function fiabilidadeExtra() {
   return h;
 }
 
-function tabelaMetricas(ms) {
-  let h = `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss</th><th>Brier</th><th>Erro calib.</th><th>Log loss odds fecho</th></tr>`;
+function tabelaMetricas(ms, rotulo = "Log loss odds fecho") {
+  let h = `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss</th><th>Brier</th><th>Erro calib.</th><th>${rotulo}</th></tr>`;
   for (const [k, v] of Object.entries(ms)) {
     const of = v.odds_fecho, mm = v.modelo_mesmos_jogos;
     h += `<tr><td>${esc(NOMES_M[k] || k)}</td><td>${v.n}</td><td>${fN(v.log_loss, 3)}</td><td>${fN(v.brier, 3)}</td><td>${fN(v.erro_calibracao, 3)}</td>

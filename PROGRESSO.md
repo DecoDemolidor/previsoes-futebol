@@ -143,6 +143,17 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       guardar, histórico, exportar, importar e apagar a funcionar. Novo teste: todos os ficheiros que o
       service worker guarda existem no site.
 
+### Dados extra da API-Football (plano aprovado a 2026-12-07)
+- [x] Odds das casas (`pipeline/odds_api.py`, decisão 28): ~75 mercados por jogo, 33 casas na API
+      (Betano incluída, Betclic não). Na app: "mercado X% · Betano odd" em cada cartão, tabela de
+      referência em "Comparar odds", Betano pré-preenchida. Guardadas no registo → Fiabilidade compara
+      modelo vs mercado onde não há odds de fecho. Primeira recolha local: 136 de 142 jogos com odds.
+- [ ] Cantos reais por parte nas europeias e na Saudita (fração por competição + backtesting).
+- [ ] Remates, remates à baliza e cartões nas europeias e na Saudita (só se validados).
+- [ ] Marcadores dos clubes europeus de mais ligas nacionais (32 com estatísticas de jogadores).
+- Não é possível: lesões na Liga Portugal/Conferência/Saudita (a API devolve 0 registos) e odds
+  históricas (a API apaga-as depois do jogo → a avaliação começa agora).
+
 ### A seguir (ordem aprovada)
 Fecho da fase 9 (7 dias sem intervenção, só tempo) → fase 7 fechada a 2026-12-07 (falta só ver a
 avaliação contínua dos marcadores encher-se com as próximas jornadas) → cantos nas europeias/Saudita

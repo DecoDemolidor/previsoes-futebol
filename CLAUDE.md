@@ -105,7 +105,8 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     e final) → `estado/equipas_aprendidas.json`; correções em `pipeline/equipas_manual.json`; nunca
     dois nomes externos para a mesma equipa (evita "Atletico Madrid" → "Real Madrid").
 13. **Odds das casas (fase 8) só no telemóvel:** IndexedDB, sem servidor nem contas; exportar/importar
-    em JSON para cópia de segurança. Nada de recolha automática nas casas de apostas (regra do SPEC).
+    em JSON para cópia de segurança. Nada de recolha automática nos sites das casas de apostas (regra
+    do SPEC); as odds de referência vêm da API-Football (decisão 28), nunca de scraping.
 14. **Competições europeias — força por liga estimada pelos próprios dados** (em vez de Elo do
     clubelo.com, que não respondia, ou de coeficientes UEFA, que medem 5 épocas e não a força atual):
     um único Dixon-Coles por partes com ~900 equipas e ~22 000 jogos: 3 épocas de jogos europeus +
@@ -202,10 +203,22 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     pedidos de novo uma vez. Recolha por atualização: `cantos.limite_lotes` (até `MAX_LOTES` 600, sem
     baixar a quota abaixo da `RESERVA` 1500; 130 se o `/status` falhar; 0 com `PF_POUPAR=1`). Equipa
     com < 5 jogos (ponderados) com cantos → "indisponível para este jogo" (`cantos_info.sem_dados`).
+28. **Odds das casas pela API-Football (`pipeline/odds_api.py`):** `/odds?fixture=` (1 pedido por jogo,
+    só existe 1–14 dias antes do jogo e é apagado depois → não há odds históricas). Reaproveita a
+    leitura se tiver < 2 h (tabela `odds` da cache); zero pedidos com `PF_POUPAR=1`, sem chave, ou se
+    a quota ficar abaixo de 1500. Cada mercado é traduzido para as opções da app (ids das apostas em
+    `SIMPLES`/`LINHAS`; só linhas x.5) e resumido: **probabilidade do mercado** = média das casas com o
+    mercado completo, cada uma sem margem (normalização proporcional; soma 2 na dupla hipótese),
+    melhor odd e odd da Betano. Publicado só este resumo (nunca a resposta bruta). Só para comparar:
+    **não entra no modelo** (decisão 5). Na app: linha "mercado X% · Betano odd" em cada cartão,
+    tabela de referência em "Comparar odds" quando não há odds de fecho, e a Betano vem pré-preenchida
+    (a confirmar na app da casa; a Betclic não está na API). O registo guarda `mercado` (última
+    leitura antes do jogo) → Fiabilidade compara com o modelo onde não há odds de fecho do
+    football-data.co.uk ("Log loss mercado†"). A hora mostrada é a da atualização das odds na API.
 
 ## Tabela de cobertura (atualizar sempre)
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
-| Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
+| Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho (todas: odds antes do jogo API-F) | Lesões | Jogadores |
 |---|---|---|---|---|---|---|---|
 | Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅; partes: amostra real API-F | ✅ | ❌ (castigos calculados dos cartões) | API-F |
 | Premier League (E0) | ✅ + API-F | API-F (39) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |

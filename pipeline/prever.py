@@ -23,8 +23,11 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
            odds_ref: dict | None = None, extra: dict | None = None, neutro: bool = False,
            avisos: list[str] | None = None, cantos_mod=None,
            jogadores: dict | None = None, contexto: dict | None = None,
-           estat_mods: dict | None = None) -> tuple[dict, dict, dict]:
+           estat_mods: dict | None = None, odds_api: dict | None = None) -> tuple[dict, dict, dict]:
     """Devolve (resumo para a lista, detalhe para a página do jogo, registo pré-jogo).
+
+    `odds_api` (odds_api.resumir): odds das casas antes do jogo; só informação ao lado de cada
+    mercado e no registo (comparação com o mercado depois do jogo), nunca mudam as probabilidades.
 
     `contexto` (fatores.Contexto.liga/.europa): fatores do jogo; os validados no backtesting
     ajustam as taxas ANTES de todos os mercados (golos, marcadores), os outros são só informação.
@@ -96,6 +99,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         esp_estat[stat] = estatisticas.esperados(M)
         lista += estatisticas.mercados(M, casa, fora, stat)
         reg_estat[stat] = {"medias": [round(x, 4) for x in m.medias(casa, fora, neutro)], "k": round(m.k, 4)}
+    from . import odds_api as oapi
+    reg_mercado = oapi.aplicar(lista, odds_api)
     avisos = list(avisos or [])
     for eq in (casa, fora):
         if eq not in modelo.equipas:
@@ -128,6 +133,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         "exato": {e: mercados.resultado_exato(mat[e]) for e in mercados.ESCOPOS},
         "avisos": avisos,
         "odds_ref": odds_ref,
+        "odds_api": ({"fonte": "API-Football", "atualizado": odds_api.get("atualizado"), "casas": odds_api.get("casas"),
+                      "destaque": oapi.DESTAQUE} if reg_mercado else None),
         "modelo": {"versao": config.VERSAO_MODELO, "treinado_ate": modelo.data_treino,
                    "jogos_treino": modelo.n_jogos, "taxas": {k: round(v, 5) for k, v in t.items()}},
         **(extra or {}),
@@ -144,6 +151,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         registo["marcadores"] = reg_marc
     if reg_estat:
         registo["estatisticas"] = reg_estat
+    if reg_mercado:   # última leitura das odds antes do jogo (sem margem, média das casas)
+        registo["mercado"] = reg_mercado
     if reg_ctx:
         registo["contexto"] = reg_ctx
     if aus_info:

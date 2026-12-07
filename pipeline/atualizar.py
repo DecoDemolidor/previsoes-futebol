@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cantos, config, equipas, estatisticas, europa, fatores, jogadores, recalibrar, registo
+from . import cantos, config, equipas, estatisticas, europa, fatores, jogadores, odds_api, recalibrar, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
@@ -253,10 +253,30 @@ def main() -> int:
         shutil.rmtree(pasta_dados)
     modelos_info = {}
 
+    recolha_odds: dict = {}
+
+    def odds_da_api(jogos_cal: pd.DataFrame, liga: str) -> dict:
+        """Odds das casas (API-Football) dos jogos ainda por começar; uma falha só as deixa de fora."""
+        if not apifootball.chave() or "id_ext" not in jogos_cal:
+            return {}
+        fut = jogos_cal[(jogos_cal["data"] > pd.Timestamp(t0)) & jogos_cal["id_ext"].notna()]
+        if fut.empty:
+            return {}
+        try:
+            o, info = odds_api.recolher(cache, fut["id_ext"].astype(int))
+            recolha_odds[liga] = info
+            return o
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"Odds das casas ({liga}): {type(e).__name__}: {e}")
+            return {}
+
     def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None, epoca_df=None, ctx_fn=None,
                  estat_mods=None) -> None:
+        odds_jogos = odds_da_api(jogos_cal, liga)
         for _, r in jogos_cal.sort_values("data").iterrows():
             ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
+            id_ext = r.get("id_ext")
+            oj = odds_jogos.get(int(id_ext)) if id_ext is not None and pd.notna(id_ext) else None
             jor = r.get("jornada")
             extra = {"jornada": int(jor) if jor is not None and pd.notna(jor) else None}
             ronda = r.get("ronda")
@@ -267,11 +287,12 @@ def main() -> int:
                                    {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
                                    extra, neutro=neutro, cantos_mod=cantos_mod,
                                    jogadores=dados_jogadores(liga, r, epoca_df),
-                                   contexto=ctx_fn(r, neutro) if ctx_fn else None, estat_mods=estat_mods)
+                                   contexto=ctx_fn(r, neutro) if ctx_fn else None, estat_mods=estat_mods,
+                                   odds_api=oj)
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             # id do jogo na API-Football (só esta fonte traz casa_id): cruzar com quem marcou
-            id_ext, casa_id = r.get("id_ext"), r.get("casa_id")
+            casa_id = r.get("casa_id")
             if reg.get("marcadores") and id_ext is not None and pd.notna(id_ext) and casa_id is not None and pd.notna(casa_id):
                 reg["id_ext"] = int(id_ext)
             n_reg[registo.guardar(reg, t0)] += 1
@@ -471,6 +492,7 @@ def main() -> int:
         "janela": [inicio_janela.date().isoformat(), fim_janela.date().isoformat()],
         "modelos": modelos_info,
         "recolha_cantos": recolha_cantos or None,
+        "recolha_odds": recolha_odds or None,
         "jogadores": info_jog,
         "registo": n_reg,
         "avaliacao": avaliacao_info,

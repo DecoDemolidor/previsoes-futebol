@@ -4,6 +4,12 @@ Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáti
 As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
 página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
 
+## odds das casas como referência — 2026-12-07
+- **Novo (só informação, não muda o modelo dc-partes-1.3):** probabilidade do mercado (média das
+  casas da API-Football sem margem), melhor odd e odd da Betano em cada mercado, 1–14 dias antes do
+  jogo. A última leitura antes do início fica no registo e a página Fiabilidade passa a comparar o
+  modelo com o mercado ("Log loss mercado†") onde não há odds de fecho do football-data.co.uk.
+
 ## cantos nas europeias e na Liga Saudita — 2026-12-07
 - **Novo:** mercados de cantos (jogo; partes como estimativa) na Liga dos Campeões, Liga Europa,
   Conferência e Liga Saudita, com o mesmo modelo das 8 ligas (binomial negativa, reg 20, xi 0,0019);

@@ -54,6 +54,8 @@ class Cache:
         )
         # golos e cartões de cada jogo terminado (marcadores e castigos)
         self.db.execute("CREATE TABLE IF NOT EXISTS eventos (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
+        # odds de cada jogo antes do início (resumo por mercado; a API apaga-as depois do jogo)
+        self.db.execute("CREATE TABLE IF NOT EXISTS odds (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
         self.sessao = requests.Session()
         self.sessao.headers["User-Agent"] = AGENTE
         self._ultimo: dict[str, float] = {}
@@ -161,6 +163,23 @@ class Cache:
     def eventos_guardar(self, linhas: dict[int, dict]) -> None:
         agora = time.time()
         self.db.executemany("INSERT OR REPLACE INTO eventos VALUES (?,?,?)",
+                            [(int(i), json.dumps(d, separators=(",", ":")), agora) for i, d in linhas.items()])
+        self.db.commit()
+
+    def odds_obter(self, ids) -> dict[int, tuple[dict, float]]:
+        """{id: (resumo das odds, obtido_em)} dos jogos já guardados."""
+        out = {}
+        ids = [int(i) for i in ids]
+        for k in range(0, len(ids), 500):
+            parte = ids[k:k + 500]
+            q = f"SELECT id, dados, obtido_em FROM odds WHERE id IN ({','.join('?' * len(parte))})"
+            for i, d, t in self.db.execute(q, parte):
+                out[int(i)] = (json.loads(d), t)
+        return out
+
+    def odds_guardar(self, linhas: dict[int, dict]) -> None:
+        agora = time.time()
+        self.db.executemany("INSERT OR REPLACE INTO odds VALUES (?,?,?)",
                             [(int(i), json.dumps(d, separators=(",", ":")), agora) for i, d in linhas.items()])
         self.db.commit()
 

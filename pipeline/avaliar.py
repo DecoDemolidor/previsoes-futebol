@@ -3,6 +3,8 @@
 Lê estado/registo/**.json (previsões congeladas no início de cada jogo), procura o resultado
 (intervalo e final) nos dados históricos já carregados e calcula as mesmas métricas do
 backtesting (log loss, Brier, calibração, golos esperados vs reais), por parte e no total.
+Comparação com o mercado: odds de fecho do football-data.co.uk (1X2 e mais/menos 2,5 das 8 ligas)
+ou, sem elas, a última leitura das odds das casas antes do jogo (API-Football, no registo).
 Resultado: estado/avaliacao.json, publicado na página "Fiabilidade".
 """
 from __future__ import annotations
@@ -139,6 +141,11 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
         fou = [r.get("fecho_over25"), r.get("fecho_under25")]
         if _odds_validas(fou):
             linha["mercado_ou2.5_jogo"] = _sem_margem(fou)
+        # sem odds de fecho (europeias, Saudita, mercados por parte): a última leitura das odds das
+        # casas antes do jogo, guardada no registo (odds_api; média sem margem)
+        for k, p in (reg.get("mercado") or {}).items():
+            if k in linha["probs"] and f"mercado_{k}" not in linha and len(p) == len(linha["probs"][k]):
+                linha[f"mercado_{k}"] = np.asarray(p, float)
         linhas.append(linha)
         cr = [r.get("cantos_casa"), r.get("cantos_fora")]
         if reg.get("cantos") and all(x is not None and pd.notna(x) for x in cr):
