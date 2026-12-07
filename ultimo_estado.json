@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-06T23:40:44+00:00",
+ "atualizado_em": "2026-12-07T00:04:04+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -24,11 +24,11 @@
  "problemas": [],
  "janela": [
   "2026-12-06",
-  "2026-12-13"
+  "2026-12-14"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1331,
    "rho": [
     -0.0672,
@@ -36,7 +36,7 @@
    ]
   },
   "E0": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1650,
    "rho": [
     0.0628,
@@ -44,7 +44,7 @@
    ]
   },
   "SP1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1661,
    "rho": [
     -0.051,
@@ -52,7 +52,7 @@
    ]
   },
   "I1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1650,
    "rho": [
     0.0081,
@@ -60,7 +60,7 @@
    ]
   },
   "D1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1322,
    "rho": [
     -0.0332,
@@ -68,7 +68,7 @@
    ]
   },
   "F1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1406,
    "rho": [
     0.0499,
@@ -76,7 +76,7 @@
    ]
   },
   "N1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1350,
    "rho": [
     -0.0121,
@@ -84,7 +84,7 @@
    ]
   },
   "T1": {
-   "treinado_ate": "2026-12-06",
+   "treinado_ate": "2026-12-07",
    "jogos": 1456,
    "rho": [
     0.0351,
@@ -96,6 +96,10 @@
   "novo": 0,
   "atualizado": 5,
   "congelado": 0
+ },
+ "avaliacao": {
+  "jogos_avaliados": 0,
+  "a_espera_de_resultado": 0
  },
  "versao_modelo": "dc-partes-1.0"
 }
