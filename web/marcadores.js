@@ -20,7 +20,8 @@ function calcMarcadores(m, manuais) {
       const l2 = ok ? (e.lam[1] * (1 - og) * j.peso) / W : 0;
       const l = l1 + l2;
       const primeiro = (lt[0] > 0 ? (l1 / lt[0]) * (1 - p00[0]) : 0) + p00[0] * (lt[1] > 0 ? (l2 / lt[1]) * (1 - p00[1]) : 0);
-      return { j, l, jogo: 1 - Math.exp(-l), p1: 1 - Math.exp(-l1), p2: 1 - Math.exp(-l2),
+      const pres = Math.min(1, Math.max(0.05, j.pres || 1));   // fração dos jogos em que entrou em campo
+      return { j, l, jogo: 1 - Math.exp(-l), seJogar: 1 - Math.exp(-l / pres), p1: 1 - Math.exp(-l1), p2: 1 - Math.exp(-l2),
         mais2: 1 - Math.exp(-l) * (1 + l), primeiro, manual: manuais.has(j.id) };
     });
   }
@@ -29,7 +30,9 @@ function calcMarcadores(m, manuais) {
 
 const NOTA_MARC = `Golos esperados da equipa (modelo de golos) repartidos pelos jogadores conforme os golos e remates à baliza por
   90 minutos nesta época (encolhidos para a média da posição) e os minutos que costumam jogar. Lesionados, castigados e os que
-  marcares como ausentes ficam com 0% e a sua parte passa para os colegas. São <b>estimativas</b>: um jogador pode não ser titular.`;
+  marcares como ausentes ficam com 0% e a sua parte passa para os colegas. São <b>estimativas</b>: um jogador pode não ser titular.
+  <b>Marcar</b> inclui a hipótese de o jogador nem entrar em campo. <b>Se jogar</b> é a probabilidade se entrar (titular ou suplente):
+  é esta que se compara com a odd de "marca a qualquer momento", porque na maioria das casas a aposta é anulada se o jogador não jogar.`;
 
 function cel(p) {
   return `<td class="${classeProb(p)}">${fPct(p)}<div class="suave peq">${fOdd(p)}</div></td>`;
@@ -49,7 +52,7 @@ function conteudoMarcadores(j, manuais, verTodos) {
     const linhas = [...calc[lado]].sort((a, b) => b.l - a.l || a.j.nome.localeCompare(b.j.nome));
     const mostrar = verTodos ? linhas : linhas.filter((x, i) => i < 12 || x.j.estado || x.manual);
     h += `<div class="mercado"><h3>${esc(nome)}</h3><table class="marc"><tr><th>Jogador</th>`
-      + (esc_ === "jogo" ? `<th>Marcar</th><th>2+ golos</th><th>1.º a marcar</th>` : `<th>Marcar na ${esc_ === "1p" ? "1.ª" : "2.ª"} parte</th>`)
+      + (esc_ === "jogo" ? `<th>Marcar</th><th>Se jogar</th><th>2+ golos</th><th>1.º a marcar</th>` : `<th>Marcar na ${esc_ === "1p" ? "1.ª" : "2.ª"} parte</th>`)
       + `<th></th></tr>`;
     for (const x of mostrar) {
       const fora = x.j.estado === "fora" || x.manual;
@@ -58,7 +61,7 @@ function conteudoMarcadores(j, manuais, verTodos) {
         : x.j.estado === "duvida" ? `<span class="est">dúvida: ${esc(x.j.motivo)}</span>` : "";
       h += `<tr class="${fora ? "riscado" : ""}"><td><b>${esc(x.j.nome)}</b> <span class="suave peq">${esc(x.j.pos)} · ~${x.j.min}' · ${x.j.golos} ${x.j.golos === 1 ? "golo" : "golos"}</span>
           ${etiqueta ? `<div class="peq">${etiqueta}</div>` : ""}</td>`
-        + (esc_ === "jogo" ? cel(x.jogo) + cel(x.mais2) + cel(x.primeiro) : cel(esc_ === "1p" ? x.p1 : x.p2))
+        + (esc_ === "jogo" ? cel(x.jogo) + cel(x.seJogar) + cel(x.mais2) + cel(x.primeiro) : cel(esc_ === "1p" ? x.p1 : x.p2))
         + `<td>${x.j.estado === "fora" ? "" : `<button class="ligacao" data-aus="${x.j.id}" data-lado="${lado}"
             title="${x.manual ? "Voltar a contar com o jogador" : "Marcar como ausente neste jogo"}">${x.manual ? "↺" : "✕"}</button>`}</td></tr>`;
     }
@@ -86,6 +89,12 @@ function conteudoAusencias(j, manuais) {
         <div class="peq ${a.estado === "fora" ? "neg" : "est"}">${a.estado === "fora" ? "fora" : "dúvida"} — ${esc(a.motivo)}</div></div>`).join("")
       : `<p class="suave">Nenhum jogador indicado.</p>`;
     h += `<p class="suave peq">Fonte: ${esc(m.fonte_ausencias)}. Fora = 0% nos marcadores; dúvida = conta normalmente (marca à mão se souberes que não joga).</p>`;
+    const aus = ajusteAusencias(j);
+    if (aus.length) {
+      h += `<p class="ajuste">Efeito na força da equipa (já incluído em todos os mercados): ${aus.map((a) => `${esc(a.nome)} sem
+        ${nf(1).format(a.fracao * 100)}% do seu contributo de golo habitual → golos esperados ${sinalPct(a.ajuste)}`).join("; ")}.
+        Validado no backtesting dos marcadores (ver Fiabilidade); só conta a lista oficial e os castigos, não as ausências marcadas à mão.</p>`;
+    }
   } else {
     h += `<p class="indisp">Sem lista de lesões e castigos para esta competição.</p>`;
   }

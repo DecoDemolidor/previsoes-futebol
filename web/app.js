@@ -103,11 +103,24 @@ function quadroEsperados(j) {
 // ---------- fatores de contexto ----------
 const sinalPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(1).format(Math.abs(x) * 100) + "%";
 
+/* Ajuste pelos lesionados e castigados conhecidos (só nas 8 ligas, se validado no backtesting dos marcadores). */
+function ajusteAusencias(j) {
+  const a = j.marcadores?.ajuste_equipa || {};
+  return [["casa", j.casa], ["fora", j.fora]].filter(([l]) => a[l] && a[l].ajuste).map(([l, n]) => ({ lado: l, nome: n, ...a[l] }));
+}
+
 function linhaContexto(j) {
-  const c = j.contexto;
-  if (!c || (!c.ajuste.casa && !c.ajuste.fora)) return "";
-  return `<p class="ajuste">Ajuste de contexto já incluído: golos esperados de ${esc(j.casa)} ${sinalPct(c.ajuste.casa)},
-    de ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}. <a href="#" data-tabir="contexto">Porquê?</a></p>`;
+  const c = j.contexto, aus = ajusteAusencias(j).filter((a) => Math.abs(a.ajuste) >= 0.005);   // detalhe no separador Ausências
+  let h = "";
+  if (c && (c.ajuste.casa || c.ajuste.fora)) {
+    h += `<p class="ajuste">Ajuste de contexto já incluído: golos esperados de ${esc(j.casa)} ${sinalPct(c.ajuste.casa)},
+      de ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}. <a href="#" data-tabir="contexto">Porquê?</a></p>`;
+  }
+  if (aus.length) {
+    h += `<p class="ajuste">Lesionados e castigados já incluídos: ${aus.map((a) => `golos esperados de ${esc(a.nome)} ${sinalPct(a.ajuste)}`).join(", ")}.
+      <a href="#" data-tabir="ausencias">Quem falta?</a></p>`;
+  }
+  return h;
 }
 
 function conteudoContexto(j) {
@@ -550,6 +563,40 @@ async function fiabilidadeExtra() {
         ${sinalPct(Math.expm1(e.ataque))} e sofre ${sinalPct(Math.expm1(e.defesa))} golos do que o modelo de forças previa
         (antes do limite de ±16%).`).join(" ")}</p>`;
   } catch { /* sem relatório */ }
+  const linMarc = (n, m) => `<tr><td>${n}</td><td>${m.n}</td><td>${fN(m.log_loss, 4)}</td><td>${fN(m.brier, 4)}</td>
+    <td>${fPct(m.previsto_medio)}</td><td>${fPct(m.observado)}</td></tr>`;
+  const cabMarc = `<table class="metricas"><tr><th>Conjunto</th><th>Previsões</th><th>Log loss</th><th>Brier</th><th>Previsto (média)</th><th>Real</th></tr>`;
+  try {
+    const m = (await getJSON("dados/avaliacao.json")).marcadores;
+    if (m && m.jogos) {
+      h += `<h2>Marcadores — previsões registadas vs quem marcou</h2>
+        <p class="suave peq">${m.jogos} jogos avaliados: probabilidades guardadas antes do início de cada jogo (jogadores com pelo menos 2%)
+        contra os golos de cada jogador (autogolos não contam). Marcadores esperados ${fN(m.marcadores_esperados, 1)}, reais ${m.marcadores_reais}${
+        m.golos_fora_da_lista ? `; ${m.golos_fora_da_lista} golos de jogadores fora da lista (estreias, reforços ou abaixo de 2%)` : ""}.
+        ${m.suficiente ? "" : "<b>Ainda poucos jogos</b>: estes números vão estabilizar com mais jornadas."}</p>${cabMarc}`
+        + linMarc("Marca no jogo", m.jogo) + linMarc("Marca na 1.ª parte", m["1p"])
+        + (m.se_jogar ? linMarc("“Se jogar” (só quem entrou em campo)", m.se_jogar) : "") + `</table>`
+        + (m.jogo.calibracao.length ? calibracao(m.jogo.calibracao, "Calibração — marca no jogo") : "");
+    }
+  } catch { /* ainda sem avaliação de marcadores */ }
+  try {
+    const b = await getJSON("dados/backtest_marcadores.json");
+    const f = b.forca_equipa?.ausencias_conhecidas;
+    h += `<h2>Backtesting — marcadores (${b.jogos} jogos, ${b.ligas.length} ligas, épocas ${b.anos.map((a) => `${a}/${String(a + 1).slice(2)}`).join(", ")})</h2>
+      <p class="suave peq">Semana a semana, com as estatísticas de cada jogador só até à semana anterior e os golos esperados do modelo
+      treinado só com jogos anteriores — o que a app sabia antes de cada jogo. A referência dá a mesma taxa de golo a todos os jogadores
+      (só conta os minutos). ${fPct(b.golos_sem_historico)} dos golos foram de jogadores sem jogos anteriores na época (impossíveis de prever).</p>${cabMarc}`
+      + linMarc("Modelo (todos os jogadores)", b.A_sem_ausencias) + linMarc("Referência: só minutos", b.referencia_minutos)
+      + linMarc("Modelo com as lesões e castigos conhecidos", b.ausencias_conhecidas.com)
+      + linMarc("“Se jogar” (só quem entrou em campo)", b.se_jogar) + `</table>`
+      + calibracao(b.se_jogar.calibracao, "Calibração — “se jogar”")
+      + (f ? `<h3>Força da equipa quando faltam jogadores</h3><p class="suave peq">Golos esperados × e<sup>β×x</sup>, com x = parte do
+        contributo de golo da equipa que está lesionada ou castigada (β estimado nas outras épocas e medido na que ficou de fora).
+        1X2: ${ll(f.ll_base["1x2_jogo"])} → <b class="${f.melhoria_1x2 > 0 ? "pos" : "neg"}">${ll(f.ll_ajuste["1x2_jogo"])}</b>;
+        mais/menos 2,5: ${ll(f.ll_base["ou2.5_jogo"])} → ${ll(f.ll_ajuste["ou2.5_jogo"])}.
+        ${f.aprovado ? `<b>Entra nas previsões</b> das 8 ligas (β = ${fN(f.beta_total, 2)}; sem jogadores em falta, nada muda).`
+          : "<b>Não melhorou o suficiente</b>: as ausências só mudam os marcadores."}</p>` : "");
+  } catch { /* sem relatório */ }
   try {
     const rc = await getJSON("dados/recalibracoes.json");
     if (rc.length) {
@@ -581,8 +628,8 @@ function golosEsperados(g) {
   return h + `</table>`;
 }
 
-function calibracao(c) {
-  let h = `<h2>Calibração (1X2, jogo)</h2><p class="suave peq">Quando o modelo diz X%, quantas vezes acontece? Num modelo bem calibrado, as duas colunas são parecidas.</p>
+function calibracao(c, titulo = "Calibração (1X2, jogo)") {
+  let h = `<h2>${titulo}</h2><p class="suave peq">Quando o modelo diz X%, quantas vezes acontece? Num modelo bem calibrado, as duas colunas são parecidas.</p>
     <table class="metricas"><tr><th>Probabilidade prevista</th><th>Nº</th><th>Média prevista</th><th>Frequência real</th></tr>`;
   for (const x of c) h += `<tr><td>${x.intervalo}</td><td>${x.n}</td><td>${fPct(x.previsto)}</td><td>${fPct(x.observado)}</td></tr>`;
   return h + `</table>`;
