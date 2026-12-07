@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T00:18:51+00:00",
+ "atualizado_em": "2026-12-07T00:26:50+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -14,7 +14,7 @@
   },
   "API-Football": {
    "ok": true,
-   "mensagem": "não configurada (sem chave de API; opcional)",
+   "mensagem": "",
    "desatualizado": false
   },
   "football-data.org": {
@@ -23,9 +23,7 @@
    "desatualizado": false
   }
  },
- "avisos": [
-  "Calendário limitado aos próximos dias: falta uma chave de API (API-Football ou football-data.org)."
- ],
+ "avisos": [],
  "problemas": [],
  "janela": [
   "2026-12-06",
@@ -34,71 +32,71 @@
  "modelos": {
   "P1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1331,
+   "jogos": 1339,
    "rho": [
-    -0.0672,
-    0.0368
+    -0.057,
+    0.0266
    ]
   },
   "E0": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1650,
+   "jogos": 1660,
    "rho": [
-    0.0628,
-    -0.022
+    0.0781,
+    -0.0188
    ]
   },
   "SP1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1661,
+   "jogos": 1670,
    "rho": [
-    -0.051,
-    0.0536
+    -0.0658,
+    0.0457
    ]
   },
   "I1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1650,
+   "jogos": 1658,
    "rho": [
-    0.0081,
+    0.0229,
     0.0631
    ]
   },
   "D1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1322,
+   "jogos": 1331,
    "rho": [
-    -0.0332,
-    -0.1083
+    -0.053,
+    -0.1058
    ]
   },
   "F1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1406,
+   "jogos": 1415,
    "rho": [
-    0.0499,
-    -0.0228
+    0.0485,
+    -0.0306
    ]
   },
   "N1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1350,
+   "jogos": 1358,
    "rho": [
-    -0.0121,
-    -0.0276
+    0.0052,
+    -0.0389
    ]
   },
   "T1": {
    "treinado_ate": "2026-12-07",
-   "jogos": 1456,
+   "jogos": 1464,
    "rho": [
-    0.0351,
-    -0.0141
+    0.0431,
+    -0.0106
    ]
   }
  },
  "registo": {
-  "novo": 0,
+  "novo": 75,
   "atualizado": 5,
   "congelado": 0
  },
