@@ -34,7 +34,7 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       promovida com força de equipa promovida e tabela sem fatores (`tests/test_fase9.py`).
 - [ ] 7 dias seguidos sem intervenção (critério de tempo: a partir de 2026-12-07).
 
-### Fase 7 — publicada (2026-12-07), dados a encher sozinhos
+### Fase 7 — fechada (2026-12-07)
 - [x] Marcadores (`pipeline/marcadores.py`): marcar no jogo / 1.ª parte / 2.ª parte, 2+ golos, 1.º
       marcador, com odd justa; golos esperados da equipa repartidos pelos jogadores (CLAUDE.md, 17).
 - [x] Lesões e castigos (`pipeline/jogadores.py`): lista oficial da API onde existe; castigos
@@ -48,10 +48,18 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
 - Online: a quota de 2026-12-07 já estava gasta (testes desta noite), por isso a recolha começa
   a 2026-12-08 (07:00 UTC): ~1–2 dias até as 9 ligas, planteis e lesões estarem completos.
   Até lá: "Marcadores indisponíveis" (nada inventado).
-- [ ] **Por fazer:** backtesting do ajuste moderado à força da equipa quando falta um jogador
-      importante (lesões + jogadores da época 2025 de 3–4 ligas, ~120 pedidos) — só depois ligar.
-- [ ] **Por fazer:** avaliação dos marcadores com resultados reais (golos por jogador vêm nos lotes
-      `/fixtures?ids=`, já guardados para os castigos) → página Fiabilidade.
+- [x] Online confirmado (2026-12-07): marcadores em 128 de 144 jogos; as 9 ligas com páginas de
+      jogadores completas; os 16 sem marcadores são clubes europeus de ligas fora das 9 (previsto).
+- [x] **Backtesting dos marcadores** (`reports/backtest_marcadores.md`, CLAUDE.md decisão 26): 8 ligas,
+      2024/25–2026/27, 5654 jogos avaliados (289 mil previsões jogador-jogo; ~460 pedidos, uma vez).
+      O modelo bate a referência "só minutos"; "se jogar" muito bem calibrado → nova coluna na app.
+      Encolhimento 450 → 900 minutos (escolhido numa época, confirmado nas outras).
+- [x] **Ajuste à força da equipa pelas ausências conhecidas:** validado (1X2 melhor nas 3 épocas de
+      fora e nas 8 ligas, mais/menos igual) → ligado nas 8 ligas (`config.AUSENCIAS`, versão
+      dc-partes-1.3). Aparece no topo do jogo e no separador Ausências.
+- [x] **Avaliação contínua dos marcadores:** cada previsão registada guarda o id do jogo e as taxas de
+      cada jogador; depois do jogo cruza com quem marcou → `avaliacao.json` → página Fiabilidade
+      (a partir dos primeiros jogos com marcadores registados).
 
 ### Fase 6 — publicada (2026-12-07)
 - [x] Modelo de cantos (`pipeline/cantos.py`): jogo completo com dados reais do football-data.co.uk,
@@ -72,7 +80,7 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
   ligação no `atualizar.py`, testes.
 - Falta: ligar a flag, deixar a recolha correr 2–3 dias no GitHub (~1200 pedidos no total), backtesting
   da Liga Saudita e das europeias (em `backtest_cantos.py`), só depois publicar.
-- Quota: 2026-12-07 a chave chegou a ~6000 dos 7500 pedidos diários (sobretudo backtests desta noite).
+- Quota: deixou de ser limitação (plano Custom300, 300 000 pedidos/dia).
 
 ### Fase 5 — publicada (2026-12-07)
 - [x] Liga dos Campeões, Liga Europa e Liga Conferência: modelo comum com força por liga nacional
@@ -99,7 +107,9 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       nova tentativa automática quando a publicação no Pages falha; app instalada no Android.
 
 ### API-Football (2026-12-07)
-- [x] Chave Pro **do próprio utilizador** no `.env` (7500 pedidos/dia; usamos ~25 por atualização).
+- [x] Chave **do próprio utilizador** no `.env` (inicialmente Pro, 7500 pedidos/dia; desde dezembro de
+      2026 plano "Custom300", 300 000 pedidos/dia segundo o `/status`). A recolha gradual mantém os
+      limites prudentes (`RESERVA` 1500, `MAX_POR_CORRIDA` 150).
 - [x] `pipeline/fontes/apifootball.py`: calendário de −21 a +8 dias por liga (hora de Lisboa) e
       resultados recentes (intervalo + final), sem esperar pelo football-data.co.uk.
 - [x] Nomes de equipas aprendidos automaticamente pelos jogos comuns (com correções manuais em
@@ -124,8 +134,8 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-Fecho da fase 9 (7 dias sem intervenção, só tempo) → fecho da fase 7 (confirmar
-marcadores online, backtest do ajuste por ausências, avaliação dos marcadores) → retomar cantos nas
+Fecho da fase 9 (7 dias sem intervenção, só tempo) → fase 7 fechada a 2026-12-07 (falta só ver a
+avaliação contínua dos marcadores encher-se com as próximas jornadas) → retomar cantos nas
 europeias/Saudita (em pausa a pedido do utilizador). Reavaliar os fatores de contexto no fim da
 época 2026/27 (as últimas jornadas trazem os primeiros casos desta época).
 

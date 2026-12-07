@@ -4,6 +4,23 @@ Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáti
 As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
 página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
 
+## dc-partes-1.3 + marcadores-1.1 — 2026-12-07
+- **Backtesting dos marcadores** (`reports/backtest_marcadores.md`): 8 ligas, 2024/25–2026/27, 5654
+  jogos, 289 197 previsões jogador-jogo, semana a semana só com dados anteriores. Log loss 0,1647
+  (referência "só minutos": 0,1848); erro de calibração 0,004.
+- **Encolhimento dos marcadores:** `prior_minutos` 450 → 900 (grelha 200/450/900 × peso dos remates
+  0/0,5/0,75; escolhido em 2024/25 — 0,16231 vs 0,16257 — e confirmado em 2025/26 e 2026/27).
+- **"Se jogar":** nova probabilidade 1 − e^(−λ/presença), condicionada a o jogador entrar em campo
+  (como as casas tratam "marca a qualquer momento"). Backtesting: 8,2% previsto, 8,2% real.
+- **Ajuste à força da equipa pelas ausências conhecidas (8 ligas):** golos esperados × e^(−0,188·x),
+  x = parte do contributo de golo da equipa lesionada ou castigada (lista oficial da API; castigos
+  calculados na Liga Portugal), limite ±0,15 em log. Validação cruzada por época, 5571 jogos: log
+  loss 1X2 0,98062 → 0,98000 (melhor nas 3 épocas e nas 8 ligas), mais/menos 2,5 igual. Testadas e
+  rejeitadas: "sabendo quem jogou" (pior, depende do resultado) e "acima do habitual da equipa"
+  (pior no 1X2). As ausências marcadas à mão no telemóvel continuam a mudar só os marcadores.
+- **Avaliação contínua dos marcadores:** registo com o id do jogo e `[id, λ1, λ2, presença]` por
+  jogador; métricas (jogo, 1.ª parte, "se jogar") na página Fiabilidade.
+
 ## dc-partes-1.2 + estatisticas-1.0 — 2026-12-07
 - **Fatores de contexto (8 ligas):** ajuste aos golos esperados de cada equipa pela situação na
   tabela, só nas últimas jornadas: luta pela permanência (a ≤ 4 pontos da linha de descida, últimas

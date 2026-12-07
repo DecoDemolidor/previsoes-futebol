@@ -74,7 +74,8 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 3. **Fonte principal: football-data.co.uk** — gratuita, CSV, resultado ao intervalo, xG (só desde
    2026/27), cantos (só jogo completo), cartões, remates, odds de fecho. Atualiza ~2x por semana, por
    isso o calendário de 7 dias e os resultados recentes vêm da **API-Football** (chave Pro do próprio
-   utilizador, 7500 pedidos/dia). Sem chave, cai para o `fixtures.csv`; o football-data.org fica
+   utilizador; plano "Custom300" desde dezembro de 2026, 300 000 pedidos/dia — confirmar sempre com
+   `/status`, que não gasta quota). Sem chave, cai para o `fixtures.csv`; o football-data.org fica
    como fonte opcional.
 4. **Modelo por partes em vez de fração fixa:** dois modelos de Poisson (1.ª e 2.ª parte) com forças
    comuns e um desvio por equipa entre partes, encolhido por penalização L2 (`reg_parte`). O jogo é
@@ -126,7 +127,8 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     não se aplica). Sem odds de fecho gratuitas.
 17. **Marcadores (fase 7, `pipeline/marcadores.py` + `web/marcadores.js`):** os golos esperados de cada
     equipa por parte (modelo de golos) são repartidos pelos jogadores: peso = taxa por 90' (50% golos +
-    50% remates à baliza × conversão da liga, encolhida para a média da posição com k = 5 jogos) ×
+    50% remates à baliza × conversão da liga, encolhida para a média da posição com k = 10 jogos,
+    `prior_minutos` 900 desde a decisão 26) ×
     quota de minutos (minutos / 90 × jogos da equipa). 3% dos golos são autogolos. Golos de cada
     jogador ~ Poisson → marcar (jogo/1.ª/2.ª parte), 2+ golos, 1.º marcador (com P(0-0) de cada parte
     do modelo, para 1.º marcador + autogolo + sem golos = 100%). Estatísticas da época de
@@ -139,8 +141,7 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     época (`/fixtures?ids=`, 20 por pedido, guardados na tabela `eventos`): expulsão no último jogo →
     fora; P1: 5.º amarelo; ECL (UEFA): 3.º, 5.º, 7.º…; SAU: só expulsões (regras de amarelos por
     confirmar). Ausências marcadas à mão: IndexedDB (`ausencias`), por jogo, só mudam os marcadores.
-    O **ajuste à força da equipa** quando falta um jogador importante ainda NÃO está ligado: precisa
-    de backtesting (lesões + jogadores da época 2025, ~30 pedidos por liga).
+    O **ajuste à força da equipa** quando falta um jogador importante está ligado desde a decisão 26.
 19. **Quota da API-Football:** recolhas graduais (jogadores, planteis, lesões, cartões) só gastam
     quando restam mais de 1500 pedidos no dia (`/status`, que não conta) e no máximo 150 por
     atualização (60% para páginas de jogadores, o resto para planteis/lesões/cartões). `PF_POUPAR=1`
@@ -170,6 +171,22 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     `estado/parametros.json` + `estado/recalibracoes.json` (CHANGELOG automático, página Fiabilidade).
 25. **Teste de alertas:** `PF_SIMULAR_FALHA=<parte do endereço>` (input `simular_falha` do workflow)
     faz essa fonte "falhar" sem cópia → issue de alerta; a corrida normal seguinte fecha-a.
+26. **Backtesting dos marcadores (`python -m pipeline.backtest_marcadores`, `reports/backtest_marcadores.md`):**
+    8 ligas, 2024/25–2026/27, golos/minutos/remates/posição de cada jogador por jogo (`/fixtures?ids=`,
+    campo `jogadores` dos eventos, guardado na tabela `eventos`, nunca a resposta bruta). Semana a
+    semana, só com dados anteriores; golos esperados de `cache/bases_fatores.pkl` (5654 jogos, 289 mil
+    previsões jogador-jogo). Conclusões:
+    (a) o modelo bate a referência "só minutos" (log loss 0,165 vs 0,185); (b) **"se jogar"**
+    = 1 − e^(−λ/presença) está muito bem calibrado (8,2% previsto vs 8,2% real) → coluna própria
+    na app, porque as casas anulam "marca a qualquer momento" se o jogador não jogar; (c) `prior_minutos`
+    450 → 900 (escolhido em 2024/25, confirmado nas outras); (d) **ajuste à força da equipa** pelas
+    ausências conhecidas (lista da API / castigos calculados): golos esperados × e^(β·x), x = Σ pesos
+    dos ausentes ÷ Σ pesos, β = −0,188, limite ±0,15 (`config.AUSENCIAS`; 1X2 0,98062 → 0,98000,
+    melhor nas 3 épocas de fora e nas 8 ligas, mais/menos igual), só nas 8 ligas e só com
+    lista oficial (as marcações à mão no telemóvel não mudam a força). "Sabendo quem jogou" e
+    "acima do habitual da equipa" testados e piores no 1X2. Avaliação contínua: o registo guarda
+    `id_ext` e `[id, λ1, λ2, presença]` por jogador; `avaliar.avaliar_marcadores` cruza com os golos
+    de cada jogador (sem autogolos nem prolongamento) → `avaliacao.json` → página Fiabilidade.
 
 ## Tabela de cobertura (atualizar sempre)
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
