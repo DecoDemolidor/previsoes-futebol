@@ -39,11 +39,86 @@ def _procurar(hist: pd.DataFrame, reg: dict):
     return None if c.empty else c.iloc[0]
 
 
-def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: datetime | None = None) -> dict | None:
+MIN_MARCADORES = 30   # jogos com marcadores avaliados antes de mostrar a calibração
+
+
+def _chave(liga: str, casa: str, fora: str, data) -> tuple:
+    return liga, casa, fora, pd.Timestamp(data).date()
+
+
+def avaliar_marcadores(regs: list[dict], eventos_fn, ids_cal: dict | None = None) -> dict | None:
+    """Probabilidades de marcar registadas antes do jogo vs quem marcou (golos de cada jogador nos
+    eventos do jogo; autogolos não contam). Só os jogadores com pelo menos 2 % ficam no registo."""
+    ids_cal = ids_cal or {}
+    alvo = {}
+    for reg in regs:
+        i = reg.get("id_ext") or ids_cal.get(_chave(reg["liga"], reg["casa"], reg["fora"], reg["data"]))
+        if i is not None:
+            alvo[int(i)] = reg
+    if not alvo:
+        return None
+    ev = eventos_fn(list(alvo))
+    p_jogo, y_jogo, p_1p, y_1p, p_sej, y_sej = [], [], [], [], [], []
+    n_jogos, sem_eventos, fora_lista, golos_tot = 0, 0, 0, 0
+    for i, reg in alvo.items():
+        e = ev.get(i)
+        golos = (reg.get("_final") or [None, None])
+        if not e or not e.get("tem_eventos"):
+            sem_eventos += 1
+            continue
+        g90 = [g for g in e["golos"] if g[2] < 91]    # 90+5 fica 90.05; o prolongamento não conta
+        if golos[0] is not None and len(g90) != golos[0] + golos[1]:
+            sem_eventos += 1          # eventos incompletos (ex.: golo sem autor): não se avalia
+            continue
+        n_jogos += 1
+        marc = {}
+        marc1 = {}
+        for jog, _eq, minuto, tipo in g90:
+            if tipo == "A" or jog is None:
+                continue
+            golos_tot += 1
+            marc[int(jog)] = marc.get(int(jog), 0) + 1
+            if minuto < 46:          # 45+2 fica 45.02 (ainda 1.ª parte)
+                marc1[int(jog)] = 1
+        listados = set()
+        jogou = set(e.get("jogadores") or e.get("minutos") or {})   # quem entrou em campo
+        for lado in ("casa", "fora"):
+            for x in reg["marcadores"].get(lado, []):
+                jid, l1, l2 = int(x[0]), x[1], x[2]
+                pres = x[3] if len(x) > 3 else None
+                listados.add(jid)
+                y = 1.0 if marc.get(jid) else 0.0
+                p_jogo.append(1 - np.exp(-(l1 + l2)))
+                y_jogo.append(y)
+                p_1p.append(1 - np.exp(-l1))
+                y_1p.append(1.0 if marc1.get(jid) else 0.0)
+                if pres and str(jid) in jogou:
+                    p_sej.append(1 - np.exp(-(l1 + l2) / min(1.0, max(0.05, pres))))
+                    y_sej.append(y)
+        fora_lista += sum(v for j, v in marc.items() if j not in listados)
+    if not n_jogos:
+        return {"jogos": 0, "sem_eventos": sem_eventos}
+    from . import marcadores
+    out = {"jogos": n_jogos, "sem_eventos": sem_eventos, "jogador_jogo": len(p_jogo),
+           "marcadores_esperados": round(float(np.sum(p_jogo)), 1), "marcadores_reais": int(np.sum(y_jogo)),
+           "golos_jogadores": golos_tot, "golos_fora_da_lista": fora_lista,
+           "jogo": marcadores.metricas(p_jogo, y_jogo, min_faixa=20),
+           "1p": marcadores.metricas(p_1p, y_1p, min_faixa=20),
+           "suficiente": n_jogos >= MIN_MARCADORES}
+    if p_sej:
+        out["se_jogar"] = marcadores.metricas(p_sej, y_sej, min_faixa=20)
+    return out
+
+
+def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: datetime | None = None,
+            eventos_fn=None, ids_cal: dict | None = None) -> dict | None:
+    """eventos_fn(ids) → {id: eventos do jogo} (golos por jogador) para avaliar os marcadores;
+    ids_cal: {(liga, casa, fora, dia): id do jogo na API} para registos antigos sem id_ext."""
     raiz = raiz or config.PASTA_ESTADO
     agora = agora or config.agora()
     linhas, jogos, pendentes = [], [], 0
     cantos_esp, cantos_real = [], []
+    regs_marc = []
     for reg in _carregar_registos(raiz):
         if datetime.fromisoformat(reg["data"]) > agora:
             continue
@@ -69,6 +144,8 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
         if reg.get("cantos") and all(x is not None and pd.notna(x) for x in cr):
             cantos_esp.append(sum(reg["cantos"]["medias"]))
             cantos_real.append(float(cr[0]) + float(cr[1]))
+        if reg.get("marcadores"):
+            regs_marc.append({**reg, "_final": [int(r["golos_casa"]), int(r["golos_fora"])]})
         p = linha["probs"]
         jogos.append({
             "id": reg["id"], "liga": reg["liga"], "data": reg["data"], "casa": reg["casa"], "fora": reg["fora"],
@@ -90,6 +167,13 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
             out["cantos_esperados"] = {"jogo": {"n": len(e), "esperado_medio": round(float(e.mean()), 3),
                                                 "real_medio": round(float(r_.mean()), 3),
                                                 "erro_medio_absoluto": round(float(np.mean(np.abs(e - r_))), 3)}}
+    if regs_marc and eventos_fn is not None:
+        try:
+            m = avaliar_marcadores(regs_marc, eventos_fn, ids_cal)
+        except Exception as e:  # noqa: BLE001  (a avaliação dos golos não depende desta)
+            m = {"erro": f"{type(e).__name__}: {e}"}
+        if m:
+            out["marcadores"] = m
     raiz.mkdir(parents=True, exist_ok=True)
     (raiz / "avaliacao.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float),
                                          encoding="utf-8")

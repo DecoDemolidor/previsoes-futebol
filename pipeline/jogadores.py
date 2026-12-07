@@ -15,6 +15,7 @@ Lesões e castigos:
 """
 from __future__ import annotations
 
+import html
 import json
 
 import pandas as pd
@@ -45,6 +46,11 @@ REGRAS_CASTIGO = {
     "SAU": {"amarelos": [], "texto": "Liga Saudita: só as expulsões (pelo menos 1 jogo); as regras de "
                                      "acumulação de amarelos não estão confirmadas."},
 }
+
+
+def nome_limpo(nome: str | None) -> str | None:
+    """A API devolve alguns nomes com entidades HTML ("O&apos;Riley"); a app escapa o texto ela própria."""
+    return html.unescape(nome).strip() if nome else nome
 
 
 class Orcamento:
@@ -104,7 +110,7 @@ def _linhas(dados: dict, cod: str, id_liga: int) -> list[dict]:
             if not minutos:
                 continue
             out.append({
-                "liga": cod, "jogador_id": int(pl["id"]), "nome": pl.get("name") or "?",
+                "liga": cod, "jogador_id": int(pl["id"]), "nome": nome_limpo(pl.get("name")) or "?",
                 "equipa_id": int(s["team"]["id"]), "equipa": s["team"].get("name"),
                 "posicao": g.get("position"), "jogos": g.get("appearences") or 0,
                 "titular": g.get("lineups") or 0, "minutos": int(minutos),
@@ -265,7 +271,7 @@ class Contexto:
             for x in (d or {}).get("response", []):
                 p = x.get("player") or {}
                 por_jogo.setdefault(int(x["fixture"]["id"]), []).append({
-                    "id": p.get("id"), "nome": p.get("name"), "equipa_id": (x.get("team") or {}).get("id"),
+                    "id": p.get("id"), "nome": nome_limpo(p.get("name")), "equipa_id": (x.get("team") or {}).get("id"),
                     "tipo": p.get("type"), "motivo": p.get("reason")})
             self._lesoes[id_api] = por_jogo if d is not None else None
         return self._lesoes[id_api]

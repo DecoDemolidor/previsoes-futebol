@@ -100,8 +100,9 @@ def main() -> int:
     mapa_path = config.PASTA_ESTADO / "equipas_aprendidas.json"
     aprendidas = json.loads(mapa_path.read_text(encoding="utf-8")) if mapa_path.exists() else {}
     fx_ext = []
+    ids_api: dict[tuple, int] = {}   # (liga, casa, fora, dia) → id do jogo na API-Football (avaliar marcadores)
 
-    def integrar(liga: str, df: pd.DataFrame) -> None:
+    def integrar(liga: str, df: pd.DataFrame, api: bool = False) -> None:
         """Converte os nomes para os do football-data.co.uk, junta resultados recentes ao histórico
         e guarda os jogos agendados."""
         if df.empty:
@@ -134,6 +135,9 @@ def main() -> int:
                 problemas.append(f"Equipa sem correspondência ({liga}): "
                                  f"{r['casa_ext'] if pd.isna(r['casa']) else r['fora_ext']}")
         df = df.dropna(subset=["casa", "fora"])
+        if api:
+            for r in df[df["estado"] == "TERMINADO"].itertuples():
+                ids_api[(liga, r.casa, r.fora, r.data.date())] = int(r.id_ext)
         # resultados recentes ainda não publicados no football-data.co.uk
         fim = df[df["estado"] == "TERMINADO"].dropna(subset=["int_casa", "int_fora", "golos_casa", "golos_fora"])
         if not fim.empty and not hist[liga].empty:
@@ -166,7 +170,7 @@ def main() -> int:
                 continue
             df, d = res
             desat |= d
-            integrar(liga, df)
+            integrar(liga, df, api=nome == "API-Football")
         fonte(nome, not erros, "; ".join(erros), desat)
         problemas.extend(f"{nome} {e}" for e in erros)
     mapa_path.parent.mkdir(parents=True, exist_ok=True)
@@ -266,6 +270,10 @@ def main() -> int:
                                    contexto=ctx_fn(r, neutro) if ctx_fn else None, estat_mods=estat_mods)
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
+            # id do jogo na API-Football (só esta fonte traz casa_id): cruzar com quem marcou
+            id_ext, casa_id = r.get("id_ext"), r.get("casa_id")
+            if reg.get("marcadores") and id_ext is not None and pd.notna(id_ext) and casa_id is not None and pd.notna(casa_id):
+                reg["id_ext"] = int(id_ext)
             n_reg[registo.guardar(reg, t0)] += 1
 
     params_auto = recalibrar.parametros_ativos()   # alterados pela recalibração automática (fase 9)
@@ -419,9 +427,17 @@ def main() -> int:
     _escrever(pasta_dados / "resultados.json", resultados)
 
     # 5b) Autoavaliação das previsões registadas antes de cada jogo
+    def eventos_fn(ids):
+        """Golos por jogador dos jogos registados (guardados para sempre; pede os que faltam)."""
+        if ctx_jog is not None:
+            return jogadores.recolher_eventos(cache, ids, ctx_jog.orc)
+        return cache.eventos_obter(ids)
+
     try:
-        aval = avaliar(hist, agora=t0)
+        aval = avaliar(hist, agora=t0, eventos_fn=eventos_fn, ids_cal=ids_api)
         avaliacao_info = {"jogos_avaliados": aval["n_jogos"], "a_espera_de_resultado": aval["pendentes"]}
+        if aval.get("marcadores"):
+            avaliacao_info["marcadores_jogos_avaliados"] = aval["marcadores"].get("jogos")
     except Exception as e:  # noqa: BLE001
         problemas.append(f"Avaliação: {type(e).__name__}: {e}")
         avaliacao_info, aval = None, None
@@ -468,7 +484,7 @@ def main() -> int:
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
     for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json", "backtest_estatisticas.json",
-                 "backtest_fatores.json", "backtest_historial.json"):
+                 "backtest_fatores.json", "backtest_historial.json", "backtest_marcadores.json"):
         bt = config.PASTA_RELATORIOS / nome
         if bt.exists():
             shutil.copy(bt, pasta_dados / nome)

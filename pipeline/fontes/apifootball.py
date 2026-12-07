@@ -134,12 +134,17 @@ def _eventos(f: dict) -> dict:
             golos.append([jog, eq, round(minuto, 2), "A" if det == "Own Goal" else ("P" if det == "Penalty" else "N")])
         elif tipo == "Card":
             cartoes.append([jog, eq, "YR" if "Second" in det else ("R" if "Red" in det else "Y")])
-    minutos = {}
+    minutos, jogadores = {}, {}
     for t in f.get("players") or []:
         for p in t.get("players") or []:
-            m = ((p.get("statistics") or [{}])[0].get("games") or {}).get("minutes")
+            s = (p.get("statistics") or [{}])[0]
+            m = (s.get("games") or {}).get("minutes")
             if m:
                 minutos[str(p["player"]["id"])] = int(m)
+                # [equipa, minutos, remates à baliza, posição G/D/M/F] (backtesting dos marcadores)
+                jogadores[str(p["player"]["id"])] = [(t.get("team") or {}).get("id"), int(m),
+                                                     int((s.get("shots") or {}).get("on") or 0),
+                                                     (s.get("games") or {}).get("position")]
     cantos = {}
     for t in f.get("statistics") or []:
         c = next((s.get("value") for s in t.get("statistics") or [] if s.get("type") == "Corner Kicks"), "x")
@@ -147,6 +152,7 @@ def _eventos(f: dict) -> dict:
             cantos["casa" if t["team"]["id"] == casa_id else "fora"] = float(c or 0)
     return {"casa_id": casa_id, "fora_id": fora_id, "data": f["fixture"]["date"],
             "estado": f["fixture"]["status"]["short"], "golos": golos, "cartoes": cartoes, "minutos": minutos,
+            "jogadores": jogadores,
             "cantos": [cantos["casa"], cantos["fora"]] if len(cantos) == 2 else None,
             "tem_eventos": bool(f.get("events"))}
 

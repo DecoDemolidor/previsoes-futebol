@@ -101,6 +101,12 @@ def test_castigos_por_cartoes():
     assert set(c[10]) == set()
 
 
+def test_nomes_sem_entidades_html():
+    assert jogadores.nome_limpo("M. O&apos;Riley") == "M. O'Riley"
+    assert jogadores.nome_limpo("N&#39;Golo Kanté ") == "N'Golo Kanté"
+    assert jogadores.nome_limpo(None) is None
+
+
 def test_motivos():
     assert jogadores.motivo_pt("Missing Fixture", "Red Card") == ("fora", "castigo (Red Card)")
     assert jogadores.motivo_pt("Missing Fixture", "Hamstring Injury")[1].startswith("lesão")
@@ -162,4 +168,105 @@ def test_prever_com_marcadores():
     tot = sum(x["p"]["primeiro"] for l in ("casa", "fora") for x in m["equipas"][l]["jogadores"])
     assert tot + sum(m["primeiro_outros"].values()) == pytest.approx(1.0, abs=1e-3)
     assert "marcadores" in reg and reg["marcadores"]["casa"]
+    assert all(len(x) == 4 and 0.05 <= x[3] <= 1 for x in reg["marcadores"]["casa"])   # [id, λ1, λ2, presença]
     assert math.isclose(m["p00"][0] * m["p00"][1], m["primeiro_outros"]["sem_golos"], rel_tol=1e-3)
+
+
+def test_ajuste_por_ausencias():
+    j = jogo_exemplo({100: ("fora", "lesão"), 101: ("duvida", "lesão")})
+    jog = {"casa": j["casa"]["jogadores"], "fora": j["fora"]["jogadores"]}
+    x = marcadores.fracao_ausente(jog["casa"])
+    pesos = {p["id"]: p["peso"] for p in jog["casa"]}
+    assert x == pytest.approx(pesos[100] / sum(pesos.values()))      # a dúvida não conta
+    assert marcadores.fracao_ausente(jog["fora"]) == 0
+    t0 = {"l1": 0.7, "l2": 0.9, "m1": 0.5, "m2": 0.7, "rho1": 0.0, "rho2": 0.0}
+    t, info = marcadores.ajustar_por_ausencias(t0, jog, -0.185, 0.15)
+    f = math.exp(-0.185 * x)
+    assert t["l1"] == pytest.approx(0.7 * f) and t["l2"] == pytest.approx(0.9 * f)
+    assert t["m1"] == 0.5 and info["fora"]["ajuste"] == 0 and info["casa"]["ausentes"] == 1
+    # limite: nunca mais do que e^(±0,15)
+    t, _ = marcadores.ajustar_por_ausencias(t0, jog, -50.0, 0.15)
+    assert t["l1"] == pytest.approx(0.7 * math.exp(-0.15))
+
+
+def test_prever_ajusta_pelas_ausencias(monkeypatch):
+    from tests.test_modelo import liga_simulada
+    from pipeline.modelo import ajustar
+    from pipeline.prever import prever
+    df, eqs = liga_simulada()
+    mod = ajustar(df, "P1", df["data"].max() + pd.Timedelta(days=1))
+    d = df["data"].max() + pd.Timedelta(days=3)
+    j = jogo_exemplo({100: ("fora", "lesão")})
+    jog = {"casa": j["casa"]["jogadores"], "fora": j["fora"]["jogadores"], "ausencias": [], "notas": [],
+           "fonte_ausencias": "API-Football (lista de lesões e castigos)"}
+    _, sem, _ = prever(mod, "P1", eqs[0], eqs[1], d)
+    _, det, reg = prever(mod, "P1", eqs[0], eqs[1], d, jogadores=jog)
+    assert det["esperados"]["jogo"][0] < sem["esperados"]["jogo"][0]            # casa sem o melhor marcador
+    assert det["esperados"]["jogo"][1] == pytest.approx(sem["esperados"]["jogo"][1], abs=1e-3)
+    assert det["marcadores"]["ajuste_equipa"]["casa"]["ajuste"] < 0 and reg["ausencias"]["casa"][1] < 0
+    # sem lista oficial (só marcações à mão) ou fora das 8 ligas: nada muda
+    _, det2, _ = prever(mod, "P1", eqs[0], eqs[1], d, jogadores={**jog, "fonte_ausencias": None})
+    assert det2["esperados"]["jogo"] == sem["esperados"]["jogo"]
+    monkeypatch.setattr(config, "AUSENCIAS", None)
+    _, det3, reg3 = prever(mod, "P1", eqs[0], eqs[1], d, jogadores=jog)
+    assert det3["esperados"]["jogo"] == sem["esperados"]["jogo"] and "ausencias" not in reg3
+
+
+def test_se_jogar():
+    df = equipa(1)
+    df.loc[df["jogador_id"] == 100, "jogos"] = 5          # entrou em metade dos jogos
+    eqs = {"casa": {"lam": [0.7, 0.9], "jogadores": marcadores.lista_equipa(marcadores.pesos_equipa(df, 1), {})},
+           "fora": jogo_exemplo()["fora"]}
+    c = marcadores.calcular(eqs, (0.3, 0.25), 0.03)
+    pres = {j["id"]: j["pres"] for j in eqs["casa"]["jogadores"]}
+    for j in c["casa"]:
+        assert j["se_jogar"] >= j["jogo"] - 1e-12
+        assert 1 - j["se_jogar"] == pytest.approx((1 - j["jogo"]) ** (1 / pres[j["id"]]))
+    j = next(x for x in c["casa"] if x["id"] == 100)
+    assert j["se_jogar"] > j["jogo"]
+    assert pres[100] < pres[101] <= 1
+
+
+def test_eventos_guardam_jogadores():
+    f = {"fixture": {"id": 1, "date": "2026-09-01T19:00:00+00:00", "status": {"short": "FT"}},
+         "teams": {"home": {"id": 10}, "away": {"id": 20}},
+         "events": [{"type": "Goal", "detail": "Normal Goal", "player": {"id": 7}, "team": {"id": 10}, "time": {"elapsed": 30}}],
+         "players": [{"team": {"id": 10}, "players": [
+             {"player": {"id": 7}, "statistics": [{"games": {"minutes": 90, "position": "F"}, "shots": {"on": 3}}]},
+             {"player": {"id": 8}, "statistics": [{"games": {"minutes": None, "position": "M"}, "shots": {"on": None}}]}]}]}
+    e = af._eventos(f)
+    assert e["jogadores"] == {"7": [10, 90, 3, "F"]}          # quem não entrou não aparece
+    assert e["golos"] == [[7, 10, 30, "N"]]
+
+
+def test_avaliar_marcadores():
+    from pipeline.avaliar import avaliar_marcadores
+    reg = {"liga": "P1", "casa": "A", "fora": "B", "data": "2026-09-01T20:00:00+01:00", "_final": [2, 1],
+           "marcadores": {"casa": [[7, 0.2, 0.3, 1.0], [8, 0.1, 0.1, 0.5]], "fora": [[9, 0.1, 0.2]]}}
+    ev = {555: {"tem_eventos": True, "golos": [[7, 10, 12.0, "N"], [7, 10, 80.0, "P"], [3, 20, 50.0, "A"],
+                                               [9, 20, 105.0, "N"]],            # prolongamento: não conta
+                "jogadores": {"7": [10, 90, 3, "F"], "9": [20, 90, 1, "F"]}}}
+    m = avaliar_marcadores([reg], lambda ids: {i: ev[i] for i in ids if i in ev},
+                           {("P1", "A", "B", pd.Timestamp("2026-09-01").date()): 555})
+    assert m["jogos"] == 1 and m["jogador_jogo"] == 3
+    assert m["marcadores_reais"] == 1                    # só o 7 (autogolo e prolongamento não contam)
+    assert m["1p"]["observado"] == pytest.approx(1 / 3, abs=1e-4)
+    assert m["se_jogar"]["n"] == 1                       # só quem jogou e tem presença registada (o 7)
+    assert m["golos_jogadores"] == 2 and m["golos_fora_da_lista"] == 0
+    ev[555]["golos"] = ev[555]["golos"][:1]              # eventos incompletos: não se avalia
+    assert avaliar_marcadores([reg], lambda ids: ev, {("P1", "A", "B", pd.Timestamp("2026-09-01").date()): 555})["jogos"] == 0
+    assert avaliar_marcadores([reg], lambda ids: ev, {}) is None   # sem id do jogo
+
+
+def test_backtest_cartoes_igual_a_castigos():
+    from pipeline.backtest_marcadores import Cartoes
+    ep = _ep([(1, "TERMINADO", 10, 20), (2, "TERMINADO", 20, 10), (3, "TERMINADO", 10, 20),
+              (4, "TERMINADO", 20, 10), (5, "TERMINADO", 10, 20), (6, "AGENDADO", 20, 10)])
+    ev = {i: {"casa_id": c, "fora_id": f, "cartoes": [[7, 10, "Y"]], "golos": [], "tem_eventos": True}
+          for i, c, f in ((1, 10, 20), (2, 20, 10), (3, 10, 20), (4, 20, 10), (5, 10, 20))}
+    ev[5]["cartoes"] += [[9, 20, "R"], [11, 20, "Y"], [11, 20, "YR"]]
+    cart = Cartoes(jogadores.REGRAS_CASTIGO["P1"])
+    for i in range(1, 6):
+        cart.juntar(ev[i])
+    ref = jogadores.castigos(ep, ev, jogadores.REGRAS_CASTIGO["P1"])
+    assert {e: set(v) for e, v in ref.items()} == cart.proximo

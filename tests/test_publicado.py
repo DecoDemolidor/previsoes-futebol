@@ -65,8 +65,16 @@ def test_marcadores_publicados_coerentes():
             disp = [j for j in e["jogadores"] if j["estado"] != "fora"]
             for j in e["jogadores"]:
                 assert 0 <= j["p"]["mais2"] <= j["p"]["jogo"] <= 1, f.name
+                assert not re.search(r"&[#a-zA-Z0-9]+;", j["nome"]), (f.name, j["nome"])   # entidades HTML da API
+                if "se_jogar" in j["p"]:
+                    assert j["p"]["jogo"] - 1e-5 <= j["p"]["se_jogar"] <= 1, (f.name, j["nome"])
+                    assert 0.05 <= j["pres"] <= 1, (f.name, j["nome"])
                 if j["estado"] == "fora":
                     assert j["p"]["jogo"] == 0 and j["p"]["primeiro"] == 0, (f.name, j["nome"])
+            aj = (m.get("ajuste_equipa") or {}).get(lado)
+            if aj:   # ajuste pelas ausências: dentro do limite e coerente com a parte em falta
+                assert math.exp(-0.15) - 1 - 1e-4 <= aj["ajuste"] <= 1e-9, (f.name, lado)
+                assert (aj["ausentes"] == 0) == (aj["fracao"] == 0), (f.name, lado)
             if disp:
                 lam = sum(-math.log(1 - j["p"]["jogo"]) for j in disp)
                 assert abs(lam - sum(e["lam"]) * (1 - m["autogolos"])) < 0.01, (f.name, lado)

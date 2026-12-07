@@ -60,7 +60,7 @@ MODELO = {
     "prior_novo_defesa": -0.15,
     "max_golos_parte": 10,
 }
-VERSAO_MODELO = "dc-partes-1.2"   # 1.2: fatores de contexto (classificação) e historial europeu
+VERSAO_MODELO = "dc-partes-1.3"   # 1.2: fatores de contexto e historial europeu; 1.3: ausências
 
 # Modelo comum das competições europeias (ver CLAUDE.md, decisão 14).
 MODELO_EUROPA = {
@@ -88,6 +88,12 @@ FATORES: dict = {"nomes": ["luta_descida", "sem_objetivos"],
 # Historial europeu de cada clube nas competições europeias (reports/backtest_historial.md):
 # épocas na fase principal da Liga dos Campeões nas últimas 10, em 0–1. Validação cruzada
 # 2025/26 + 2026/27 (1641 jogos): log loss 1X2 0,9468 → 0,9438; mais/menos 2,5 0,6790 → 0,6785.
+# Ajuste à força da equipa pelos lesionados e castigados conhecidos (reports/backtest_marcadores.md):
+# golos esperados × e^(β·x), x = parte do contributo de golo (Σ pesos dos marcadores) em falta, só
+# com a lista oficial da API (castigos calculados na Liga Portugal). Validação cruzada por época,
+# 8 ligas, 5571 jogos (2024/25–2026/27): log loss 1X2 0,98062 → 0,98000, mais/menos 2,5 igual;
+# melhora as 3 épocas de fora. β estável (−0,16 a −0,21). Só nas 8 ligas.
+AUSENCIAS: dict | None = {"beta": -0.188, "limite": 0.15}
 HISTORIAL: dict = {"nomes": ["exp_cl"], "ataque": {"exp_cl": 0.1943}, "defesa": {"exp_cl": -0.0958}, "reg": 20.0}
 
 

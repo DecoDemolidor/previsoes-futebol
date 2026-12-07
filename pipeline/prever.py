@@ -42,6 +42,11 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
                    "notas": contexto.get("notas", []),
                    "esperados_sem_ajuste": [round(t_base["l1"] + t_base["l2"], 3), round(t_base["m1"] + t_base["m2"], 3)]}
         reg_ctx = {"ajuste": [aj["golos_casa"], aj["golos_fora"]], "efeitos": [[e["lado"], e["fator"]] for e in aj["efeitos"]]}
+    aus_info = None
+    if jogadores and config.AUSENCIAS and liga in config.LIGAS and jogadores.get("fonte_ausencias"):
+        # lesionados e castigados conhecidos tiram força à equipa (validado só nas 8 ligas)
+        from . import marcadores
+        t, aus_info = marcadores.ajustar_por_ausencias(t, jogadores, config.AUSENCIAS["beta"], config.AUSENCIAS["limite"])
     mat = mercados.matrizes(t, config.MODELO["max_golos_parte"])
     esp = {e: [round(x, 3) for x in mercados.esperados(mat[e])] for e in mercados.ESCOPOS}
     marc, reg_marc = None, None
@@ -59,10 +64,12 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         reg_marc = {}
         for lado, e in eqs.items():
             for j, c in zip(e["jogadores"], calc[lado]):
-                j["p"] = {k: round(c[k], 5) for k in ("jogo", "p1", "p2", "mais2", "primeiro")}
-            reg_marc[lado] = [[j["id"], round(c["l1"], 5), round(c["l2"], 5)]
+                j["p"] = {k: round(c[k], 5) for k in ("jogo", "se_jogar", "p1", "p2", "mais2", "primeiro")}
+            # [id, λ 1.ª parte, λ 2.ª parte, presença] (avaliação contínua: marcar e "se jogar")
+            reg_marc[lado] = [[j["id"], round(c["l1"], 5), round(c["l2"], 5), j.get("pres")]
                               for j, c in zip(e["jogadores"], calc[lado]) if c["jogo"] >= 0.02]
         marc = {"equipas": eqs, "lam_total": lam_tot, "p00": [round(x, 6) for x in p00], "autogolos": og,
+                "ajuste_equipa": aus_info,
                 "primeiro_outros": {k: round(v, 5) for k, v in calc["primeiro_outros"].items()},
                 "ausencias": jogadores.get("ausencias") or [], "notas": jogadores.get("notas") or [],
                 "fonte_ausencias": jogadores.get("fonte_ausencias")}
@@ -137,4 +144,6 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         registo["estatisticas"] = reg_estat
     if reg_ctx:
         registo["contexto"] = reg_ctx
+    if aus_info:
+        registo["ausencias"] = {lado: [v["fracao"], v["ajuste"]] for lado, v in aus_info.items()}
     return resumo, detalhe, registo

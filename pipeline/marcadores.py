@@ -12,6 +12,8 @@ Num jogo, com os golos esperados da equipa em cada parte (λ1, λ2, do modelo de
 Os jogadores lesionados ou castigados (e os marcados à mão como ausentes) ficam com 0 e o seu peso
 é redistribuído pelos restantes. Golos de cada jogador ~ Poisson:
   marcar (jogo / 1.ª / 2.ª parte) = 1 − e^(−λ);   2+ golos = 1 − e^(−λ)(1 + λ)
+  se jogar = 1 − e^(−λ/presença)   (presença = fração dos jogos da equipa em que entrou em campo;
+     é a probabilidade que interessa para "marca a qualquer momento": aposta anulada se não jogar)
   primeiro marcador = (λ1/Λ1)(1 − P0₁) + P0₁(λ2/Λ2)(1 − P0₂)
      Λ = golos esperados das duas equipas na parte; P0 = P(0-0 na parte) do modelo de golos.
   Assim primeiro marcador (todos) + autogolo + "sem golos" = 100 %.
@@ -21,15 +23,36 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pandas as pd
 
 PARAMS = {
-    "prior_minutos": 450.0,   # força do encolhimento para a média da posição (5 jogos completos)
+    # força do encolhimento para a média da posição (10 jogos completos): grelha 200/450/900 ×
+    # remates 0/0,5/0,75 escolhida em 2024/25 e confirmada em 2025/26 e 2026/27 (backtest_marcadores)
+    "prior_minutos": 900.0,
     "peso_remates": 0.5,
     "autogolos": 0.03,        # fração típica dos golos que são autogolos nas ligas europeias
     "min_jogos_equipa": 3,    # antes disto a época tem poucos dados: marcadores indisponíveis
 }
 POSICOES = {"Goalkeeper": "GR", "Defender": "DEF", "Midfielder": "MED", "Attacker": "AV"}
+PRESENCA_MIN = 0.05
+FAIXAS = [0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 1.01]   # calibração das probabilidades de marcar
+
+
+def metricas(p, y, min_faixa: int = 30) -> dict:
+    """Log loss, Brier e calibração de probabilidades de marcar (p) contra o que aconteceu (y = 0/1)."""
+    p = np.clip(np.asarray(p, float), 1e-12, 1 - 1e-12)
+    y = np.asarray(y, float)
+    cal = []
+    for a, b in zip(FAIXAS[:-1], FAIXAS[1:]):
+        m = (p >= a) & (p < b)
+        if m.sum() >= min_faixa:
+            cal.append({"intervalo": f"{a * 100:.0f}–{min(b, 1) * 100:.0f}%", "n": int(m.sum()),
+                        "previsto": round(float(p[m].mean()), 4), "observado": round(float(y[m].mean()), 4)})
+    erro = sum(c["n"] * abs(c["previsto"] - c["observado"]) for c in cal) / max(1, sum(c["n"] for c in cal))
+    return {"n": int(len(p)), "log_loss": round(float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))), 5),
+            "brier": round(float(np.mean((p - y) ** 2)), 5), "previsto_medio": round(float(p.mean()), 4),
+            "observado": round(float(y.mean()), 4), "erro_calibracao": round(float(erro), 4), "calibracao": cal}
 
 
 def taxas_liga(df: pd.DataFrame, params: dict | None = None) -> tuple[float, dict[str, float]]:
@@ -64,8 +87,35 @@ def pesos_equipa(df_liga: pd.DataFrame, equipa_id: int, plantel: set[int] | None
     d["taxa90"] = (ef + k * pr) / (d["minutos"] / 90 + k)
     d["quota"] = (d["minutos"] / (90 * jogos_eq)).clip(0, 1)
     d["peso"] = d["taxa90"] * d["quota"]
+    # fração dos jogos da equipa em que entrou em campo: "se jogar" = 1 − e^(−λ/presença)
+    d["presenca"] = (d["jogos"] / jogos_eq).clip(PRESENCA_MIN, 1)
     d["pos"] = d["posicao"].map(POSICOES).fillna("?")
     return d.sort_values("peso", ascending=False).reset_index(drop=True)
+
+
+def fracao_ausente(jogadores: list[dict] | None) -> float | None:
+    """Parte do contributo de golo esperado da equipa (Σ pesos) que está lesionada ou castigada."""
+    if not jogadores:
+        return None
+    w = sum(j["peso"] for j in jogadores)
+    return sum(j["peso"] for j in jogadores if j["estado"] == "fora") / w if w > 0 else None
+
+
+def ajustar_por_ausencias(t: dict, jogadores: dict, beta: float, limite: float) -> tuple[dict, dict]:
+    """Golos esperados de cada equipa × e^(β·x), x = fracao_ausente (validado em backtest_marcadores).
+    Só as ausências da lista oficial / castigos calculados; as marcadas à mão no telemóvel não contam."""
+    t = dict(t)
+    info = {}
+    for lado, ks in (("casa", ("l1", "l2")), ("fora", ("m1", "m2"))):
+        x = fracao_ausente(jogadores.get(lado))
+        if x is None:
+            continue
+        f = math.exp(max(-limite, min(limite, beta * x)))
+        for k in ks:
+            t[k] *= f
+        info[lado] = {"fracao": round(x, 4), "ajuste": round(f - 1, 4),
+                      "ausentes": sum(1 for j in jogadores[lado] if j["estado"] == "fora")}
+    return t, info
 
 
 def lista_equipa(pesos: pd.DataFrame, ausencias: dict[int, tuple[str, str]]) -> list[dict]:
@@ -75,6 +125,7 @@ def lista_equipa(pesos: pd.DataFrame, ausencias: dict[int, tuple[str, str]]) -> 
         est, mot = ausencias.get(int(r["jogador_id"]), (None, None))
         out.append({"id": int(r["jogador_id"]), "nome": r["nome"], "pos": r["pos"],
                     "peso": round(float(r["peso"]), 6), "min": int(round(90 * r["quota"])),
+                    "pres": round(float(r["presenca"]), 3),
                     "golos": int(r["golos"]), "jogos": int(r["jogos"]),
                     "estado": est, "motivo": mot})
     return out
@@ -98,7 +149,9 @@ def calcular(equipas: dict, p00: tuple[float, float], autogolos: float,
             lt = l1 + l2
             prim = ((l1 / lam_tot[0]) * (1 - p00[0]) if lam_tot[0] > 0 else 0.0) \
                 + p00[0] * ((l2 / lam_tot[1]) * (1 - p00[1]) if lam_tot[1] > 0 else 0.0)
+            pres = min(1.0, max(PRESENCA_MIN, j.get("pres") or 1.0))
             res.append({"id": j["id"], "l1": l1, "l2": l2, "jogo": 1 - math.exp(-lt),
+                        "se_jogar": 1 - math.exp(-lt / pres),
                         "p1": 1 - math.exp(-l1), "p2": 1 - math.exp(-l2),
                         "mais2": 1 - math.exp(-lt) * (1 + lt), "primeiro": prim})
         out[lado] = res

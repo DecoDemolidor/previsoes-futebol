@@ -1,0 +1,909 @@
+{
+ "gerado_em": "2026-12-07T15:15:34",
+ "jogos": 5654,
+ "jogador_jogo": 289197,
+ "ligas": [
+  "D1",
+  "E0",
+  "F1",
+  "I1",
+  "N1",
+  "P1",
+  "SP1",
+  "T1"
+ ],
+ "anos": [
+  2024,
+  2025,
+  2026
+ ],
+ "parametros": {
+  "prior_minutos": 900.0,
+  "peso_remates": 0.5,
+  "autogolos": 0.03
+ },
+ "golos_sem_historico": 0.0088,
+ "A_sem_ausencias": {
+  "n": 289197,
+  "log_loss": 0.16474,
+  "brier": 0.04226,
+  "previsto_medio": 0.0499,
+  "observado": 0.0481,
+  "erro_calibracao": 0.0043,
+  "calibracao": [
+   {
+    "intervalo": "0–5%",
+    "n": 194174,
+    "previsto": 0.0164,
+    "observado": 0.0183
+   },
+   {
+    "intervalo": "5–10%",
+    "n": 51328,
+    "previsto": 0.0711,
+    "observado": 0.0633
+   },
+   {
+    "intervalo": "10–15%",
+    "n": 21928,
+    "previsto": 0.1218,
+    "observado": 0.1121
+   },
+   {
+    "intervalo": "15–20%",
+    "n": 10474,
+    "previsto": 0.1724,
+    "observado": 0.1623
+   },
+   {
+    "intervalo": "20–30%",
+    "n": 8268,
+    "previsto": 0.2395,
+    "observado": 0.2268
+   },
+   {
+    "intervalo": "30–40%",
+    "n": 2183,
+    "previsto": 0.3389,
+    "observado": 0.328
+   },
+   {
+    "intervalo": "40–100%",
+    "n": 842,
+    "previsto": 0.4769,
+    "observado": 0.4382
+   }
+  ]
+ },
+ "referencia_minutos": {
+  "n": 289197,
+  "log_loss": 0.1848,
+  "brier": 0.04516,
+  "previsto_medio": 0.0514,
+  "observado": 0.0481,
+  "erro_calibracao": 0.0103,
+  "calibracao": [
+   {
+    "intervalo": "0–5%",
+    "n": 160664,
+    "previsto": 0.0198,
+    "observado": 0.0261
+   },
+   {
+    "intervalo": "5–10%",
+    "n": 87679,
+    "previsto": 0.0726,
+    "observado": 0.065
+   },
+   {
+    "intervalo": "10–15%",
+    "n": 33007,
+    "previsto": 0.1192,
+    "observado": 0.0929
+   },
+   {
+    "intervalo": "15–20%",
+    "n": 6534,
+    "previsto": 0.1681,
+    "observado": 0.1183
+   },
+   {
+    "intervalo": "20–30%",
+    "n": 1288,
+    "previsto": 0.2234,
+    "observado": 0.1444
+   }
+  ]
+ },
+ "A_jogadores_que_jogaram": {
+  "n": 170190,
+  "log_loss": 0.25917,
+  "brier": 0.06989,
+  "previsto_medio": 0.0651,
+  "observado": 0.0818,
+  "erro_calibracao": 0.0167,
+  "calibracao": [
+   {
+    "intervalo": "0–5%",
+    "n": 95542,
+    "previsto": 0.0203,
+    "observado": 0.0372
+   },
+   {
+    "intervalo": "5–10%",
+    "n": 38347,
+    "previsto": 0.0715,
+    "observado": 0.0847
+   },
+   {
+    "intervalo": "10–15%",
+    "n": 17700,
+    "previsto": 0.1221,
+    "observado": 0.1389
+   },
+   {
+    "intervalo": "15–20%",
+    "n": 8829,
+    "previsto": 0.1725,
+    "observado": 0.1925
+   },
+   {
+    "intervalo": "20–30%",
+    "n": 7087,
+    "previsto": 0.2396,
+    "observado": 0.2646
+   },
+   {
+    "intervalo": "30–40%",
+    "n": 1924,
+    "previsto": 0.3389,
+    "observado": 0.3721
+   },
+   {
+    "intervalo": "40–100%",
+    "n": 761,
+    "previsto": 0.4778,
+    "observado": 0.4849
+   }
+  ]
+ },
+ "se_jogar": {
+  "n": 170190,
+  "log_loss": 0.25109,
+  "brier": 0.06926,
+  "previsto_medio": 0.0816,
+  "observado": 0.0818,
+  "erro_calibracao": 0.004,
+  "calibracao": [
+   {
+    "intervalo": "0–5%",
+    "n": 74641,
+    "previsto": 0.0242,
+    "observado": 0.0283
+   },
+   {
+    "intervalo": "5–10%",
+    "n": 46437,
+    "previsto": 0.0722,
+    "observado": 0.0676
+   },
+   {
+    "intervalo": "10–15%",
+    "n": 23225,
+    "previsto": 0.1222,
+    "observado": 0.1189
+   },
+   {
+    "intervalo": "15–20%",
+    "n": 12119,
+    "previsto": 0.1725,
+    "observado": 0.1715
+   },
+   {
+    "intervalo": "20–30%",
+    "n": 10016,
+    "previsto": 0.2395,
+    "observado": 0.2387
+   },
+   {
+    "intervalo": "30–40%",
+    "n": 2729,
+    "previsto": 0.3385,
+    "observado": 0.3565
+   },
+   {
+    "intervalo": "40–100%",
+    "n": 1023,
+    "previsto": 0.4743,
+    "observado": 0.4536
+   }
+  ]
+ },
+ "B_ausencias_perfeitas": {
+  "n": 170190,
+  "log_loss": 0.25626,
+  "brier": 0.06976,
+  "previsto_medio": 0.0825,
+  "observado": 0.0818,
+  "erro_calibracao": 0.0119,
+  "calibracao": [
+   {
+    "intervalo": "0–5%",
+    "n": 80527,
+    "previsto": 0.021,
+    "observado": 0.0328
+   },
+   {
+    "intervalo": "5–10%",
+    "n": 40262,
+    "previsto": 0.0724,
+    "observado": 0.0697
+   },
+   {
+    "intervalo": "10–15%",
+    "n": 20812,
+    "previsto": 0.1225,
+    "observado": 0.1085
+   },
+   {
+    "intervalo": "15–20%",
+    "n": 11947,
+    "previsto": 0.1726,
+    "observado": 0.1574
+   },
+   {
+    "intervalo": "20–30%",
+    "n": 11132,
+    "previsto": 0.2414,
+    "observado": 0.2153
+   },
+   {
+    "intervalo": "30–40%",
+    "n": 3776,
+    "previsto": 0.3413,
+    "observado": 0.3128
+   },
+   {
+    "intervalo": "40–100%",
+    "n": 1734,
+    "previsto": 0.4867,
+    "observado": 0.4331
+   }
+  ]
+ },
+ "ausencias_conhecidas": {
+  "sem": {
+   "n": 289197,
+   "log_loss": 0.16474,
+   "brier": 0.04226,
+   "previsto_medio": 0.0499,
+   "observado": 0.0481,
+   "erro_calibracao": 0.0043,
+   "calibracao": [
+    {
+     "intervalo": "0–5%",
+     "n": 194174,
+     "previsto": 0.0164,
+     "observado": 0.0183
+    },
+    {
+     "intervalo": "5–10%",
+     "n": 51328,
+     "previsto": 0.0711,
+     "observado": 0.0633
+    },
+    {
+     "intervalo": "10–15%",
+     "n": 21928,
+     "previsto": 0.1218,
+     "observado": 0.1121
+    },
+    {
+     "intervalo": "15–20%",
+     "n": 10474,
+     "previsto": 0.1724,
+     "observado": 0.1623
+    },
+    {
+     "intervalo": "20–30%",
+     "n": 8268,
+     "previsto": 0.2395,
+     "observado": 0.2268
+    },
+    {
+     "intervalo": "30–40%",
+     "n": 2183,
+     "previsto": 0.3389,
+     "observado": 0.328
+    },
+    {
+     "intervalo": "40–100%",
+     "n": 842,
+     "previsto": 0.4769,
+     "observado": 0.4382
+    }
+   ]
+  },
+  "com": {
+   "n": 289197,
+   "log_loss": 0.1604,
+   "brier": 0.04175,
+   "previsto_medio": 0.0495,
+   "observado": 0.0481,
+   "erro_calibracao": 0.0046,
+   "calibracao": [
+    {
+     "intervalo": "0–5%",
+     "n": 196115,
+     "previsto": 0.0142,
+     "observado": 0.0166
+    },
+    {
+     "intervalo": "5–10%",
+     "n": 47902,
+     "previsto": 0.0713,
+     "observado": 0.0636
+    },
+    {
+     "intervalo": "10–15%",
+     "n": 21515,
+     "previsto": 0.122,
+     "observado": 0.1124
+    },
+    {
+     "intervalo": "15–20%",
+     "n": 10797,
+     "previsto": 0.1724,
+     "observado": 0.1619
+    },
+    {
+     "intervalo": "20–30%",
+     "n": 9097,
+     "previsto": 0.2404,
+     "observado": 0.2286
+    },
+    {
+     "intervalo": "30–40%",
+     "n": 2679,
+     "previsto": 0.3394,
+     "observado": 0.3326
+    },
+    {
+     "intervalo": "40–100%",
+     "n": 1092,
+     "previsto": 0.4808,
+     "observado": 0.4414
+    }
+   ]
+  }
+ },
+ "grelha": [
+  {
+   "prior_minutos": 900.0,
+   "peso_remates": 0.5,
+   "log_loss": 0.16474,
+   "por_epoca": {
+    "2024": 0.16231,
+    "2025": 0.16113,
+    "2026": 0.18806
+   }
+  },
+  {
+   "prior_minutos": 200.0,
+   "peso_remates": 0.0,
+   "log_loss": 0.17126,
+   "por_epoca": {
+    "2024": 0.16867,
+    "2025": 0.16766,
+    "2026": 0.19514
+   }
+  },
+  {
+   "prior_minutos": 200.0,
+   "peso_remates": 0.5,
+   "log_loss": 0.16607,
+   "por_epoca": {
+    "2024": 0.16371,
+    "2025": 0.16237,
+    "2026": 0.18946
+   }
+  },
+  {
+   "prior_minutos": 200.0,
+   "peso_remates": 0.75,
+   "log_loss": 0.16562,
+   "por_epoca": {
+    "2024": 0.16335,
+    "2025": 0.16183,
+    "2026": 0.18894
+   }
+  },
+  {
+   "prior_minutos": 450.0,
+   "peso_remates": 0.0,
+   "log_loss": 0.16751,
+   "por_epoca": {
+    "2024": 0.16503,
+    "2025": 0.16401,
+    "2026": 0.19054
+   }
+  },
+  {
+   "prior_minutos": 450.0,
+   "peso_remates": 0.5,
+   "log_loss": 0.16495,
+   "por_epoca": {
+    "2024": 0.16257,
+    "2025": 0.16133,
+    "2026": 0.18807
+   }
+  },
+  {
+   "prior_minutos": 450.0,
+   "peso_remates": 0.75,
+   "log_loss": 0.16478,
+   "por_epoca": {
+    "2024": 0.16247,
+    "2025": 0.16108,
+    "2026": 0.18795
+   }
+  },
+  {
+   "prior_minutos": 900.0,
+   "peso_remates": 0.0,
+   "log_loss": 0.16593,
+   "por_epoca": {
+    "2024": 0.16344,
+    "2025": 0.16242,
+    "2026": 0.18902
+   }
+  },
+  {
+   "prior_minutos": 900.0,
+   "peso_remates": 0.75,
+   "log_loss": 0.16476,
+   "por_epoca": {
+    "2024": 0.16237,
+    "2025": 0.16107,
+    "2026": 0.18816
+   }
+  }
+ ],
+ "por_liga": {
+  "D1": {
+   "n": 30410,
+   "modelo": 0.18692,
+   "referencia": 0.20898
+  },
+  "E0": {
+   "n": 38964,
+   "modelo": 0.16922,
+   "referencia": 0.19103
+  },
+  "F1": {
+   "n": 33122,
+   "modelo": 0.16429,
+   "referencia": 0.18642
+  },
+  "I1": {
+   "n": 42150,
+   "modelo": 0.15472,
+   "referencia": 0.17159
+  },
+  "N1": {
+   "n": 33651,
+   "modelo": 0.18309,
+   "referencia": 0.20183
+  },
+  "P1": {
+   "n": 33834,
+   "modelo": 0.15048,
+   "referencia": 0.16721
+  },
+  "SP1": {
+   "n": 41343,
+   "modelo": 0.15635,
+   "referencia": 0.17827
+  },
+  "T1": {
+   "n": 35723,
+   "modelo": 0.15917,
+   "referencia": 0.17969
+  }
+ },
+ "forca_equipa": {
+  "sabendo_quem_jogou": {
+   "medida": "x_perf",
+   "por_epoca": {
+    "2024": {
+     "beta": 0.0438,
+     "nll_base": 0.84736,
+     "nll_ajuste": 0.84754,
+     "jogos_equipa": 4915,
+     "jogos": 2443,
+     "ll_base": {
+      "1x2_jogo": 0.97528,
+      "ou2.5_jogo": 0.67162,
+      "1x2_1p": 1.03917,
+      "1x2_2p": 1.0548
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.97511,
+      "ou2.5_jogo": 0.67193,
+      "1x2_1p": 1.03918,
+      "1x2_2p": 1.05479
+     }
+    },
+    "2025": {
+     "beta": -0.125,
+     "nll_base": 0.86464,
+     "nll_ajuste": 0.86489,
+     "jogos_equipa": 4867,
+     "jogos": 2418,
+     "ll_base": {
+      "1x2_jogo": 0.99061,
+      "ou2.5_jogo": 0.67907,
+      "1x2_1p": 1.03513,
+      "1x2_2p": 1.05178
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.99137,
+      "ou2.5_jogo": 0.6789,
+      "1x2_1p": 1.03569,
+      "1x2_2p": 1.0517
+     }
+    },
+    "2026": {
+     "beta": -0.0677,
+     "nll_base": 0.78694,
+     "nll_ajuste": 0.78705,
+     "jogos_equipa": 1443,
+     "jogos": 710,
+     "ll_base": {
+      "1x2_jogo": 0.965,
+      "ou2.5_jogo": 0.667,
+      "1x2_1p": 1.03858,
+      "1x2_2p": 1.04427
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.96506,
+      "ou2.5_jogo": 0.66723,
+      "1x2_1p": 1.03854,
+      "1x2_2p": 1.04432
+     }
+    }
+   },
+   "jogos_equipa": 11225,
+   "jogos": 5571,
+   "beta_total": -0.053,
+   "nll_base": 0.84708,
+   "nll_ajuste": 0.84729,
+   "ll_base": {
+    "1x2_jogo": 0.98062,
+    "ou2.5_jogo": 0.67426,
+    "1x2_1p": 1.03735,
+    "1x2_2p": 1.05215
+   },
+   "ll_ajuste": {
+    "1x2_jogo": 0.98089,
+    "ou2.5_jogo": 0.67436,
+    "1x2_1p": 1.03758,
+    "1x2_2p": 1.05211
+   },
+   "por_liga_1x2": {
+    "D1": {
+     "jogos": 620,
+     "base": 1.00018,
+     "ajuste": 1.00041
+    },
+    "E0": {
+     "jogos": 795,
+     "base": 1.01637,
+     "ajuste": 1.01692
+    },
+    "F1": {
+     "jogos": 626,
+     "base": 0.98414,
+     "ajuste": 0.98522
+    },
+    "I1": {
+     "jogos": 796,
+     "base": 0.96641,
+     "ajuste": 0.96693
+    },
+    "N1": {
+     "jogos": 648,
+     "base": 0.99764,
+     "ajuste": 0.99768
+    },
+    "P1": {
+     "jogos": 627,
+     "base": 0.94104,
+     "ajuste": 0.94105
+    },
+    "SP1": {
+     "jogos": 793,
+     "base": 0.96844,
+     "ajuste": 0.96867
+    },
+    "T1": {
+     "jogos": 666,
+     "base": 0.96863,
+     "ajuste": 0.96804
+    }
+   },
+   "distribuicao": {
+    "media": 0.0232,
+    "p10": -0.1112,
+    "p90": 0.172,
+    "max": 0.7941,
+    "com_ausentes": 0.5473
+   },
+   "melhoria_1x2": -0.00027,
+   "piora_ou": 0.0001,
+   "aprovado": false
+  },
+  "ausencias_conhecidas": {
+   "medida": "x_live",
+   "por_epoca": {
+    "2024": {
+     "beta": -0.1848,
+     "nll_base": 0.84736,
+     "nll_ajuste": 0.84698,
+     "jogos_equipa": 4915,
+     "jogos": 2443,
+     "ll_base": {
+      "1x2_jogo": 0.97528,
+      "ou2.5_jogo": 0.67162,
+      "1x2_1p": 1.03917,
+      "1x2_2p": 1.0548
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.97444,
+      "ou2.5_jogo": 0.67129,
+      "1x2_1p": 1.03905,
+      "1x2_2p": 1.0547
+     }
+    },
+    "2025": {
+     "beta": -0.1595,
+     "nll_base": 0.86464,
+     "nll_ajuste": 0.8641,
+     "jogos_equipa": 4867,
+     "jogos": 2418,
+     "ll_base": {
+      "1x2_jogo": 0.99061,
+      "ou2.5_jogo": 0.67907,
+      "1x2_1p": 1.03513,
+      "1x2_2p": 1.05178
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.99034,
+      "ou2.5_jogo": 0.67922,
+      "1x2_1p": 1.03488,
+      "1x2_2p": 1.05149
+     }
+    },
+    "2026": {
+     "beta": -0.206,
+     "nll_base": 0.78694,
+     "nll_ajuste": 0.78721,
+     "jogos_equipa": 1443,
+     "jogos": 710,
+     "ll_base": {
+      "1x2_jogo": 0.965,
+      "ou2.5_jogo": 0.667,
+      "1x2_1p": 1.03858,
+      "1x2_2p": 1.04427
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.96391,
+      "ou2.5_jogo": 0.66757,
+      "1x2_1p": 1.03829,
+      "1x2_2p": 1.04376
+     }
+    }
+   },
+   "jogos_equipa": 11225,
+   "jogos": 5571,
+   "beta_total": -0.1877,
+   "nll_base": 0.84708,
+   "nll_ajuste": 0.84672,
+   "ll_base": {
+    "1x2_jogo": 0.98062,
+    "ou2.5_jogo": 0.67426,
+    "1x2_1p": 1.03735,
+    "1x2_2p": 1.05215
+   },
+   "ll_ajuste": {
+    "1x2_jogo": 0.98,
+    "ou2.5_jogo": 0.67426,
+    "1x2_1p": 1.03714,
+    "1x2_2p": 1.05191
+   },
+   "por_liga_1x2": {
+    "D1": {
+     "jogos": 620,
+     "base": 1.00018,
+     "ajuste": 0.99954
+    },
+    "E0": {
+     "jogos": 795,
+     "base": 1.01637,
+     "ajuste": 1.01482
+    },
+    "F1": {
+     "jogos": 626,
+     "base": 0.98414,
+     "ajuste": 0.98348
+    },
+    "I1": {
+     "jogos": 796,
+     "base": 0.96641,
+     "ajuste": 0.96601
+    },
+    "N1": {
+     "jogos": 648,
+     "base": 0.99764,
+     "ajuste": 0.99662
+    },
+    "P1": {
+     "jogos": 627,
+     "base": 0.94104,
+     "ajuste": 0.9408
+    },
+    "SP1": {
+     "jogos": 793,
+     "base": 0.96844,
+     "ajuste": 0.96837
+    },
+    "T1": {
+     "jogos": 666,
+     "base": 0.96863,
+     "ajuste": 0.9683
+    }
+   },
+   "distribuicao": {
+    "media": 0.0825,
+    "p10": 0.0,
+    "p90": 0.213,
+    "max": 0.6352,
+    "com_ausentes": 0.7889
+   },
+   "melhoria_1x2": 0.00062,
+   "piora_ou": 0.0,
+   "aprovado": true
+  },
+  "ausencias_conhecidas_centradas": {
+   "medida": "x_livec",
+   "por_epoca": {
+    "2024": {
+     "beta": -0.2906,
+     "nll_base": 0.84736,
+     "nll_ajuste": 0.84705,
+     "jogos_equipa": 4915,
+     "jogos": 2443,
+     "ll_base": {
+      "1x2_jogo": 0.97528,
+      "ou2.5_jogo": 0.67162,
+      "1x2_1p": 1.03917,
+      "1x2_2p": 1.0548
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.97451,
+      "ou2.5_jogo": 0.67136,
+      "1x2_1p": 1.03902,
+      "1x2_2p": 1.05462
+     }
+    },
+    "2025": {
+     "beta": -0.2922,
+     "nll_base": 0.86464,
+     "nll_ajuste": 0.8643,
+     "jogos_equipa": 4867,
+     "jogos": 2418,
+     "ll_base": {
+      "1x2_jogo": 0.99061,
+      "ou2.5_jogo": 0.67907,
+      "1x2_1p": 1.03513,
+      "1x2_2p": 1.05178
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.99077,
+      "ou2.5_jogo": 0.67882,
+      "1x2_1p": 1.03504,
+      "1x2_2p": 1.05164
+     }
+    },
+    "2026": {
+     "beta": -0.2504,
+     "nll_base": 0.78694,
+     "nll_ajuste": 0.78623,
+     "jogos_equipa": 1443,
+     "jogos": 710,
+     "ll_base": {
+      "1x2_jogo": 0.965,
+      "ou2.5_jogo": 0.667,
+      "1x2_1p": 1.03858,
+      "1x2_2p": 1.04427
+     },
+     "ll_ajuste": {
+      "1x2_jogo": 0.96368,
+      "ou2.5_jogo": 0.66634,
+      "1x2_1p": 1.03798,
+      "1x2_2p": 1.04377
+     }
+    }
+   },
+   "jogos_equipa": 11225,
+   "jogos": 5571,
+   "beta_total": -0.2733,
+   "nll_base": 0.84708,
+   "nll_ajuste": 0.84671,
+   "ll_base": {
+    "1x2_jogo": 0.98062,
+    "ou2.5_jogo": 0.67426,
+    "1x2_1p": 1.03735,
+    "1x2_2p": 1.05215
+   },
+   "ll_ajuste": {
+    "1x2_jogo": 0.98019,
+    "ou2.5_jogo": 0.67396,
+    "1x2_1p": 1.03716,
+    "1x2_2p": 1.05194
+   },
+   "por_liga_1x2": {
+    "D1": {
+     "jogos": 620,
+     "base": 1.00018,
+     "ajuste": 1.00073
+    },
+    "E0": {
+     "jogos": 795,
+     "base": 1.01637,
+     "ajuste": 1.01475
+    },
+    "F1": {
+     "jogos": 626,
+     "base": 0.98414,
+     "ajuste": 0.98362
+    },
+    "I1": {
+     "jogos": 796,
+     "base": 0.96641,
+     "ajuste": 0.96596
+    },
+    "N1": {
+     "jogos": 648,
+     "base": 0.99764,
+     "ajuste": 0.99717
+    },
+    "P1": {
+     "jogos": 627,
+     "base": 0.94104,
+     "ajuste": 0.94079
+    },
+    "SP1": {
+     "jogos": 793,
+     "base": 0.96844,
+     "ajuste": 0.96856
+    },
+    "T1": {
+     "jogos": 666,
+     "base": 0.96863,
+     "ajuste": 0.96798
+    }
+   },
+   "distribuicao": {
+    "media": 0.0176,
+    "p10": -0.0601,
+    "p90": 0.1298,
+    "max": 0.551,
+    "com_ausentes": 0.4389
+   },
+   "melhoria_1x2": 0.00043,
+   "piora_ou": -0.0003,
+   "aprovado": true
+  }
+ }
+}
