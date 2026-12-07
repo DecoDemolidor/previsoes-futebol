@@ -117,6 +117,16 @@ def epoca(cache: Cache, id_liga: int, ano: int, idade: float) -> tuple[pd.DataFr
     return tabela(dados), desat
 
 
+def cantos_estat(lista) -> float | None:
+    """Cantos de uma equipa numa lista de estatísticas da API. A API usa null tanto para 0 como
+    para "sem dados": só conta como 0 se o jogo tiver outras estatísticas (posse ou remates);
+    com tudo a null (jogo sem cobertura, ex.: pré-eliminatórias) os cantos ficam indisponíveis."""
+    st = {s.get("type"): s.get("value") for s in lista or []}
+    if "Corner Kicks" not in st or (st.get("Ball Possession") is None and st.get("Total Shots") is None):
+        return None
+    return float(st["Corner Kicks"] or 0)
+
+
 def _eventos(f: dict) -> dict:
     """Golos, cartões e minutos jogados de um jogo (resposta de /fixtures?ids=), em forma compacta.
     golos: [jogador, equipa, minuto, tipo] com tipo N (normal), P (penálti) ou A (autogolo, atribuído
@@ -147,9 +157,9 @@ def _eventos(f: dict) -> dict:
                                                      (s.get("games") or {}).get("position")]
     cantos = {}
     for t in f.get("statistics") or []:
-        c = next((s.get("value") for s in t.get("statistics") or [] if s.get("type") == "Corner Kicks"), "x")
-        if c != "x":
-            cantos["casa" if t["team"]["id"] == casa_id else "fora"] = float(c or 0)
+        c = cantos_estat(t.get("statistics"))
+        if c is not None:
+            cantos["casa" if t["team"]["id"] == casa_id else "fora"] = c
     return {"casa_id": casa_id, "fora_id": fora_id, "data": f["fixture"]["date"],
             "estado": f["fixture"]["status"]["short"], "golos": golos, "cartoes": cartoes, "minutos": minutos,
             "jogadores": jogadores,

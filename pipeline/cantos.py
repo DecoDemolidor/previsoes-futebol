@@ -191,7 +191,20 @@ def esperados(mat: dict[str, np.ndarray]) -> dict[str, list[float]]:
 
 # ---------- cantos do jogo completo (API-Football), para europeias e Liga Saudita ----------
 
-LIMITE_LOTES = 130   # pedidos por atualização (20 jogos cada) → ~400 por dia com 3 atualizações
+LIMITE_LOTES = 130   # pedidos por atualização (20 jogos cada) quando não se sabe a quota do dia
+MAX_LOTES = 600      # com quota de sobra: ~12 000 jogos por atualização (uns 4 minutos)
+CORRECAO_NULOS = 1796670658.0   # 2026-12-07: até aqui, jogos sem estatísticas ficavam guardados como 0-0
+
+
+def limite_lotes(cache) -> int:
+    """Pedidos de cantos que esta atualização pode fazer: nunca deixa a quota do dia abaixo da
+    reserva das recolhas graduais (jogadores.RESERVA); 0 a poupar ou sem chave."""
+    from .fontes import apifootball as af
+    from .jogadores import RESERVA
+    if config.POUPAR or not af.chave():
+        return 0
+    r = af.restantes(cache)
+    return LIMITE_LOTES if r is None else max(0, min(MAX_LOTES, r - RESERVA))
 
 
 def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> tuple[pd.DataFrame, dict]:
@@ -211,8 +224,10 @@ def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> t
     falta = []
     for i, d in zip(fim["id_ext"].astype(int), fim["data"]):
         g = guard.get(i)
-        # sem cantos num jogo recente: a API pode ainda não os ter; tentar de novo (no máximo de 6 em 6 h)
-        if g is None or (g[0] is None and d >= recente and agora - g[2] > 6 * 3600):
+        # sem cantos num jogo recente: a API pode ainda não os ter; tentar de novo (no máximo de 6 em 6 h);
+        # 0-0 guardado antes da correção dos null (podia ser um jogo sem estatísticas): pedir de novo
+        if (g is None or (g[0] is None and d >= recente and agora - g[2] > 6 * 3600)
+                or (g[0] == 0 and g[1] == 0 and g[2] < CORRECAO_NULOS)):
             falta.append(i)
     pedidos, erro = 0, None
     for k in range(0, len(falta), 20):
@@ -244,11 +259,8 @@ URL_STATS = "https://v3.football.api-sports.io/fixtures/statistics?fixture={id}&
 
 
 def _cantos(lista) -> float | None:
-    for s in lista or []:
-        if s.get("type") == "Corner Kicks":
-            v = s.get("value")
-            return float(v) if v is not None else 0.0
-    return None
+    from .fontes import apifootball as af
+    return af.cantos_estat(lista)
 
 
 def cantos_partes(cache, fixtures: pd.DataFrame, limite: int | None = None) -> tuple[pd.DataFrame, int]:

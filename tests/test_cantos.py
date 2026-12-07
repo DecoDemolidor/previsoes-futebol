@@ -92,7 +92,33 @@ def test_recolha_por_lotes(monkeypatch, tmp_path):
     assert j["cantos_casa"].notna().sum() == 40
     j, info = cantos.recolher_cantos(c, jogos, limite=5)   # só pede o que falta
     assert len(pedidos) == 3 and len(pedidos[-1]) == 5 and info["em_falta"] == 0
+    # 0-0 guardado antes da correção dos null: volta a ser pedido (uma vez); depois já não
+    c.db.execute("UPDATE estat SET casa=0, fora=0, obtido_em=? WHERE id=7", (cantos.CORRECAO_NULOS - 10,))
+    j, info = cantos.recolher_cantos(c, jogos, limite=5)
+    assert len(pedidos) == 4 and pedidos[-1] == [7]
+    j, info = cantos.recolher_cantos(c, jogos, limite=5)
+    assert len(pedidos) == 4
     c.fechar()
+
+
+def test_cantos_null_sem_estatisticas():
+    """A API usa null para 0 e para "sem dados": só é 0 se o jogo tiver outras estatísticas."""
+    from pipeline.fontes import apifootball as af
+
+    def st(c, posse, remates):
+        return [{"type": "Corner Kicks", "value": c}, {"type": "Ball Possession", "value": posse},
+                {"type": "Total Shots", "value": remates}]
+    assert af.cantos_estat(st(None, "60%", 12)) == 0.0
+    assert af.cantos_estat(st(5, "40%", 3)) == 5.0
+    assert af.cantos_estat(st(None, None, None)) is None       # jogo sem estatísticas: indisponível
+    assert af.cantos_estat([]) is None and af.cantos_estat(None) is None
+    f = {"fixture": {"id": 1, "date": "2025-07-10T18:00:00+00:00", "status": {"short": "FT"}},
+         "teams": {"home": {"id": 10}, "away": {"id": 20}},
+         "statistics": [{"team": {"id": 10}, "statistics": st(None, None, None)},
+                        {"team": {"id": 20}, "statistics": st(None, None, None)}]}
+    assert af._eventos(f)["cantos"] is None
+    f["statistics"] = [{"team": {"id": 10}, "statistics": st(7, "70%", 20)}, {"team": {"id": 20}, "statistics": st(None, "30%", 2)}]
+    assert af._eventos(f)["cantos"] == [7.0, 0.0]
 
 
 def test_fracao_sem_dados_futuros():
