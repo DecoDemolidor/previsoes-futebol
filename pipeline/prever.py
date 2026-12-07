@@ -28,15 +28,15 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
     esp = {e: [round(x, 3) for x in mercados.esperados(mat[e])] for e in mercados.ESCOPOS}
     lista = mercados.todos(mat, casa, fora)
     esp_cantos, info_cantos, reg_cantos = None, None, None
-    if cantos_mod is not None:
+    if cantos_mod is not None and not (cantos_mod.poucos_dados(casa) or cantos_mod.poucos_dados(fora)):
         from . import cantos
-        mc = cantos.matrizes(cantos_mod, casa, fora)
+        mc = cantos.matrizes(cantos_mod, casa, fora, neutro)
         esp_cantos = cantos.esperados(mc)
         lista += cantos.mercados(mc, casa, fora)
         info_cantos = {"forma_k": round(cantos_mod.k, 2), "jogos_treino": cantos_mod.n_jogos,
                        "jogos_com_partes": cantos_mod.n_jogos_partes,
                        "fracao_1p": [round(x, 4) for x in cantos_mod.fracao_1p] if cantos_mod.fracao_1p else None}
-        reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora)], "k": round(cantos_mod.k, 4),
+        reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora, neutro)], "k": round(cantos_mod.k, 4),
                       "fracao_1p": info_cantos["fracao_1p"]}
     avisos = list(avisos or [])
     for eq in (casa, fora):

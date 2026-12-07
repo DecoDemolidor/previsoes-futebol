@@ -14,8 +14,16 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       ~340 jogos com cantos reais por parte. Na app: página "Fiabilidade".
 - [x] Autoavaliação: cantos esperados vs reais das previsões registadas.
 - [x] Testes: 46 passam (inclui coerência parte + parte = jogo nos cantos).
-- Limitação: sem cantos nas europeias e na Liga Saudita (sem dados gratuitos para treinar).
 - Os cantos por parte acumulam-se sozinhos: até 120 jogos novos por atualização.
+
+### Cantos nas europeias e na Liga Saudita — EM PAUSA (pedido do utilizador, 2026-12-07)
+- Feito (desligado com `config.CANTOS_API_ATIVO = False`, sem pedidos nem publicação):
+  recolha gradual de cantos por lotes de 20 jogos (`/fixtures?ids=`, ~130 pedidos por atualização,
+  guardados na tabela `estat` da cache), modelo de cantos com força por liga (`ajustar_cantos(grupos=)`),
+  ligação no `atualizar.py`, testes.
+- Falta: ligar a flag, deixar a recolha correr 2–3 dias no GitHub (~1200 pedidos no total), backtesting
+  da Liga Saudita e das europeias (em `backtest_cantos.py`), só depois publicar.
+- Quota: 2026-12-07 a chave chegou a ~6000 dos 7500 pedidos diários (sobretudo backtests desta noite).
 
 ### Fase 5 — publicada (2026-12-07)
 - [x] Liga dos Campeões, Liga Europa e Liga Conferência: modelo comum com força por liga nacional

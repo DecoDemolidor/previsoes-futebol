@@ -50,16 +50,24 @@ class ModeloCantos:
     n_jogos_partes: int = 0
     peso_equipa: dict[str, float] = field(default_factory=dict)
 
-    def medias(self, casa: str, fora: str) -> tuple[float, float]:
+    def medias(self, casa: str, fora: str, neutro: bool = False) -> tuple[float, float]:
         def f(e):
             i = self.equipas.index(e) if e in self.equipas else None
             return (0.0, 0.0) if i is None else (self.A[i], self.D[i])
         Ac, Dc = f(casa)
         Af, Df = f(fora)
-        return float(np.exp(self.alfa + self.gama + Ac - Df)), float(np.exp(self.alfa + Af - Dc))
+        g = 0.0 if neutro else self.gama
+        return float(np.exp(self.alfa + g + Ac - Df)), float(np.exp(self.alfa + Af - Dc))
+
+    def poucos_dados(self, eq: str, minimo: float = 5.0) -> bool:
+        """Menos de `minimo` jogos recentes (ponderados) com cantos: sem previsão de cantos."""
+        return self.peso_equipa.get(eq, 0.0) < minimo
 
 
-def ajustar_cantos(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | None = None) -> ModeloCantos:
+def ajustar_cantos(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | None = None,
+                   grupos: dict[str, str] | None = None) -> ModeloCantos:
+    """Com `grupos` (equipa → liga nacional), cada liga tem força de cantos própria e cada equipa é
+    um desvio em relação à sua liga (como no modelo europeu de golos)."""
     p = {**PARAMS, **(params or {})}
     j = jogos[jogos["data"] < ate].dropna(subset=["cantos_casa", "cantos_fora"])
     if len(j) < 30:
@@ -70,12 +78,21 @@ def ajustar_cantos(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: di
     hi, ai = j["casa"].map(pos).to_numpy(), j["fora"].map(pos).to_numpy()
     w = np.exp(-p["xi"] * (ate - j["data"]).dt.total_seconds().to_numpy() / 86400.0)
     yh, ya = j["cantos_casa"].to_numpy(float), j["cantos_fora"].to_numpy(float)
-    r = p["reg"]
+    hw = 1.0 - (j["neutro"].fillna(False).astype(float).to_numpy() if "neutro" in j else np.zeros(len(j)))
+    r, rg = p["reg"], p.get("reg_grupo", 0.5)
+    if grupos:
+        gpos = {g: i for i, g in enumerate(sorted({grupos.get(e, "?") for e in equipas}))}
+        gi = np.array([gpos[grupos.get(e, "?")] for e in equipas])
+        ng = len(gpos)
+    else:
+        gpos, gi, ng = {}, np.zeros(n, dtype=int), 0
+    ghi, gai, b = gi[hi], gi[ai], 2 * n + 2
 
     def f(x):
         A, D, al, ga = x[:n], x[n:2 * n], x[2 * n], x[2 * n + 1]
-        lh = al + ga + A[hi] - D[ai]
-        la = al + A[ai] - D[hi]
+        GA, GD = x[b:b + ng], x[b + ng:]
+        lh = al + ga * hw + A[hi] - D[ai] + (GA[ghi] - GD[gai] if ng else 0.0)
+        la = al + A[ai] - D[hi] + (GA[gai] - GD[ghi] if ng else 0.0)
         eh, ea = np.exp(lh), np.exp(la)
         nll = np.sum(w * (eh - yh * lh)) + np.sum(w * (ea - ya * la)) + r * (A @ A + D @ D)
         rh, ra = w * (eh - yh), w * (ea - ya)
@@ -83,14 +100,20 @@ def ajustar_cantos(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: di
         g[:n] = np.bincount(hi, rh, n) + np.bincount(ai, ra, n) + 2 * r * A
         g[n:2 * n] = -np.bincount(ai, rh, n) - np.bincount(hi, ra, n) + 2 * r * D
         g[2 * n] = rh.sum() + ra.sum()
-        g[2 * n + 1] = rh.sum()
+        g[2 * n + 1] = np.sum(rh * hw)
+        if ng:
+            nll += rg * (GA @ GA + GD @ GD)
+            g[b:b + ng] = np.bincount(ghi, rh, ng) + np.bincount(gai, ra, ng) + 2 * rg * GA
+            g[b + ng:] = -np.bincount(gai, rh, ng) - np.bincount(ghi, ra, ng) + 2 * rg * GD
         return nll, g
 
-    x0 = np.zeros(2 * n + 2)
+    x0 = np.zeros(b + 2 * ng)
     x0[2 * n] = np.log(max(np.average((yh + ya) / 2, weights=w), 0.5))
-    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 2000})
+    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 3000})
     A, D, al, ga = res.x[:n], res.x[n:2 * n], res.x[2 * n], res.x[2 * n + 1]
-    mh = np.exp(al + ga + A[hi] - D[ai])
+    if ng:
+        A, D = A + res.x[b:b + ng][gi], D + res.x[b + ng:][gi]
+    mh = np.exp(al + ga * hw + A[hi] - D[ai])
     ma = np.exp(al + A[ai] - D[hi])
     y, mu, ww = np.concatenate([yh, ya]), np.concatenate([mh, ma]), np.concatenate([w, w])
 
@@ -114,9 +137,9 @@ def binneg(mu: float, k: float, maxc: int) -> np.ndarray:
     return pmf
 
 
-def matrizes(m: ModeloCantos, casa: str, fora: str) -> dict[str, np.ndarray]:
+def matrizes(m: ModeloCantos, casa: str, fora: str, neutro: bool = False) -> dict[str, np.ndarray]:
     """Matrizes (cantos casa × cantos fora) do jogo e, se houver fração por parte, de cada parte."""
-    mc, mf = m.medias(casa, fora)
+    mc, mf = m.medias(casa, fora, neutro)
     mx = PARAMS["max_cantos"]
     out = {"jogo": np.outer(binneg(mc, m.k, mx), binneg(mf, m.k, mx))}
     if m.fracao_1p:
@@ -164,6 +187,55 @@ def esperados(mat: dict[str, np.ndarray]) -> dict[str, list[float]]:
         i, j = np.indices(M.shape)
         out[e] = [round(float((M * i).sum()), 2), round(float((M * j).sum()), 2)]
     return out
+
+
+# ---------- cantos do jogo completo (API-Football), para europeias e Liga Saudita ----------
+
+LIMITE_LOTES = 130   # pedidos por atualização (20 jogos cada) → ~400 por dia com 3 atualizações
+
+
+def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> tuple[pd.DataFrame, dict]:
+    """Junta cantos_casa/cantos_fora aos jogos terminados (colunas id_ext, data, estado e,
+    opcional, prioridade: 0 primeiro). Os cantos já obtidos ficam guardados na cache; faltando,
+    pede-os em lotes de 20, no máximo `limite` pedidos, por ordem de prioridade e do mais recente."""
+    import time
+
+    from .fontes import apifootball as af
+    j = jogos.copy()
+    fim = j[j["estado"] == "TERMINADO"].copy()
+    if "prioridade" not in fim:
+        fim["prioridade"] = 0
+    fim = fim.sort_values(["prioridade", "data"], ascending=[True, False]).drop_duplicates("id_ext")
+    guard = cache.estat_obter(fim["id_ext"])
+    agora, recente = time.time(), pd.Timestamp.now(tz=config.FUSO) - pd.Timedelta(days=7)
+    falta = []
+    for i, d in zip(fim["id_ext"].astype(int), fim["data"]):
+        g = guard.get(i)
+        # sem cantos num jogo recente: a API pode ainda não os ter; tentar de novo (no máximo de 6 em 6 h)
+        if g is None or (g[0] is None and d >= recente and agora - g[2] > 6 * 3600):
+            falta.append(i)
+    pedidos, erro = 0, None
+    for k in range(0, len(falta), 20):
+        if pedidos >= limite:
+            break
+        lote = falta[k:k + 20]
+        try:
+            res = af.cantos_lote(cache, lote)
+        except Exception as e:  # noqa: BLE001  (ex.: limite diário) → para e usa o que já tem
+            erro = f"{type(e).__name__}: {e}"
+            break
+        pedidos += 1
+        cache.estat_guardar([(i, c, f) for i, (c, f) in res.items()])
+        guard.update({i: (c, f, agora) for i, (c, f) in res.items()})
+    ids = j["id_ext"].astype(int)
+    j["cantos_casa"] = [guard.get(i, (None,))[0] for i in ids]
+    j["cantos_fora"] = [guard.get(i, (None, None))[1] for i in ids]
+    for c in ("cantos_casa", "cantos_fora"):
+        j[c] = pd.to_numeric(j[c], errors="coerce")
+    conhecidos = int(fim["id_ext"].astype(int).map(lambda i: i in guard).sum())
+    info = {"pedidos": pedidos, "jogos_terminados": len(fim), "jogos_consultados": conhecidos,
+            "com_cantos": int(j["cantos_casa"].notna().sum()), "em_falta": len(fim) - conhecidos, "erro": erro}
+    return j, info
 
 
 # ---------- cantos por parte (API-Football) ----------

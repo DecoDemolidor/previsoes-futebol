@@ -46,6 +46,10 @@ class Cache:
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS http (url TEXT PRIMARY KEY, obtido_em REAL, corpo BLOB)"
         )
+        # estatísticas já extraídas por jogo (ex.: cantos), para não guardar respostas enormes
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS estat (id INTEGER PRIMARY KEY, casa REAL, fora REAL, obtido_em REAL)"
+        )
         self.sessao = requests.Session()
         self.sessao.headers["User-Agent"] = AGENTE
         self._ultimo: dict[str, float] = {}
@@ -62,10 +66,11 @@ class Cache:
         self._ultimo[host] = time.time()
 
     def obter(self, url: str, idade_max: float, cabecalhos: dict | None = None,
-              tentativas: int = 3, aceitar_404: bool = False) -> Resposta | None:
+              tentativas: int = 3, aceitar_404: bool = False, guardar: bool = True) -> Resposta | None:
         """Devolve o conteúdo de `url`, usando a cache se tiver menos de `idade_max` segundos.
 
         Com aceitar_404=True, um 404 devolve None (ex.: época que ainda não começou).
+        Com guardar=False a resposta não fica na cache (respostas grandes de que só se extrai pouco).
         """
         guardado = self._guardado(url)
         if guardado and time.time() - guardado[0] < idade_max:
@@ -84,8 +89,9 @@ class Cache:
                     continue
                 r.raise_for_status()
                 agora = time.time()
-                self.db.execute("INSERT OR REPLACE INTO http VALUES (?,?,?)", (url, agora, r.content))
-                self.db.commit()
+                if guardar:
+                    self.db.execute("INSERT OR REPLACE INTO http VALUES (?,?,?)", (url, agora, r.content))
+                    self.db.commit()
                 return Resposta(r.content, agora, False, False)
             except requests.RequestException as e:
                 # Só o tipo de erro e o código: nunca os cabeçalhos do pedido.
@@ -100,6 +106,22 @@ class Cache:
         """Há uma cópia guardada com menos de `idade_max` segundos?"""
         g = self._guardado(url)
         return bool(g and time.time() - g[0] < idade_max)
+
+    def estat_obter(self, ids) -> dict[int, tuple[float | None, float | None, float]]:
+        """{id: (casa, fora, obtido_em)} das estatísticas já guardadas."""
+        out = {}
+        ids = [int(i) for i in ids]
+        for k in range(0, len(ids), 500):
+            parte = ids[k:k + 500]
+            q = f"SELECT id, casa, fora, obtido_em FROM estat WHERE id IN ({','.join('?' * len(parte))})"
+            for i, c, f, t in self.db.execute(q, parte):
+                out[int(i)] = (c, f, t)
+        return out
+
+    def estat_guardar(self, linhas: list[tuple[int, float | None, float | None]]) -> None:
+        agora = time.time()
+        self.db.executemany("INSERT OR REPLACE INTO estat VALUES (?,?,?,?)", [(i, c, f, agora) for i, c, f in linhas])
+        self.db.commit()
 
     def esquecer(self, url: str) -> None:
         """Apaga a cópia guardada (ex.: a resposta era uma mensagem de erro)."""

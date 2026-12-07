@@ -64,6 +64,37 @@ def test_sem_dados_por_parte_nao_inventa():
     assert set(mat) == {"jogo"}   # só o jogo completo; as partes ficam indisponíveis
 
 
+def test_cantos_com_forca_por_liga():
+    a, b = liga_cantos(seed=1), liga_cantos(seed=2)
+    b = b.assign(casa="B" + b["casa"], fora="B" + b["fora"], cantos_casa=b["cantos_casa"] + 2, cantos_fora=b["cantos_fora"] + 2)
+    df = pd.concat([a, b], ignore_index=True)
+    grupos = {**{e: "A" for e in set(a["casa"])}, **{e: "B" for e in set(b["casa"])}}
+    m = cantos.ajustar_cantos(df, "XX", df["data"].max() + pd.Timedelta(days=1), {"xi": 0.0}, grupos=grupos)
+    # a liga B tem mais cantos: a equipa média de B tem média maior do que a de A
+    assert sum(m.medias("BE5", "BE6")) > sum(m.medias("E5", "E6")) + 2
+    assert m.poucos_dados("Desconhecida") and not m.poucos_dados("E5")
+
+
+def test_recolha_por_lotes(monkeypatch, tmp_path):
+    from pipeline.cache import Cache
+    from pipeline.fontes import apifootball as af
+    pedidos = []
+
+    def falso(cache, ids):
+        pedidos.append(list(ids))
+        return {i: (float(i % 7), 3.0) for i in ids}
+    monkeypatch.setattr(af, "cantos_lote", falso)
+    c = Cache(tmp_path / "c.sqlite")
+    d = pd.date_range("2025-01-01", periods=50, freq="D", tz=config.FUSO)
+    jogos = pd.DataFrame({"id_ext": range(1, 51), "data": d, "estado": ["TERMINADO"] * 45 + ["AGENDADO"] * 5})
+    j, info = cantos.recolher_cantos(c, jogos, limite=2)
+    assert len(pedidos) == 2 and all(len(p) == 20 for p in pedidos) and info["em_falta"] == 5
+    assert j["cantos_casa"].notna().sum() == 40
+    j, info = cantos.recolher_cantos(c, jogos, limite=5)   # só pede o que falta
+    assert len(pedidos) == 3 and len(pedidos[-1]) == 5 and info["em_falta"] == 0
+    c.fechar()
+
+
 def test_fracao_sem_dados_futuros():
     d = pd.date_range("2026-08-01", periods=60, freq="D", tz=config.FUSO)
     partes = pd.DataFrame({"liga": "XX", "data": d, "c1_casa": [2] * 60, "c1_fora": [2] * 60,

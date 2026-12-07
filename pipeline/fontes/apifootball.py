@@ -43,11 +43,11 @@ def ano_api(cod_epoca: str) -> int:
     return 2000 + int(cod_epoca[:2])
 
 
-def pedir(cache: Cache, url: str, idade: float) -> tuple[dict, bool]:
+def pedir(cache: Cache, url: str, idade: float, guardar: bool = True) -> tuple[dict, bool]:
     k = chave()
     if not k:
         raise RuntimeError("sem chave da API-Football")
-    r = cache.obter(url, idade, cabecalhos={"x-apisports-key": k})
+    r = cache.obter(url, idade, cabecalhos={"x-apisports-key": k}, guardar=guardar)
     dados = json.loads(r.corpo)
     erros = dados.get("errors")
     if erros:  # a API devolve 200 com a lista de erros (ex.: limite diário, chave inválida)
@@ -99,6 +99,25 @@ def epoca(cache: Cache, id_liga: int, ano: int, idade: float) -> tuple[pd.DataFr
     """Todos os jogos de uma competição numa época (um pedido)."""
     dados, desat = pedir(cache, EPOCA.format(liga=id_liga, ano=ano), idade)
     return tabela(dados), desat
+
+
+def cantos_lote(cache: Cache, ids: list[int]) -> dict[int, tuple[float | None, float | None]]:
+    """Cantos (casa, fora) do jogo completo de até 20 jogos num só pedido (/fixtures?ids=).
+    A resposta (grande: inclui eventos, onzes e jogadores) não fica guardada; só os cantos."""
+    if not ids or len(ids) > 20:
+        raise ValueError("entre 1 e 20 jogos por pedido")
+    dados, _ = pedir(cache, API + "/fixtures?ids=" + "-".join(str(int(i)) for i in ids), 0, guardar=False)
+    out = {int(i): (None, None) for i in ids}
+    for f in dados.get("response", []):
+        casa_id = f["teams"]["home"]["id"]
+        v = {}
+        for t in f.get("statistics") or []:
+            c = next((s.get("value") for s in t.get("statistics") or [] if s.get("type") == "Corner Kicks"), "x")
+            if c != "x":
+                v["casa" if t["team"]["id"] == casa_id else "fora"] = float(c or 0)
+        if "casa" in v and "fora" in v:
+            out[int(f["fixture"]["id"])] = (v["casa"], v["fora"])
+    return out
 
 
 def liga_da_equipa(cache: Cache, id_equipa: int, ano: int) -> dict | None:

@@ -65,7 +65,10 @@ MODELO_EUROPA = {
     "esticar": 1.0,        # backtesting 2025/26: 1.0 melhor do que 1.1, 1.2 e 1.3
     "reg_grupo": 0.5,      # penalização (fraca) da força de cada liga nacional
 }
-EPOCAS_EUROPA = 3          # épocas de jogos europeus no treino (as ligas nacionais: 2)
+# Cantos nas competições europeias e na Liga Saudita (dados da API-Football): código pronto mas
+# DESLIGADO (sem recolha nem publicação) até ser retomado e testado; ver PROGRESSO.md.
+CANTOS_API_ATIVO = False
+EPOCAS_EUROPA = 3         # épocas de jogos europeus no treino (as ligas nacionais: 2)
 
 
 def agora() -> datetime:

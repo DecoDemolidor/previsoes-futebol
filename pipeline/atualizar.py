@@ -12,6 +12,7 @@ import time
 import traceback
 from datetime import datetime, timedelta
 
+import numpy as np
 import pandas as pd
 
 from . import cantos, config, equipas, europa, registo
@@ -230,28 +231,18 @@ def main() -> int:
         publicar(liga, mod, jogos_liga, mod_c)
 
     # 5') Competições só com dados da API-Football: europeias (modelo entre ligas) e Liga Saudita
+    recolha_cantos: dict = {}
     if apifootball.chave():
         ano = apifootball.ano_api(ep)
         erros_api, desat_api = [], False
         na_janela = lambda df: df[(df["estado"] == "AGENDADO") & (df["data"] >= inicio_janela)  # noqa: E731
                                   & (df["data"] <= fim_janela)]
+        de, ligas_api = None, {}
         try:
             de = europa.dados_europa(cache, ano, t0.date())
             desat_api |= de["desatualizado"]
             for e in de["erros"]:  # uma liga nacional em falta só torna o modelo um pouco menos preciso
                 (avisos if e.startswith("liga ") else erros_api).append(f"API-Football {e}")
-            mod = ajustar(de["treino"], "europa", pd.Timestamp(t0), params=config.MODELO_EUROPA,
-                          grupos=de["grupos"])
-            modelos_info["europa"] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
-                                      "ligas_nacionais": de["ligas"], "equipas": len(mod.equipas),
-                                      "rho": [round(x, 4) for x in mod.rho]}
-            eu = de["europa"]
-            for cod, c in config.COMPETICOES_API.items():
-                if c["tipo"] != "europa":
-                    continue
-                df = eu[eu["liga"] == cod]
-                hist[cod] = df[df["estado"] == "TERMINADO"].copy()
-                publicar(cod, mod, na_janela(df))
         except Exception as e:  # noqa: BLE001
             erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
         for cod, c in config.COMPETICOES_API.items():
@@ -263,14 +254,70 @@ def main() -> int:
                 desat_api |= d
                 if h.empty:
                     raise RuntimeError("sem jogos")
-                treino = h[h["estado"] == "TERMINADO"]
-                mod = ajustar(treino, cod, pd.Timestamp(t0), novas=equipas_novas(treino, ep))
-                modelos_info[cod] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
-                                     "rho": [round(x, 4) for x in mod.rho]}
-                hist[cod] = treino.copy()
-                publicar(cod, mod, na_janela(h))
+                ligas_api[cod] = h
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"{c['nome']}: {type(e).__name__}: {e}")
+
+        # Cantos do jogo completo (API-Football), recolhidos aos poucos e guardados na cache.
+        # Prioridade: Liga Saudita, jogos europeus desta época, das anteriores, ligas nacionais.
+        partes_rec = [h.assign(prioridade=0) for h in ligas_api.values()]
+        if de is not None:
+            t = de["treino"]
+            eu_lig = t["liga"].isin(["CL", "EL", "ECL"])
+            partes_rec.append(t.assign(prioridade=np.where(eu_lig, np.where(t["ano"] == ano, 1, 2),
+                                                           np.where(t["ano"] >= ano, 3, 4))))
+        com_cantos = {}
+        if partes_rec and config.CANTOS_API_ATIVO:
+            todos_rec = pd.concat(partes_rec, ignore_index=True)
+            todos_rec, info_rec = cantos.recolher_cantos(cache, todos_rec)
+            print(f"Cantos (API-Football): {info_rec}")
+            recolha_cantos.update(info_rec)
+            com_cantos = dict(zip(todos_rec["id_ext"].astype(int), zip(todos_rec["cantos_casa"], todos_rec["cantos_fora"])))
+
+        def juntar_cantos(df):
+            ids = df["id_ext"].astype(int)
+            return df.assign(cantos_casa=[com_cantos.get(i, (np.nan, np.nan))[0] for i in ids],
+                             cantos_fora=[com_cantos.get(i, (np.nan, np.nan))[1] for i in ids])
+
+        def modelo_cantos(df, nome, grupos=None):
+            if not config.CANTOS_API_ATIVO:
+                return None
+            try:
+                m = cantos.ajustar_cantos(juntar_cantos(df), nome, pd.Timestamp(t0), grupos=grupos)
+            except ValueError:
+                return None  # ainda poucos jogos com cantos: fica "indisponível"
+            m.fracao_1p, m.n_jogos_partes = cantos.fracao_1p(partes, nome)
+            modelos_info.setdefault(nome, {})["cantos"] = {"jogos": m.n_jogos, "k": round(m.k, 2),
+                                                           "jogos_com_partes": m.n_jogos_partes}
+            return m
+
+        if de is not None:
+            try:
+                mod = ajustar(de["treino"], "europa", pd.Timestamp(t0), params=config.MODELO_EUROPA,
+                              grupos=de["grupos"])
+                modelos_info["europa"] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
+                                          "ligas_nacionais": de["ligas"], "equipas": len(mod.equipas),
+                                          "rho": [round(x, 4) for x in mod.rho]}
+                mod_c = modelo_cantos(de["treino"], "europa", de["grupos"])
+                eu = de["europa"]
+                for cod, c in config.COMPETICOES_API.items():
+                    if c["tipo"] != "europa":
+                        continue
+                    df = eu[eu["liga"] == cod]
+                    hist[cod] = df[df["estado"] == "TERMINADO"].copy()
+                    publicar(cod, mod, na_janela(df), mod_c)
+            except Exception as e:  # noqa: BLE001
+                erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
+        for cod, h in ligas_api.items():
+            try:
+                treino = h[h["estado"] == "TERMINADO"]
+                mod = ajustar(treino, cod, pd.Timestamp(t0), novas=equipas_novas(treino, ep))
+                modelos_info[cod] = {**modelos_info.get(cod, {}), "treinado_ate": mod.data_treino,
+                                     "jogos": mod.n_jogos, "rho": [round(x, 4) for x in mod.rho]}
+                hist[cod] = juntar_cantos(treino)
+                publicar(cod, mod, na_janela(h), modelo_cantos(treino, cod))
+            except Exception as e:  # noqa: BLE001
+                erros_api.append(f"{config.COMPETICOES_API[cod]['nome']}: {type(e).__name__}: {e}")
         fonte("API-Football (europeias e Liga Saudita)", not erros_api, "; ".join(erros_api[:5]), desat_api)
         problemas.extend(erros_api)
     else:
@@ -311,6 +358,7 @@ def main() -> int:
         "problemas": problemas,
         "janela": [inicio_janela.date().isoformat(), fim_janela.date().isoformat()],
         "modelos": modelos_info,
+        "recolha_cantos": recolha_cantos or None,
         "registo": n_reg,
         "avaliacao": avaliacao_info,
         "versao_modelo": config.VERSAO_MODELO,
