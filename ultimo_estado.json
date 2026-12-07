@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T00:26:50+00:00",
+ "atualizado_em": "2026-12-07T00:50:54+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -20,6 +20,11 @@
   "football-data.org": {
    "ok": true,
    "mensagem": "não configurada (sem chave de API; opcional)",
+   "desatualizado": false
+  },
+  "API-Football (europeias e Liga Saudita)": {
+   "ok": true,
+   "mensagem": "",
    "desatualizado": false
   }
  },
@@ -93,16 +98,34 @@
     0.0431,
     -0.0106
    ]
+  },
+  "europa": {
+   "treinado_ate": "2026-12-07",
+   "jogos": 22026,
+   "ligas_nacionais": 55,
+   "equipas": 899,
+   "rho": [
+    -0.0,
+    -0.0142
+   ]
+  },
+  "SAU": {
+   "treinado_ate": "2026-12-07",
+   "jogos": 1281,
+   "rho": [
+    -0.1282,
+    -0.002
+   ]
   }
  },
  "registo": {
-  "novo": 75,
-  "atualizado": 5,
+  "novo": 64,
+  "atualizado": 80,
   "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 0,
   "a_espera_de_resultado": 0
  },
- "versao_modelo": "dc-partes-1.0"
+ "versao_modelo": "dc-partes-1.1"
 }
