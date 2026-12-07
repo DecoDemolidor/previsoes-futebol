@@ -7,7 +7,8 @@ const LIMIARES = { alta: 0.70, muitoAlta: 0.85 };
 const ESCOPOS = [["1p", "1.ª parte"], ["2p", "2.ª parte"], ["jogo", "Jogo"]];
 const TABS = [["resultado", "Resultado"], ["golos", "Golos"], ["exato", "Resultado exato"],
   ["combinacoes", "Combinações"], ["marcadores", "Marcadores"], ["cantos", "Cantos"],
-  ["ausencias", "Ausências"], ["odds", "Comparar odds"]];
+  ["estatisticas", "Remates e cartões"], ["contexto", "Contexto"], ["ausencias", "Ausências"], ["odds", "Comparar odds"]];
+const ESTATS = [["remates", "Remates"], ["remates_baliza", "Remates à baliza"], ["cartoes", "Cartões"]];
 const ui = { liga: localStorage.getItem("liga") || "todas", tab: "resultado", escopo: "jogo",
   oddsCasa: localStorage.getItem("oddsCasa") || "Betclic", oddsMercado: "1x2" };
 let cacheJogos = null;
@@ -90,10 +91,92 @@ function quadroEsperados(j) {
     <tr><td>Golos esperados</td><td>${linha(e["1p"])}</td><td>${linha(e["2p"])}</td><td><b>${linha(e.jogo)}</b></td></tr>
     <tr><td>Cantos esperados</td>${!c ? '<td colspan="3" class="suave">indisponível para esta competição</td>'
       : c["1p"] ? `<td>${linha(c["1p"])}<span class="est">*</span></td><td>${linha(c["2p"])}<span class="est">*</span></td><td><b>${linha(c.jogo)}</b></td>`
-      : `<td class="suave">—</td><td class="suave">—</td><td><b>${linha(c.jogo)}</b></td>`}</tr></tbody></table>
+      : `<td class="suave">—</td><td class="suave">—</td><td><b>${linha(c.jogo)}</b></td>`}</tr>
+    ${j.estatisticas ? ESTATS.filter(([k]) => j.estatisticas[k]).map(([k, n]) => `<tr><td>${n} esperados</td>
+      <td class="suave">—</td><td class="suave">—</td><td><b>${linha(j.estatisticas[k])}</b></td></tr>`).join("") : ""}</tbody></table>
+    ${linhaContexto(j)}
     <p class="explica">Os golos esperados são a média de golos que o modelo prevê para cada equipa (casa – fora), em cada parte
     e no jogo completo. Ex.: 1,6 – 0,9 significa que, se este jogo se repetisse muitas vezes, a casa marcaria em média 1,6 golos.
     ${c && c["1p"] ? `<span class="est">*</span> Cantos por parte: estimativa (divisão do jogo pela fração real de cantos em cada parte).` : ""}</p>`;
+}
+
+// ---------- fatores de contexto ----------
+const sinalPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(1).format(Math.abs(x) * 100) + "%";
+
+function linhaContexto(j) {
+  const c = j.contexto;
+  if (!c || (!c.ajuste.casa && !c.ajuste.fora)) return "";
+  return `<p class="ajuste">Ajuste de contexto já incluído: golos esperados de ${esc(j.casa)} ${sinalPct(c.ajuste.casa)},
+    de ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}. <a href="#" data-tabir="contexto">Porquê?</a></p>`;
+}
+
+function conteudoContexto(j) {
+  const c = j.contexto;
+  if (!c) return `<p class="indisp">Fatores de contexto indisponíveis para este jogo (falta o calendário ou a classificação desta competição).</p>`;
+  const ativos = new Set(c.fatores_ativos || []);
+  const conta = (...ns) => (ns.some((n) => ativos.has(n))
+    ? ` <span class="conta" title="Validado no backtesting: altera as probabilidades">conta</span>` : "");
+  const dias = (x) => (x == null ? `<span class="suave">indisponível</span>`
+    : `${nf(1).format(x.dias_descanso)} dias${x.ultimo_jogo === "europa" ? " (após jogo europeu)" : ""}`);
+  const eqs = [c.casa, c.fora];
+  const linha = (nome, f) => `<tr><td>${nome}</td>${eqs.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`;
+  let h = `<div class="mercado"><h3>Efeito nas probabilidades</h3>`;
+  if (c.ajuste.casa || c.ajuste.fora) {
+    h += `<p>Golos esperados (jogo): sem ajuste ${fN(c.esperados_sem_ajuste[0])} – ${fN(c.esperados_sem_ajuste[1])};
+      com ajuste <b>${fN(j.esperados.jogo[0])} – ${fN(j.esperados.jogo[1])}</b>
+      (${esc(j.casa)} ${sinalPct(c.ajuste.casa)}, ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}).
+      Todas as probabilidades e odds justas desta página já incluem o ajuste.</p>`;
+    h += `<ul class="efeitos">${c.efeitos.map((e) => `<li><b>${esc(e.lado === "casa" ? j.casa : j.fora)}</b>: ${esc(e.texto)}
+      ${e.fator.startsWith("exp_") ? `(${nf(0).format(e.valor * 10)} de 10)` : ""} → golos que marca ${sinalPct(e.marca)},
+      golos que sofre ${sinalPct(e.sofre)}</li>`).join("")}</ul>
+      <p class="suave peq">O ajuste total de cada equipa está limitado a ±16%: os fatores afinam, não substituem a força das equipas.</p>`;
+  } else {
+    h += `<p>${ativos.size ? "Nenhum dos fatores validados no backtesting se aplica a este jogo"
+      : "Nenhum destes fatores melhorou as previsões no backtesting para esta competição"}: as probabilidades são as do modelo de
+      forças das equipas, e a tabela abaixo fica como informação.</p>`;
+  }
+  h += `</div><div class="mercado"><h3>Situação de cada equipa</h3><table class="metricas"><tr><th></th><th>${esc(j.casa)}</th><th>${esc(j.fora)}</th></tr>`;
+  if (c.tipo === "europa") {
+    h += linha("Liga nacional", (x) => (x.liga_nacional ? `${esc(x.liga_nacional)} (${esc(x.pais)})` : `<span class="suave">indisponível</span>`));
+    h += linha("Força da liga (modelo)", (x) => (x.posicao_liga ? `${x.posicao_liga}.ª de ${x.n_ligas}` : `<span class="suave">indisponível</span>`));
+    h += linha(`Épocas na Liga dos Campeões (últimas 10)${conta("exp_cl")}`, (x) => x.epocas_cl);
+    h += linha("Épocas nos oitavos ou mais da Liga dos Campeões", (x) => x.epocas_cl_elim);
+    h += linha("Épocas na fase principal de uma prova europeia", (x) => x.epocas_europa);
+    h += linha("Descanso desde o último jogo", (x) => dias(x.dias_descanso == null ? null : x));
+  } else {
+    const sit = (x) => (x.posicao == null ? `<span class="suave">indisponível</span>`
+      : x.jornadas_restantes > 12 ? `<span class="suave">só conta nas últimas 12 jornadas</span>`
+      : x.luta_descida ? "<b>Luta pela permanência</b>" : x.luta_cima ? "<b>Luta pelo título ou pela Europa</b>"
+      : x.sem_objetivos ? "<b>Sem objetivos</b>" : "Sem pressão especial");
+    h += linha("Classificação", (x) => (x.posicao == null ? `<span class="suave">indisponível</span>` : `${x.posicao}.º de ${x.equipas}, ${x.pontos} pts`));
+    h += linha("Jornadas por jogar", (x) => x.jornadas_restantes ?? "—");
+    h += linha(`Motivação pela tabela${conta("luta_descida", "luta_cima", "sem_objetivos")}`, sit);
+    h += linha(`Descanso desde o último jogo${conta("descanso_curto", "europa_antes")}`, (x) => dias(x.dias_descanso == null ? null : x));
+    h += linha(`O jogo seguinte é europeu (rotação?)${conta("europa_depois")}`, (x) => (x.proximo_europa != null
+      ? `<b>Sim</b>, ${nf(1).format(x.proximo_europa)} dias depois` : "Não"));
+  }
+  h += `</table></div>`;
+  const fc = c.fator_casa_liga;
+  h += `<div class="mercado"><h3>Fator casa</h3><p>${fc ? `Jogar em casa (estádio e adeptos) já está no modelo de golos: em média, a equipa da casa
+    marca ${sinalPct(fc[0])} golos na 1.ª parte e ${sinalPct(fc[1])} na 2.ª parte do que marcaria em campo neutro
+    (estimado ${c.tipo === "europa" ? "com os jogos europeus e nacionais" : "com os jogos desta liga"}).${conta("casa_equipa")}`
+    : "Campo neutro: nenhuma equipa tem vantagem de jogar em casa."}</p></div>`;
+  h += `<p class="suave peq">${(c.notas || []).map(esc).join(" ")} Cada fator só altera as probabilidades se melhorou as previsões
+    na época de fora do backtesting (ver <a href="#/fiabilidade">Fiabilidade</a>); os outros ficam só como informação.</p>`;
+  return h;
+}
+
+function conteudoEstatisticas(j) {
+  if (!j.estatisticas) {
+    return `<p class="indisp">Remates e cartões indisponíveis para esta competição: só há dados gratuitos destas estatísticas, jogo a jogo,
+      para as 8 ligas principais (football-data.co.uk).</p>`;
+  }
+  let h = `<p class="suave peq">Só jogo completo (não há dados gratuitos por parte). Cartões: amarelos + vermelhos, cada cartão conta 1.</p>`;
+  for (const [g, n] of ESTATS) {
+    const ms = j.mercados.filter((m) => m.grupo === g);
+    if (ms.length) h += `<h2>${n}</h2>${ms.map(cartaoMercado).join("")}`;
+  }
+  return h;
 }
 
 function cartaoMercado(m) {
@@ -110,6 +193,8 @@ function conteudoTab(j, st) {
   const t = ui.tab;
   if (t === "marcadores") return conteudoMarcadores(j, st.manuais, st.verTodos);
   if (t === "ausencias") return conteudoAusencias(j, st.manuais);
+  if (t === "contexto") return conteudoContexto(j);
+  if (t === "estatisticas") return conteudoEstatisticas(j);
   if (t === "cantos" && !j.cantos) {
     return `<p class="indisp">Cantos indisponíveis para esta competição: não há dados de cantos gratuitos suficientes para treinar o modelo.</p>`;
   }
@@ -318,6 +403,10 @@ async function vistaJogo(id) {
       <p class="suave peq">Probabilidades do modelo e odd justa (= 1 / probabilidade, sem margem). Fundo verde: probabilidade ≥ ${LIMIARES.alta * 100}%;
       verde forte: ≥ ${LIMIARES.muitoAlta * 100}%. Modelo ${esc(j.modelo.versao)}, treinado com ${j.modelo.jogos_treino} jogos até ${esc(j.modelo.treinado_ate)}.</p>`;
     app.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { ui.tab = b.dataset.tab; render(); }));
+    app.querySelectorAll("[data-tabir]").forEach((b) => b.addEventListener("click", (ev) => {
+      ev.preventDefault(); ui.tab = b.dataset.tabir; render();
+      document.querySelector(".tabs")?.scrollIntoView({ behavior: "smooth" });
+    }));
     app.querySelectorAll("[data-escopo]").forEach((b) => b.addEventListener("click", () => { ui.escopo = b.dataset.escopo; render(); }));
     if (ui.tab === "odds") ligarOdds(j);
     app.querySelectorAll("[data-aus]").forEach((b) => b.addEventListener(b.type === "checkbox" ? "change" : "click", async () => {
@@ -416,7 +505,63 @@ async function vistaFiabilidade() {
         ${cab}${linhas(r)}</table>`;
     }
   } catch { /* ainda sem relatório de cantos */ }
+  h += await fiabilidadeExtra();
   app.innerHTML = h;
+}
+
+async function fiabilidadeExtra() {
+  let h = "";
+  const ll = (x) => fN(x, 5);
+  try {
+    const b = await getJSON("dados/backtest_estatisticas.json");
+    const cab = `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss</th><th>Erro calib.</th><th>Log loss só média da liga</th></tr>`;
+    h += `<h2>Backtesting — remates e cartões (épocas ${esc(b.epocas.join(", "))})</h2>
+      <p class="suave peq">Jogo completo, 8 ligas. Não há odds gratuitas destes mercados; a referência é um modelo só com a média da liga.</p>`;
+    for (const [k, n] of ESTATS) {
+      const r = b.estatisticas[k], ref = r.referencia_media_liga, [lt, lc] = b.linhas[k];
+      const nomes = { mais: `Equipa com mais ${n.toLowerCase()}`, total: `Total ${nf(1).format(lt)}`, casa: `Casa ${nf(1).format(lc)}` };
+      h += `<h3>${n} <span class="suave peq">(por jogo: esperado ${fN(r.modelo.esperado_medio)}, real ${fN(r.modelo.real_medio)})</span></h3>${cab}`
+        + Object.entries(nomes).map(([m, nm]) => `<tr><td>${nm}</td><td>${r.modelo[m].n}</td><td>${fN(r.modelo[m].log_loss, 3)}</td>
+          <td>${fN(r.modelo[m].erro_calibracao, 3)}</td><td>${fN(ref[m].log_loss, 3)}</td></tr>`).join("") + `</table>`;
+    }
+  } catch { /* sem relatório */ }
+  try {
+    const b = await getJSON("dados/backtest_fatores.json");
+    h += `<h2>Fatores de contexto (8 ligas, épocas ${esc(b.epocas.join(", "))})</h2>
+      <p class="suave peq">Descanso, jogos europeus antes/depois, motivação pela classificação e fator casa próprio de cada equipa.
+      O efeito de cada fator é estimado nas outras épocas e medido na época que ficou de fora (${b.jogos} jogos).
+      Só entra nas probabilidades o que baixa o log loss do 1X2 sem piorar o mais/menos 2,5.</p>
+      <table class="metricas"><tr><th>Fator</th><th>Penal.</th><th>1X2 base</th><th>Com fator</th><th>Mais/menos 2,5 base</th><th>Com fator</th></tr>`
+      + Object.entries(b.testes).map(([k, cv]) => {
+        const [n, reg] = k.split("|"), melhor = cv.fatores["1x2_jogo"] < cv.base["1x2_jogo"];
+        return `<tr><td>${esc(b.descricao?.[n] || n)}</td><td>${esc(reg)}</td><td>${ll(cv.base["1x2_jogo"])}</td>
+          <td class="${melhor ? "pos" : "neg"}">${ll(cv.fatores["1x2_jogo"])}</td><td>${ll(cv.base["ou2.5_jogo"])}</td><td>${ll(cv.fatores["ou2.5_jogo"])}</td></tr>`;
+      }).join("") + `</table><p>${b.escolha.nomes.length ? `<b>Entram nas previsões:</b> ${b.escolha.nomes.map((n) => esc(b.descricao?.[n] || n)).join("; ")}.`
+        : "<b>Nenhum fator melhorou as previsões na época de fora</b>: ficam só como informação no separador Contexto de cada jogo."}</p>`;
+  } catch { /* sem relatório */ }
+  try {
+    const r = (await getJSON("dados/backtest_historial.json")).resumo;
+    h += `<h2>Historial europeu dos clubes (${r.jogos} jogos europeus)</h2>
+      <p class="suave peq">Validação cruzada por época (${esc(r.epocas.join(", "))}): o efeito é estimado numa época e medido na outra.</p>
+      <table class="metricas"><tr><th>Conjunto</th><th>1X2 base</th><th>Com historial</th><th>Mais/menos 2,5 base</th><th>Com historial</th></tr>`
+      + [["todos", "Todos"], ["principal", "Fase de liga e eliminatórias"]].map(([k, n]) => `<tr><td>${n}</td><td>${ll(r[k].base["1x2_jogo"])}</td>
+        <td class="pos">${ll(r[k].historial["1x2_jogo"])}</td><td>${ll(r[k].base["ou2.5_jogo"])}</td><td>${ll(r[k].historial["ou2.5_jogo"])}</td></tr>`).join("")
+      + `</table><p class="suave peq">${Object.values(r.efeitos).map((e) => `${esc(e.texto)}: uma equipa com 10 de 10 épocas marca
+        ${sinalPct(Math.expm1(e.ataque))} e sofre ${sinalPct(Math.expm1(e.defesa))} golos do que o modelo de forças previa
+        (antes do limite de ±16%).`).join(" ")}</p>`;
+  } catch { /* sem relatório */ }
+  try {
+    const rc = await getJSON("dados/recalibracoes.json");
+    if (rc.length) {
+      h += `<h2>Recalibrações automáticas</h2><p class="suave peq">Quando a calibração das previsões registadas piora de forma consistente,
+        o sistema testa outros parâmetros nos últimos 120 dias e só os muda se melhorarem claramente.</p>
+        <table class="metricas"><tr><th>Data</th><th>Motivo</th><th>Resultado</th></tr>`
+        + rc.slice().reverse().map((x) => `<tr><td>${dataHora(x.data)}</td><td class="peq">${esc(x.motivo)}</td>
+          <td class="peq">${x.mudou ? `Mudou ${esc(JSON.stringify(x.antes))} → ${esc(JSON.stringify(x.melhor))}` : "Sem mudança (nenhuma alternativa era claramente melhor)"}</td></tr>`).join("")
+        + `</table>`;
+    }
+  } catch { /* ainda sem recalibrações */ }
+  return h;
 }
 
 function tabelaMetricas(ms) {
