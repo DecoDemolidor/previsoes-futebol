@@ -40,25 +40,26 @@ def carregar_manual() -> dict:
     return {}
 
 
-def aprender(fdorg: pd.DataFrame, fdcouk: pd.DataFrame) -> dict[str, str]:
-    """Aprende {nome_fdorg: nome_fdcouk} a partir de jogos terminados comuns."""
+def aprender(ext: pd.DataFrame, fdcouk: pd.DataFrame) -> dict[str, str]:
+    """Aprende {nome_na_fonte_externa: nome_fdcouk} a partir de jogos terminados comuns."""
     votos: dict[str, Counter] = {}
-    if fdorg.empty or fdcouk.empty:
+    if ext.empty or fdcouk.empty:
         return {}
-    fim = fdorg.dropna(subset=["golos_casa", "golos_fora"]).copy()
+    fim = ext.dropna(subset=["golos_casa", "golos_fora"]).copy()
     fim["dia"] = fim["data"].dt.date
     ref = fdcouk.copy()
     ref["dia"] = ref["data"].dt.date
     chave = ["dia", "golos_casa", "golos_fora", "int_casa", "int_fora"]
     junta = fim.merge(ref[chave + ["casa", "fora"]], on=chave, how="inner")
     for _, r in junta.iterrows():
-        votos.setdefault(r["casa_fdorg"], Counter())[r["casa"]] += 1
-        votos.setdefault(r["fora_fdorg"], Counter())[r["fora"]] += 1
+        votos.setdefault(r["casa_ext"], Counter())[r["casa"]] += 1
+        votos.setdefault(r["fora_ext"], Counter())[r["fora"]] += 1
     out = {}
     for nome, c in votos.items():
         (melhor, n), *resto = c.most_common()
         segundo = resto[0][1] if resto else 0
-        if n >= 2 and n >= 2 * segundo:
+        # basta 1 jogo comum (mesma data, intervalo e final) se não houver votos contraditórios
+        if n > segundo and n >= 2 * segundo:
             out[nome] = melhor
     return out
 

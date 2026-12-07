@@ -33,14 +33,15 @@ def jogos_epoca(cache: Cache, codigo: str, cod_epoca: str) -> tuple[pd.DataFrame
     for m in dados.get("matches", []):
         ft = (m.get("score") or {}).get("fullTime") or {}
         ht = (m.get("score") or {}).get("halfTime") or {}
+        est = m.get("status")
         linhas.append({
-            "id_fdorg": m.get("id"),
+            "id_ext": m.get("id"),
             "data": pd.Timestamp(m["utcDate"]).tz_convert(config.FUSO),
-            "estado": m.get("status"),
+            "estado": "AGENDADO" if est in ("SCHEDULED", "TIMED") else ("TERMINADO" if est == "FINISHED" else est),
             "jornada": m.get("matchday"),
             "fase": m.get("stage"),
-            "casa_fdorg": (m.get("homeTeam") or {}).get("name"),
-            "fora_fdorg": (m.get("awayTeam") or {}).get("name"),
+            "casa_ext": (m.get("homeTeam") or {}).get("name"),
+            "fora_ext": (m.get("awayTeam") or {}).get("name"),
             "golos_casa": ft.get("home"), "golos_fora": ft.get("away"),
             "int_casa": ht.get("home"), "int_fora": ht.get("away"),
         })

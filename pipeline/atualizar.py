@@ -17,11 +17,10 @@ import pandas as pd
 from . import config, equipas, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
-from .fontes import fdcouk, fdorg
+from .fontes import apifootball, fdcouk, fdorg
 from .modelo import ajustar, equipas_novas
 from .prever import id_jogo, prever
 
-ESTADOS_AGENDADOS = {"SCHEDULED", "TIMED"}
 
 
 def carregar_env() -> None:
@@ -79,59 +78,86 @@ def main() -> int:
         fonte("football-data.co.uk (próximos jogos)", False, str(e))
         problemas.append(f"fixtures.csv: {e}")
 
-    # 3) football-data.org: calendário completo + resultados recentes
+    # 3) Fontes externas de calendário e resultados recentes (API-Football; football-data.org)
     mapa_path = config.PASTA_ESTADO / "equipas_aprendidas.json"
     aprendidas = json.loads(mapa_path.read_text(encoding="utf-8")) if mapa_path.exists() else {}
-    fx_org = []
-    if fdorg.chave():
-        erros_org, desat_org = [], False
-        for liga, info in config.LIGAS.items():
-            if not info["fdorg"]:
-                continue
-            try:
-                df, d = fdorg.jogos_epoca(cache, info["fdorg"], ep)
-                desat_org |= d
-            except ErroFonte as e:
-                erros_org.append(f"{liga}: {e}")
-                continue
-            if df.empty:
-                continue
-            conhecidas = {**aprendidas.get(liga, {}), **equipas.aprender(df, hist[liga])}
-            aprendidas[liga] = conhecidas
-            cand = set()
-            if not hist[liga].empty:
-                atual = hist[liga][hist[liga]["epoca"] == ep]
-                cand = set(atual["casa"]) | set(atual["fora"]) or set(hist[liga]["casa"])
-            df["casa"] = [equipas.resolver(n, liga, conhecidas, cand) for n in df["casa_fdorg"]]
-            df["fora"] = [equipas.resolver(n, liga, conhecidas, cand) for n in df["fora_fdorg"]]
-            df["liga"] = liga
-            for _, r in df[df["casa"].isna() | df["fora"].isna()].iterrows():
-                if r["estado"] in ESTADOS_AGENDADOS and inicio_janela <= r["data"] <= fim_janela:
-                    problemas.append(f"Equipa sem correspondência ({liga}): "
-                                     f"{r['casa_fdorg'] if pd.isna(r['casa']) else r['fora_fdorg']}")
-            df = df.dropna(subset=["casa", "fora"])
-            # resultados recentes ainda não publicados no football-data.co.uk
-            fim = df[(df["estado"] == "FINISHED")].dropna(subset=["int_casa", "int_fora"])
-            if not fim.empty and not hist[liga].empty:
-                h = hist[liga]
-                chave_h = set(zip(h["casa"], h["fora"], h["data"].dt.date))
-                novos = fim[[(c, f, d.date()) not in chave_h for c, f, d in zip(fim["casa"], fim["fora"], fim["data"])]]
-                if len(novos):
-                    add = novos[["liga", "data", "casa", "fora", "golos_casa", "golos_fora", "int_casa", "int_fora"]].copy()
-                    add["epoca"] = ep
-                    hist[liga] = pd.concat([h, add], ignore_index=True).sort_values("data").reset_index(drop=True)
-            fx_org.append(df[df["estado"].isin(ESTADOS_AGENDADOS)])
-        fonte("football-data.org", not erros_org, "; ".join(erros_org), desat_org)
-        if erros_org:
-            problemas.extend(f"football-data.org {e}" for e in erros_org)
-        mapa_path.parent.mkdir(parents=True, exist_ok=True)
-        mapa_path.write_text(json.dumps(aprendidas, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
-    else:
-        fonte("football-data.org", False, "sem chave de API: calendário limitado aos próximos dias")
-        avisos.append("Calendário limitado: falta a chave do football-data.org.")
+    fx_ext = []
 
-    # 4) Juntar calendários (o football-data.org tem prioridade; fixtures.csv completa)
-    cal = pd.concat([*fx_org, fx_couk.assign(origem="fixtures")] if fx_org else [fx_couk], ignore_index=True)
+    def integrar(liga: str, df: pd.DataFrame) -> None:
+        """Converte os nomes para os do football-data.co.uk, junta resultados recentes ao histórico
+        e guarda os jogos agendados."""
+        if df.empty:
+            return
+        conhecidas = {**aprendidas.get(liga, {}), **equipas.aprender(df, hist[liga])}
+        aprendidas[liga] = conhecidas
+        cand = set()
+        if not hist[liga].empty:
+            atual = hist[liga][hist[liga]["epoca"] == ep]
+            cand = set(atual["casa"]) | set(atual["fora"]) or set(hist[liga]["casa"])
+        nomes = set(df["casa_ext"]) | set(df["fora_ext"])
+        mapa = {n: equipas.resolver(n, liga, conhecidas, cand) for n in nomes}
+        # salvaguarda: dois nomes externos diferentes nunca podem dar a mesma equipa
+        seguros = {**equipas.carregar_manual().get(liga, {}), **conhecidas}
+        destinos: dict[str, list[str]] = {}
+        for n, alvo in mapa.items():
+            if alvo:
+                destinos.setdefault(alvo, []).append(n)
+        for alvo, ns in destinos.items():
+            if len(ns) > 1:
+                certos = [n for n in ns if seguros.get(n) == alvo or n == alvo]
+                for n in ns:
+                    if n not in certos[:1]:
+                        mapa[n] = None
+        df["casa"] = df["casa_ext"].map(mapa)
+        df["fora"] = df["fora_ext"].map(mapa)
+        df["liga"] = liga
+        for _, r in df[df["casa"].isna() | df["fora"].isna()].iterrows():
+            if r["estado"] == "AGENDADO" and inicio_janela <= r["data"] <= fim_janela:
+                problemas.append(f"Equipa sem correspondência ({liga}): "
+                                 f"{r['casa_ext'] if pd.isna(r['casa']) else r['fora_ext']}")
+        df = df.dropna(subset=["casa", "fora"])
+        # resultados recentes ainda não publicados no football-data.co.uk
+        fim = df[df["estado"] == "TERMINADO"].dropna(subset=["int_casa", "int_fora", "golos_casa", "golos_fora"])
+        if not fim.empty and not hist[liga].empty:
+            h = hist[liga]
+            chave_h = set(zip(h["casa"], h["fora"], h["data"].dt.date))
+            novos = fim[[(c, f, d.date()) not in chave_h for c, f, d in zip(fim["casa"], fim["fora"], fim["data"])]]
+            if len(novos):
+                add = novos[["liga", "data", "casa", "fora", "golos_casa", "golos_fora", "int_casa", "int_fora"]].copy()
+                add["epoca"] = ep
+                hist[liga] = pd.concat([h, add], ignore_index=True).sort_values("data").reset_index(drop=True)
+        fx_ext.append(df[df["estado"] == "AGENDADO"])
+
+    for nome, ativa, obter in (
+        ("API-Football", apifootball.chave(),
+         lambda liga: apifootball.jogos(cache, liga, ep, t0.date()) if liga in apifootball.IDS else None),
+        ("football-data.org", fdorg.chave(),
+         lambda liga: fdorg.jogos_epoca(cache, config.LIGAS[liga]["fdorg"], ep) if config.LIGAS[liga]["fdorg"] else None),
+    ):
+        if not ativa:
+            fonte(nome, True, "não configurada (sem chave de API; opcional)")
+            continue
+        erros, desat = [], False
+        for liga in config.LIGAS:
+            try:
+                res = obter(liga)
+            except (ErroFonte, apifootball.ErroAPI) as e:
+                erros.append(f"{liga}: {e}")
+                continue
+            if res is None:
+                continue
+            df, d = res
+            desat |= d
+            integrar(liga, df)
+        fonte(nome, not erros, "; ".join(erros), desat)
+        problemas.extend(f"{nome} {e}" for e in erros)
+    mapa_path.parent.mkdir(parents=True, exist_ok=True)
+    mapa_path.write_text(json.dumps(aprendidas, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    if not (apifootball.chave() or fdorg.chave()):
+        avisos.append("Calendário limitado aos próximos dias: falta uma chave de API (API-Football ou football-data.org).")
+
+    # 4) Juntar calendários (API-Football > football-data.org > fixtures.csv)
+    cal = pd.concat([*fx_ext, fx_couk.assign(origem="fixtures")], ignore_index=True)
     cal = cal[(cal["data"] >= inicio_janela) & (cal["data"] <= fim_janela)].copy()
     cal["dia"] = cal["data"].dt.date
     cal = cal.drop_duplicates(subset=["liga", "casa", "fora", "dia"], keep="first")
@@ -172,6 +198,18 @@ def main() -> int:
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             n_reg[registo.guardar(reg, t0)] += 1
+
+    # 5a) Resultados dos últimos 60 dias (a app cruza-os com as odds guardadas no telemóvel)
+    resultados = {}
+    limite = t0 - timedelta(days=60)
+    for liga, h in hist.items():
+        if h.empty:
+            continue
+        rec = h[h["data"] >= limite].dropna(subset=["golos_casa", "golos_fora", "int_casa", "int_fora"])
+        for _, r in rec.iterrows():
+            resultados[id_jogo(liga, r["data"], r["casa"], r["fora"])] = {
+                "int": [int(r["int_casa"]), int(r["int_fora"])], "final": [int(r["golos_casa"]), int(r["golos_fora"])]}
+    _escrever(pasta_dados / "resultados.json", resultados)
 
     # 5b) Autoavaliação das previsões registadas antes de cada jogo
     try:

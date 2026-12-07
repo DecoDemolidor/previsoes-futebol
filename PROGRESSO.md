@@ -35,6 +35,19 @@ Abre http://localhost:8000 com as previsões reais.
 - [ ] Utilizador: instalar a app no Chrome do Android.
 - [ ] Confirmar uma atualização automática agendada.
 
+### Fase 4 — código publicado (2026-12-07), à espera da primeira jornada real
+- [x] `pipeline/avaliar.py`: compara cada previsão registada (congelada no início do jogo) com o
+      resultado real (intervalo e final); log loss, Brier, calibração, golos esperados vs reais, por parte
+      e no total; comparação com as odds de fecho. Corre em cada atualização → `avaliacao.json`.
+- [x] Página "Fiabilidade" mostra estas métricas e os últimos jogos avaliados.
+- [ ] Critério: depois de uma jornada real, métricas calculadas automaticamente. Sem a chave do
+      football-data.org, os resultados só chegam quando o football-data.co.uk atualiza (~2x/semana).
+
+### Chaves de API
+- 2026-12-07: a chave colada no `.env` era uma API-Football **Pro de outra pessoa** (3597 pedidos
+  gastos nesse dia por terceiros). Confirmado pelo utilizador que não é dele → apagada do `.env`, nunca
+  usada nem enviada para o GitHub. Falta o utilizador criar as suas próprias contas gratuitas.
+
 ### Depois do MVP
 Fase 4 (avaliação automática das previsões registadas) → fase 8 (odds manuais) → 5 (europeias) →
 6 (cantos) → 7 (marcadores, lesões) → 9 (robustez).

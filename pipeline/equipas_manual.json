@@ -1,11 +1,11 @@
 {
-  "_nota": "Correções manuais: nome no football-data.org -> nome no football-data.co.uk, por liga. Normalmente não é preciso: a correspondência é aprendida automaticamente.",
-  "P1": {},
+  "_nota": "Correções manuais: nome na fonte externa (API-Football / football-data.org) -> nome no football-data.co.uk, por liga. Normalmente não é preciso: a correspondência é aprendida automaticamente.",
+  "P1": {"Sporting CP": "Sp Lisbon", "Vitória SC": "Guimaraes", "SC Braga": "Sp Braga", "GIL Vicente": "Gil Vicente"},
   "E0": {},
-  "SP1": {},
+  "SP1": {"Athletic Club": "Ath Bilbao", "Atletico Madrid": "Ath Madrid"},
   "I1": {},
-  "D1": {},
+  "D1": {"Borussia Mönchengladbach": "M'gladbach"},
   "F1": {},
   "N1": {},
-  "T1": {}
+  "T1": {"Başakşehir": "Buyuksehyr"}
 }

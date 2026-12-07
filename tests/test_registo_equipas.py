@@ -27,8 +27,8 @@ def test_aprender_por_resultados():
     tz = config.FUSO
     org = pd.DataFrame({
         "data": [pd.Timestamp("2026-11-01 20:00", tz=tz), pd.Timestamp("2026-11-08 18:00", tz=tz)],
-        "casa_fdorg": ["Sporting Clube de Portugal", "Clube Alfa"],
-        "fora_fdorg": ["Clube Alfa", "Sporting Clube de Portugal"],
+        "casa_ext": ["Sporting Clube de Portugal", "Clube Alfa"],
+        "fora_ext": ["Clube Alfa", "Sporting Clube de Portugal"],
         "golos_casa": [2.0, 1.0], "golos_fora": [1.0, 1.0], "int_casa": [1.0, 0.0], "int_fora": [0.0, 1.0],
     })
     couk = pd.DataFrame({
