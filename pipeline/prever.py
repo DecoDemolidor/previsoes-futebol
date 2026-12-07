@@ -20,26 +20,29 @@ def id_jogo(liga: str, data: pd.Timestamp, casa: str, fora: str) -> str:
 
 
 def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timestamp,
-           odds_ref: dict | None = None, extra: dict | None = None) -> tuple[dict, dict, dict]:
+           odds_ref: dict | None = None, extra: dict | None = None, neutro: bool = False,
+           avisos: list[str] | None = None) -> tuple[dict, dict, dict]:
     """Devolve (resumo para a lista, detalhe para a página do jogo, registo pré-jogo)."""
-    t = modelo.taxas(casa, fora)
+    t = modelo.taxas(casa, fora, neutro)
     mat = mercados.matrizes(t, config.MODELO["max_golos_parte"])
     esp = {e: [round(x, 3) for x in mercados.esperados(mat[e])] for e in mercados.ESCOPOS}
     lista = mercados.todos(mat, casa, fora)
-    avisos = []
+    avisos = list(avisos or [])
     for eq in (casa, fora):
         if eq not in modelo.equipas:
-            avisos.append(f"{eq}: sem jogos nesta liga nas últimas épocas; usada a força típica de uma "
+            avisos.append(f"{eq}: sem jogos nas últimas épocas; usada a força típica de uma "
                           f"equipa promovida (estimativa).")
         elif modelo.poucos_dados(eq):
-            avisos.append(f"{eq}: poucos jogos recentes nesta liga; previsão menos fiável.")
+            avisos.append(f"{eq}: poucos jogos recentes; previsão menos fiável.")
+    if neutro:
+        avisos.append("Campo neutro: sem vantagem de jogar em casa.")
     jid = id_jogo(liga, data, casa, fora)
     p1x2 = {e: [o[1] for o in next(m for m in lista if m["id"] == "1x2" and m["escopo"] == e)["opcoes"]]
             for e in mercados.ESCOPOS}
     o25 = next(m for m in lista if m["id"] == "ou2.5" and m["escopo"] == "jogo")["opcoes"][0][1]
     btts = next(m for m in lista if m["id"] == "btts" and m["escopo"] == "jogo")["opcoes"][0][1]
     base = {
-        "id": jid, "liga": liga, "liga_nome": config.LIGAS[liga]["nome"],
+        "id": jid, "liga": liga, "liga_nome": config.TODAS[liga]["nome"],
         "data": data.isoformat(), "casa": casa, "fora": fora,
     }
     resumo = {**base, "esperados": esp["jogo"], "p1x2": p1x2["jogo"], "over25": o25, "btts": btts,

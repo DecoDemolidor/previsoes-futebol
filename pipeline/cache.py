@@ -21,7 +21,7 @@ AGENTE = "previsoes-futebol/0.1 (projeto pessoal, sem fins comerciais)"
 # Intervalo mínimo entre pedidos ao mesmo servidor (segundos).
 RITMO = {
     "api.football-data.org": 6.5,   # plano gratuito: 10 pedidos/minuto
-    "v3.football.api-sports.io": 2.0,
+    "v3.football.api-sports.io": 0.4,   # plano Pro: 300 pedidos/minuto
     "www.football-data.co.uk": 1.0,
 }
 
@@ -95,6 +95,11 @@ class Cache:
         if guardado:
             return Resposta(guardado[1], guardado[0], True, True)
         raise ErroFonte(f"{urlparse(url).netloc}: {erro}")
+
+    def esquecer(self, url: str) -> None:
+        """Apaga a cópia guardada (ex.: a resposta era uma mensagem de erro)."""
+        self.db.execute("DELETE FROM http WHERE url=?", (url,))
+        self.db.commit()
 
     def fechar(self) -> None:
         self.db.close()

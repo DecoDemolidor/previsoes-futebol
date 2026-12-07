@@ -41,6 +41,8 @@ class ModeloLiga:
     data_treino: str = ""
     n_jogos: int = 0
     esticar: float = 1.0
+    convergiu: bool = True
+    forca_grupo: dict[str, float] = field(default_factory=dict)  # força de cada liga (modelo europeu)
 
     def _idx(self, eq: str):
         return self.equipas.index(eq) if eq in self.equipas else None
@@ -53,15 +55,17 @@ class ModeloLiga:
             return p["prior_novo_ataque"], p["prior_novo_defesa"], 0.0, 0.0
         return self.A[i], self.D[i], self.a[i], self.d[i]
 
-    def taxas(self, casa: str, fora: str) -> dict:
-        """Golos esperados por parte: {'l1','m1','l2','m2','rho1','rho2'}."""
+    def taxas(self, casa: str, fora: str, neutro: bool = False) -> dict:
+        """Golos esperados por parte: {'l1','m1','l2','m2','rho1','rho2'}.
+        Com neutro=True (ex.: final europeia) não há vantagem de jogar em casa."""
         Ac, Dc, ac, dc = self._forca(casa)
         Af, Df, af, df = self._forca(fora)
         e = self.esticar  # corrige o encolhimento das forças pela regularização (afinado no backtesting)
         out = {}
         for p, s in ((1, 1.0), (2, -1.0)):
             k = p - 1
-            out[f"l{p}"] = float(np.exp(self.alfa[k] + self.gama[k] + e * (Ac + s * ac - Df - s * df)))
+            g = 0.0 if neutro else self.gama[k]
+            out[f"l{p}"] = float(np.exp(self.alfa[k] + g + e * (Ac + s * ac - Df - s * df)))
             out[f"m{p}"] = float(np.exp(self.alfa[k] + e * (Af + s * af - Dc - s * dc)))
             out[f"rho{p}"] = float(self.rho[k])
         return out
@@ -80,9 +84,14 @@ def _tau(x, y, l, m, rho):
 
 
 def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | None = None,
-            novas: set[str] | None = None) -> ModeloLiga:
+            novas: set[str] | None = None, grupos: dict[str, str] | None = None) -> ModeloLiga:
     """Ajusta o modelo com os jogos anteriores a `ate` (colunas: data, casa, fora,
-    golos_casa, golos_fora, int_casa, int_fora)."""
+    golos_casa, golos_fora, int_casa, int_fora; opcional: neutro).
+
+    `grupos` (equipa → liga nacional) ativa o modelo entre ligas das competições europeias:
+    cada liga tem uma força própria (ataque e defesa), estimada sobretudo pelos jogos europeus,
+    e cada equipa é um desvio em relação à sua liga. Assim a penalização das equipas puxa-as
+    para a média da SUA liga e não para a média geral (que inflacionaria as ligas fracas)."""
     p = {**config.MODELO, **(params or {})}
     j = jogos[(jogos["data"] < ate)].dropna(subset=["int_casa", "int_fora", "golos_casa", "golos_fora"])
     if len(j) < 30:
@@ -94,6 +103,15 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
     ai = j["fora"].map(pos).to_numpy()
     dias = (ate - j["data"]).dt.total_seconds().to_numpy() / 86400.0
     w = np.exp(-p["xi"] * dias)
+    hw = 1.0 - (j["neutro"].fillna(False).astype(float).to_numpy() if "neutro" in j else np.zeros(len(j)))
+    if grupos:
+        nomes_g = sorted({grupos.get(e, "?") for e in equipas})
+        gpos = {g: i for i, g in enumerate(nomes_g)}
+        gi = np.array([gpos[grupos.get(e, "?")] for e in equipas])
+    else:
+        gi = np.zeros(n, dtype=int)
+    ng = int(gi.max()) + 1 if grupos else 0   # sem grupos: não há parâmetros de liga
+    rg = p.get("reg_grupo", 0.5)
 
     yh1 = j["int_casa"].to_numpy(float)
     ya1 = j["int_fora"].to_numpy(float)
@@ -125,17 +143,26 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
     mD = np.array([p["prior_novo_defesa"] if e in novas else 0.0 for e in equipas])
     rf, rp = p["reg_forca"], p["reg_parte"]
 
-    # vetor: A(n) D(n) a(n) d(n) α1 α2 γ1 γ2
+    # vetor: A(n) D(n) a(n) d(n) α1 α2 γ1 γ2 GA(ng) GD(ng)
+    b = 4 * n + 4
+
     def desemp(x):
-        return x[:n], x[n:2 * n], x[2 * n:3 * n], x[3 * n:4 * n], x[4 * n:4 * n + 2], x[4 * n + 2:4 * n + 4]
+        return (x[:n], x[n:2 * n], x[2 * n:3 * n], x[3 * n:4 * n], x[4 * n:4 * n + 2], x[4 * n + 2:b],
+                x[b:b + ng], x[b + ng:b + 2 * ng])
+
+    ghi, gai = gi[hi], gi[ai]
 
     def f(x):
-        A, D, a, d, al, ga = desemp(x)
+        A, D, a, d, al, ga, GA, GD = desemp(x)
+        if ng:
+            oh, oa = GA[ghi] - GD[gai], GA[gai] - GD[ghi]   # força da liga de cada equipa
+        else:
+            oh = oa = 0.0
         nll = 0.0
         g = np.zeros_like(x)
         for k, s, yh, ya in ((0, 1.0, yh1, ya1), (1, -1.0, yh2, ya2)):
-            ll = al[k] + ga[k] + A[hi] + s * a[hi] - D[ai] - s * d[ai]
-            lm = al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi]
+            ll = al[k] + ga[k] * hw + A[hi] + s * a[hi] - D[ai] - s * d[ai] + oh
+            lm = al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi] + oa
             el, em = np.exp(ll), np.exp(lm)
             nll += np.sum(w * (el - yh * ll)) + np.sum(w * (em - ya * lm))
             rl = w * (el - yh)   # derivada em ordem a log λ
@@ -145,26 +172,34 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
             g[2 * n:3 * n] += s * (np.bincount(hi, rl, n) + np.bincount(ai, rm, n))
             g[3 * n:4 * n] += -s * (np.bincount(ai, rl, n) + np.bincount(hi, rm, n))
             g[4 * n + k] += rl.sum() + rm.sum()
-            g[4 * n + 2 + k] += rl.sum()
+            g[4 * n + 2 + k] += np.sum(rl * hw)
+            if ng:
+                g[b:b + ng] += np.bincount(ghi, rl, ng) + np.bincount(gai, rm, ng)
+                g[b + ng:] += -np.bincount(gai, rl, ng) - np.bincount(ghi, rm, ng)
         nll += rf * (np.sum((A - mA) ** 2) + np.sum((D - mD) ** 2)) + rp * (np.sum(a ** 2) + np.sum(d ** 2))
         g[:n] += 2 * rf * (A - mA)
         g[n:2 * n] += 2 * rf * (D - mD)
         g[2 * n:3 * n] += 2 * rp * a
         g[3 * n:4 * n] += 2 * rp * d
+        if ng:
+            nll += rg * (np.sum(GA ** 2) + np.sum(GD ** 2))
+            g[b:] += 2 * rg * x[b:]
         return nll, g
 
-    x0 = np.zeros(4 * n + 4)
+    x0 = np.zeros(b + 2 * ng)
     media = max(np.average(yh1 + ya1, weights=w) / 2, 0.1)
     x0[4 * n:4 * n + 2] = np.log([media, max(np.average(yh2 + ya2, weights=w) / 2, 0.1)])
-    x0[4 * n + 2:] = 0.2
-    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 2000})
-    A, D, a, d, al, ga = desemp(res.x)
+    x0[4 * n + 2:b] = 0.2
+    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 3000})
+    A, D, a, d, al, ga, GA, GD = desemp(res.x)
+    if ng:  # a força final de cada equipa = força da liga + desvio da equipa
+        A, D = A + GA[gi], D + GD[gi]
 
     # Correção de Dixon-Coles para cada parte, com as taxas já ajustadas.
     rho = np.zeros(2)
     r_h1, r_a1, r_h2, r_a2 = golos_reais
     for k, s, yh, ya in ((0, 1.0, r_h1, r_a1), (1, -1.0, r_h2, r_a2)):
-        l = np.exp(al[k] + ga[k] + A[hi] + s * a[hi] - D[ai] - s * d[ai])
+        l = np.exp(al[k] + ga[k] * hw + A[hi] + s * a[hi] - D[ai] - s * d[ai])
         m = np.exp(al[k] + A[ai] + s * a[ai] - D[hi] - s * d[hi])
         baixo = (yh <= 1) & (ya <= 1)
 
@@ -180,8 +215,9 @@ def ajustar(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | No
     peso = {}
     for e, i in pos.items():
         peso[e] = float(w[hi == i].sum() + w[ai == i].sum())
+    fg = {g: float(GA[i] + GD[i]) for g, i in gpos.items()} if ng else {}  # ataque + defesa
     return ModeloLiga(liga, equipas, A, D, a, d, al, ga, rho, peso, novas,
-                      str(pd.Timestamp(ate).date()), len(j), p.get("esticar", 1.0))
+                      str(pd.Timestamp(ate).date()), len(j), p.get("esticar", 1.0), bool(res.success), fg)
 
 
 def equipas_novas(jogos: pd.DataFrame, epoca_atual: str) -> set[str]:

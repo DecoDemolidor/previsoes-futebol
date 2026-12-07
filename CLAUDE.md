@@ -27,6 +27,7 @@ uv sync                                   # instalar dependências (versões fix
 uv run python -m pipeline.atualizar       # dados → treino → previsões → pasta site/
 uv run pytest -q                          # testes (incluem verificação do site gerado)
 uv run python -m pipeline.backtest        # backtesting → reports/backtest.md e .json
+uv run python -m pipeline.backtest_europa # backtesting das europeias (--grelha para afinar)
 .\atualizar.bat                           # pede ao GitHub uma atualização agora
 .\atualizar.bat local                     # corre tudo no PC e abre http://localhost:8000
 ```
@@ -42,6 +43,8 @@ pipeline/
   fontes/apifootball.py API-Football (calendário 7 dias + resultados recentes; fonte principal)
   fontes/fdorg.py  football-data.org (opcional, igual mas sem Süper Lig)
   avaliar.py       autoavaliação das previsões registadas (fase 4)
+  europa.py        competições europeias (modelo entre ligas) e Liga Saudita, só API-Football
+  backtest_europa.py  backtesting das europeias → reports/backtest_europa.md/.json
   equipas.py       correspondência automática de nomes entre fontes (por jogos comuns)
   modelo.py        Dixon-Coles por partes (1.ª e 2.ª parte) com decaimento temporal
   mercados.py      matrizes de resultados → todos os mercados
@@ -95,6 +98,18 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     dois nomes externos para a mesma equipa (evita "Atletico Madrid" → "Real Madrid").
 13. **Odds das casas (fase 8) só no telemóvel:** IndexedDB, sem servidor nem contas; exportar/importar
     em JSON para cópia de segurança. Nada de recolha automática nas casas de apostas (regra do SPEC).
+14. **Competições europeias — força por liga estimada pelos próprios dados** (em vez de Elo do
+    clubelo.com, que não respondia, ou de coeficientes UEFA, que medem 5 épocas e não a força atual):
+    um único Dixon-Coles por partes com ~900 equipas e ~22 000 jogos: 3 épocas de jogos europeus +
+    2 épocas dos campeonatos nacionais de todas as equipas das provas desta época (55 ligas,
+    descobertas sozinhas via `/leagues?team=`). Cada liga tem força de ataque e defesa própria
+    (pouco penalizada) e cada equipa é um desvio penalizado em relação à sua liga. Sem a força por
+    liga, a penalização puxava as ligas fracas para a média geral. Backtesting 2025/26, fase de liga
+    e eliminatórias (531 jogos): log loss 1X2 0,945 vs 1,005 sem força por liga. `esticar=1.0` aqui
+    (1.1–1.3 pior). Finais em campo neutro. Mercados sempre aos 90 minutos (sem prolongamento).
+    Sem odds de fecho gratuitas para estas provas.
+15. **Liga Saudita:** modelo próprio com 5 épocas da API-Football (sem xG/remates, `peso_remates`
+    não se aplica). Sem odds de fecho gratuitas.
 
 ## Tabela de cobertura (atualizar sempre)
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
@@ -110,8 +125,11 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 | Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
-| Champions League | API-F (2) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
-| Liga Europa / Conference | API-F (3 / 848) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
-| Liga Saudita | API-F (307) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga dos Campeões | API-F (2) ✅ 3 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
+| Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | ❌ | ❌ | — | — |
+| Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
+
+As competições só com API-Football ficam indisponíveis se a chave deixar de funcionar (aviso na app).
 
 Cantos por parte: nenhuma fonte gratuita encontrada → serão estimativas assinaladas (fase 6).

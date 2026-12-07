@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from . import config, equipas, registo
+from . import config, equipas, europa, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
@@ -175,6 +175,23 @@ def main() -> int:
     if pasta_dados.exists():
         shutil.rmtree(pasta_dados)
     modelos_info = {}
+
+    def publicar(liga: str, mod, jogos_cal: pd.DataFrame) -> None:
+        for _, r in jogos_cal.sort_values("data").iterrows():
+            ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
+            jor = r.get("jornada")
+            extra = {"jornada": int(jor) if jor is not None and pd.notna(jor) else None}
+            ronda = r.get("ronda")
+            if isinstance(ronda, str) and europa.fase(ronda):
+                extra["fase"] = europa.fase(ronda)
+            neutro = isinstance(ronda, str) and europa.neutro(ronda)
+            res, det, reg = prever(mod, liga, r["casa"], r["fora"], r["data"],
+                                   {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
+                                   extra, neutro=neutro)
+            resumos.append(res)
+            _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
+            n_reg[registo.guardar(reg, t0)] += 1
+
     for liga in config.LIGAS:
         jogos_liga = cal[cal["liga"] == liga]
         if hist[liga].empty:
@@ -189,15 +206,54 @@ def main() -> int:
             continue
         modelos_info[liga] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
                               "rho": [round(x, 4) for x in mod.rho]}
-        for _, r in jogos_liga.sort_values("data").iterrows():
-            ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
-            extra = {"jornada": int(r["jornada"]) if "jornada" in r and pd.notna(r.get("jornada")) else None}
-            res, det, reg = prever(mod, liga, r["casa"], r["fora"], r["data"],
-                                   {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
-                                   extra)
-            resumos.append(res)
-            _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
-            n_reg[registo.guardar(reg, t0)] += 1
+        publicar(liga, mod, jogos_liga)
+
+    # 5') Competições só com dados da API-Football: europeias (modelo entre ligas) e Liga Saudita
+    if apifootball.chave():
+        ano = apifootball.ano_api(ep)
+        erros_api, desat_api = [], False
+        na_janela = lambda df: df[(df["estado"] == "AGENDADO") & (df["data"] >= inicio_janela)  # noqa: E731
+                                  & (df["data"] <= fim_janela)]
+        try:
+            de = europa.dados_europa(cache, ano, t0.date())
+            desat_api |= de["desatualizado"]
+            for e in de["erros"]:  # uma liga nacional em falta só torna o modelo um pouco menos preciso
+                (avisos if e.startswith("liga ") else erros_api).append(f"API-Football {e}")
+            mod = ajustar(de["treino"], "europa", pd.Timestamp(t0), params=config.MODELO_EUROPA,
+                          grupos=de["grupos"])
+            modelos_info["europa"] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
+                                      "ligas_nacionais": de["ligas"], "equipas": len(mod.equipas),
+                                      "rho": [round(x, 4) for x in mod.rho]}
+            eu = de["europa"]
+            for cod, c in config.COMPETICOES_API.items():
+                if c["tipo"] != "europa":
+                    continue
+                df = eu[eu["liga"] == cod]
+                hist[cod] = df[df["estado"] == "TERMINADO"].copy()
+                publicar(cod, mod, na_janela(df))
+        except Exception as e:  # noqa: BLE001
+            erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
+        for cod, c in config.COMPETICOES_API.items():
+            if c["tipo"] != "liga":
+                continue
+            try:
+                h, errs, d = europa.dados_liga(cache, cod, ano)
+                erros_api += [f"API-Football {x}" for x in errs]
+                desat_api |= d
+                if h.empty:
+                    raise RuntimeError("sem jogos")
+                treino = h[h["estado"] == "TERMINADO"]
+                mod = ajustar(treino, cod, pd.Timestamp(t0), novas=equipas_novas(treino, ep))
+                modelos_info[cod] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
+                                     "rho": [round(x, 4) for x in mod.rho]}
+                hist[cod] = treino.copy()
+                publicar(cod, mod, na_janela(h))
+            except Exception as e:  # noqa: BLE001
+                erros_api.append(f"{c['nome']}: {type(e).__name__}: {e}")
+        fonte("API-Football (europeias e Liga Saudita)", not erros_api, "; ".join(erros_api[:5]), desat_api)
+        problemas.extend(erros_api)
+    else:
+        avisos.append("Competições europeias e Liga Saudita indisponíveis: precisam da chave da API-Football.")
 
     # 5a) Resultados dos últimos 60 dias (a app cruza-os com as odds guardadas no telemóvel)
     resultados = {}
@@ -238,13 +294,14 @@ def main() -> int:
         "avaliacao": avaliacao_info,
         "versao_modelo": config.VERSAO_MODELO,
     }
-    ligas = {k: {"nome": v["nome"], "pais": v["pais"], "ordem": v["ordem"]} for k, v in config.LIGAS.items()}
+    ligas = {k: {"nome": v["nome"], "pais": v["pais"], "ordem": v["ordem"]} for k, v in config.TODAS.items()}
     _escrever(pasta_dados / "jogos.json", {"gerado_em": estado["atualizado_em"], "ligas": ligas,
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
-    bt = config.PASTA_RELATORIOS / "backtest.json"
-    if bt.exists():
-        shutil.copy(bt, pasta_dados / "backtest.json")
+    for nome in ("backtest.json", "backtest_europa.json"):
+        bt = config.PASTA_RELATORIOS / nome
+        if bt.exists():
+            shutil.copy(bt, pasta_dados / nome)
     aval = config.PASTA_ESTADO / "avaliacao.json"
     if aval.exists():
         shutil.copy(aval, pasta_dados / "avaliacao.json")

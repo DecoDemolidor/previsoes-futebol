@@ -1,13 +1,20 @@
 # PROGRESSO
 
-## Fase atual: fase 8 publicada → a seguir, fase 5 (competições europeias)
+## Fase atual: fase 5 publicada → a seguir, fase 6 (cantos)
 App em uso: https://decodemolidor.github.io/previsoes-futebol/ (instalada no Chrome do Android a 2026-12-06).
+Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 ligas confirmados online).
 
-### Pendentes que dependem do utilizador
-- [ ] Enviar a chave da API-Football para os *secrets* do GitHub:
-      `powershell -ExecutionPolicy Bypass -File C:\Users\pelle\Projetos\previsoes-futebol\definir-segredos.ps1`
-      Sem isto, as atualizações no GitHub usam só o `fixtures.csv` (poucos dias de calendário).
-      Confirmar com `gh secret list -R DecoDemolidor/previsoes-futebol`.
+### Fase 5 — publicada (2026-12-07)
+- [x] Liga dos Campeões, Liga Europa e Liga Conferência: modelo comum com força por liga nacional
+      (`pipeline/europa.py`; CLAUDE.md, decisão 14). 55 ligas nacionais descobertas sozinhas.
+- [x] Backtesting 2025/26 (`reports/backtest_europa.md`): fase de liga e eliminatórias, 531 jogos,
+      log loss 1X2 0,945 (referência sem força por liga: 1,005). Na app: página "Fiabilidade".
+- [x] Liga Saudita (P3): modelo próprio, 5 épocas.
+- [x] Descoberta automática: cada atualização pede a época inteira de cada prova; novas jornadas,
+      sorteios e eliminatórias entram sozinhos. Fase e jornada aparecem na página do jogo.
+- [x] Localmente: 144 jogos (80 ligas + 54 europeias + 10 sauditas), estado OK, 42 testes passam.
+- Todas as competições P1, P2 e P3 do SPEC estão na app. Limitação: sem odds de fecho para
+  europeias e Saudita (sem fonte gratuita), por isso sem comparação com o mercado nelas.
 
 ### Por confirmar (automático)
 - [ ] Primeira execução **agendada** (07:00 UTC de 2026-12-07) com sucesso → fecha o critério da fase 3.
@@ -47,8 +54,8 @@ App em uso: https://decodemolidor.github.io/previsoes-futebol/ (instalada no Chr
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-5 (Liga dos Campeões, Liga Europa, Conference e Liga Saudita pela API-Football) → 6 (cantos) →
-7 (marcadores, lesões e castigos, pela API-Football) → 9 (robustez, mudança de época, recalibração).
+6 (cantos) → 7 (marcadores, lesões e castigos, pela API-Football) → 9 (robustez, mudança de época,
+recalibração).
 
 ### Chaves de API
 - 2026-12-07: a primeira chave colada no `.env` era uma API-Football Pro **de outra pessoa**.

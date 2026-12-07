@@ -293,7 +293,7 @@ async function vistaJogo(id) {
   const render = () => {
     const avisos = j.avisos?.length ? `<div class="alertas">${j.avisos.map(esc).join("<br>")}</div>` : "";
     app.innerHTML = `<a class="voltar" href="#/">‹ Jogos</a>
-      <div class="cab"><div class="meta">${esc(j.liga_nome)}${j.jornada ? ` · Jornada ${j.jornada}` : ""}</div>
+      <div class="cab"><div class="meta">${esc(j.liga_nome)}${j.fase ? ` · ${esc(j.fase)}` : ""}${j.jornada ? ` · Jornada ${j.jornada}` : ""}</div>
       <div class="eq">${esc(j.casa)} – ${esc(j.fora)}</div><div class="meta">${dataLonga(j.data)}, ${hora(j.data)}</div></div>
       ${quadroEsperados(j)}${avisos}
       <div class="tabs">${TABS.map(([k, n]) => `<button class="tab ${ui.tab === k ? "ativo" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
@@ -361,6 +361,14 @@ async function vistaFiabilidade() {
   } catch {
     h += `<p class="indisp">Relatório de backtesting indisponível.</p>`;
   }
+  try {
+    const b = await getJSON("dados/backtest_europa.json");
+    const p = b.fase_principal, r = b.referencia_sem_ligas;
+    h += `<h2>Backtesting — competições europeias (época ${esc(b.epoca_teste.slice(0, 2))}/${esc(b.epoca_teste.slice(2))})</h2>
+      <p class="suave peq">Liga dos Campeões, Liga Europa e Conferência: fase de liga e eliminatórias. Não há odds de fecho gratuitas destas
+      provas; a referência é o mesmo modelo sem a força de cada liga nacional (log loss 1X2: ${fN(r.principal_ll_1x2, 3)}).</p>`
+      + tabelaMetricas(p.mercados) + golosEsperados(p.golos_esperados) + calibracao(p.mercados["1x2_jogo"].calibracao);
+  } catch { /* ainda sem relatório europeu */ }
   app.innerHTML = h;
 }
 
