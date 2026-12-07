@@ -206,7 +206,18 @@ async function vistaFiabilidade() {
   let h = `<h1>Fiabilidade do modelo</h1>`;
   try {
     const a = await getJSON("dados/avaliacao.json");
-    h += `<h2>Previsões registadas e jogos reais</h2>` + tabelaMetricas(a.mercados) + golosEsperados(a.golos_esperados);
+    if (!a.n_jogos) throw new Error("sem jogos");
+    const acertos = a.jogos.filter((j) => j.acertou_1x2).length;
+    h += `<h2>Previsões registadas vs jogos reais</h2>
+      <p class="suave peq">Previsões guardadas antes do início de cada jogo e nunca alteradas depois. ${a.n_jogos} jogos avaliados
+      ${a.pendentes ? `(${a.pendentes} à espera do resultado)` : ""}. Calculado automaticamente em ${dataHora(a.gerado_em)}.</p>`
+      + tabelaMetricas(a.mercados) + golosEsperados(a.golos_esperados)
+      + `<h2>Últimos jogos avaliados</h2><p class="suave peq">O resultado mais provável no 1X2 aconteceu em ${acertos} de ${a.jogos.length}.
+        "Prob. do resultado": a probabilidade que o modelo deu ao que aconteceu.</p>
+      <table class="metricas"><tr><th>Jogo</th><th>Int.</th><th>Final</th><th>Esperado</th><th>Prob. do resultado</th></tr>`
+      + a.jogos.map((j) => `<tr><td>${esc(j.casa)} – ${esc(j.fora)}<div class="suave peq">${dataHora(j.data)}</div></td>
+        <td>${j.intervalo.join("-")}</td><td><b>${j.final.join("-")}</b></td><td>${fN(j.esperados[0], 1)}–${fN(j.esperados[1], 1)}</td>
+        <td class="${j.acertou_1x2 ? "pos" : ""}">${fPct(j.p_resultado_real)}</td></tr>`).join("") + `</table>`;
   } catch {
     h += `<p class="indisp">Ainda não há jogos avaliados: as métricas com previsões registadas antes de cada jogo aparecem depois da primeira jornada.</p>`;
   }

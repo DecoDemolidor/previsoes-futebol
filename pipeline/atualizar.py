@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 
 from . import config, equipas, registo
+from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import fdcouk, fdorg
 from .modelo import ajustar, equipas_novas
@@ -28,7 +29,7 @@ def carregar_env() -> None:
     p = config.RAIZ / ".env"
     if not p.exists():
         return
-    for linha in p.read_text(encoding="utf-8").splitlines():
+    for linha in p.read_text(encoding="utf-8-sig").splitlines():
         linha = linha.strip()
         if linha and not linha.startswith("#") and "=" in linha:
             k, v = linha.split("=", 1)
@@ -172,6 +173,14 @@ def main() -> int:
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             n_reg[registo.guardar(reg, t0)] += 1
 
+    # 5b) Autoavaliação das previsões registadas antes de cada jogo
+    try:
+        aval = avaliar(hist, agora=t0)
+        avaliacao_info = {"jogos_avaliados": aval["n_jogos"], "a_espera_de_resultado": aval["pendentes"]}
+    except Exception as e:  # noqa: BLE001
+        problemas.append(f"Avaliação: {type(e).__name__}: {e}")
+        avaliacao_info = None
+
     # 6) Estado do sistema
     if problemas:
         estado_geral = "falha"
@@ -188,6 +197,7 @@ def main() -> int:
         "janela": [inicio_janela.date().isoformat(), fim_janela.date().isoformat()],
         "modelos": modelos_info,
         "registo": n_reg,
+        "avaliacao": avaliacao_info,
         "versao_modelo": config.VERSAO_MODELO,
     }
     ligas = {k: {"nome": v["nome"], "pais": v["pais"], "ordem": v["ordem"]} for k, v in config.LIGAS.items()}
