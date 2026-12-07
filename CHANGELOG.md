@@ -4,6 +4,17 @@ Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáti
 As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
 página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
 
+## cantos nas europeias e na Liga Saudita — 2026-12-07
+- **Novo:** mercados de cantos (jogo; partes como estimativa) na Liga dos Campeões, Liga Europa,
+  Conferência e Liga Saudita, com o mesmo modelo das 8 ligas (binomial negativa, reg 20, xi 0,0019);
+  nas europeias, força de cantos por liga nacional. O modelo de golos não muda (dc-partes-1.3).
+- **Backtesting** (`reports/backtest_cantos_api.md`), log loss modelo / só média: Saudita (695 jogos)
+  total 9,5 0,687 / 0,695, equipa com mais cantos 0,840 / 0,921; europeias (1059 jogos) total 9,5
+  0,686 / 0,691, equipa com mais cantos 0,808 / 0,885 (sem força por liga: 0,852).
+- **Correção dos dados da API-Football:** `null` nos cantos de jogos sem estatísticas contava como 0
+  (1059 jogos 0-0 falsos, sobretudo pré-eliminatórias da Liga Europa). Agora ficam indisponíveis. Os
+  cantos por parte das 8 ligas não foram afetados (cobertura completa).
+
 ## dc-partes-1.3 + marcadores-1.1 — 2026-12-07
 - **Backtesting dos marcadores** (`reports/backtest_marcadores.md`): 8 ligas, 2024/25–2026/27, 5654
   jogos, 289 197 previsões jogador-jogo, semana a semana só com dados anteriores. Log loss 0,1647

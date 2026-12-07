@@ -73,14 +73,24 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
 - [x] Testes: 46 passam (inclui coerência parte + parte = jogo nos cantos).
 - Os cantos por parte acumulam-se sozinhos: até 120 jogos novos por atualização.
 
-### Cantos nas europeias e na Liga Saudita — EM PAUSA (pedido do utilizador, 2026-12-07)
-- Feito (desligado com `config.CANTOS_API_ATIVO = False`, sem pedidos nem publicação):
-  recolha gradual de cantos por lotes de 20 jogos (`/fixtures?ids=`, ~130 pedidos por atualização,
-  guardados na tabela `estat` da cache), modelo de cantos com força por liga (`ajustar_cantos(grupos=)`),
-  ligação no `atualizar.py`, testes.
-- Falta: ligar a flag, deixar a recolha correr 2–3 dias no GitHub (~1200 pedidos no total), backtesting
-  da Liga Saudita e das europeias (em `backtest_cantos.py`), só depois publicar.
-- Quota: deixou de ser limitação (plano Custom300, 300 000 pedidos/dia).
+### Cantos nas europeias e na Liga Saudita — ligados (2026-12-07)
+- [x] Recolha dos cantos do jogo completo (`/fixtures?ids=`, 20 jogos por pedido, tabela `estat` da
+      cache): 38 548 jogos no PC (~2000 pedidos, uma vez) — europeus de 5 épocas, campeonatos
+      nacionais das equipas europeias e Saudita 2021–2026.
+- [x] **Erro dos dados encontrado e corrigido:** a API manda `null` tanto para "0 cantos" como para
+      "jogo sem estatísticas" (pré-eliminatórias da Liga Europa, algumas ligas pequenas); o código
+      contava tudo como 0 → 1059 jogos falsos com 0-0 cantos. Agora `null` só é 0 se o jogo tiver
+      posse ou remates; senão os cantos ficam indisponíveis (`af.cantos_estat`). Os 0-0 antigos voltam
+      a ser pedidos uma vez (`cantos.CORRECAO_NULOS`).
+- [x] **Backtesting** (`reports/backtest_cantos_api.md`, CLAUDE.md decisão 27): Saudita 695 jogos
+      (2024/25–2026/27) e europeias 1059 jogos (2025/26–2026/27). Melhor do que só a média nos 4
+      mercados nas duas; nas europeias a força por liga nacional ajuda muito na equipa com mais
+      cantos (0,808 vs 0,852 sem ligas). Variantes de parâmetros: diferenças de ruído → os das 8 ligas.
+- [x] Ligado (`config.CANTOS_API_ATIVO = True`): 144 de 144 jogos com cantos no PC. Por parte: a
+      divisão das 8 ligas (estimativa*, assinalada). Página Fiabilidade com as duas tabelas.
+- [x] Recolha online à medida da quota (`cantos.limite_lotes`: até 600 pedidos por atualização sem
+      baixar a quota do dia abaixo de 1500) → a cache do GitHub enche-se em 3–4 atualizações; até lá,
+      os jogos com equipas ainda sem 5 jogos com cantos mostram "indisponível para este jogo".
 
 ### Fase 5 — publicada (2026-12-07)
 - [x] Liga dos Campeões, Liga Europa e Liga Conferência: modelo comum com força por liga nacional
@@ -135,9 +145,9 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
 
 ### A seguir (ordem aprovada)
 Fecho da fase 9 (7 dias sem intervenção, só tempo) → fase 7 fechada a 2026-12-07 (falta só ver a
-avaliação contínua dos marcadores encher-se com as próximas jornadas) → retomar cantos nas
-europeias/Saudita (em pausa a pedido do utilizador). Reavaliar os fatores de contexto no fim da
-época 2026/27 (as últimas jornadas trazem os primeiros casos desta época).
+avaliação contínua dos marcadores encher-se com as próximas jornadas) → cantos nas europeias/Saudita
+ligados a 2026-12-07 (ver a autoavaliação dos cantos com os próximos jogos). Reavaliar os fatores de
+contexto no fim da época 2026/27 (as últimas jornadas trazem os primeiros casos desta época).
 
 ### Chaves de API
 - 2026-12-07: a primeira chave colada no `.env` era uma API-Football Pro **de outra pessoa**.
@@ -155,7 +165,9 @@ Abre http://localhost:8000 com as previsões reais.
 - O modelo é pior do que as odds de fecho (log loss 1X2 0,974 vs 0,951), como é normal num modelo só
   com dados públicos de resultados.
 - Os parâmetros foram afinados nas mesmas épocas do relatório (ligeiro otimismo).
-- Cantos nas europeias e Saudita: em pausa. Lesões na Liga Portugal/Conferência/Saudita: sem fonte
+- Cantos nas europeias: o total esperado fica ~0,2 acima do real e os totais extremos (≥ 70%) estão
+  sobre-confiantes (`reports/backtest_cantos_api.md`); por parte só há a divisão das 8 ligas.
+  Lesões na Liga Portugal/Conferência/Saudita: sem fonte
   gratuita (só castigos calculados; o resto à mão). Marcadores dos clubes europeus de ligas fora das
   9 com jogadores: indisponíveis.
 - A lista de lesões da API para um jogo só aparece perto da data (atualizada 3x/dia).

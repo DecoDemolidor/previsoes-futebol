@@ -85,6 +85,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
                        "fracao_1p": [round(x, 4) for x in cantos_mod.fracao_1p] if cantos_mod.fracao_1p else None}
         reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora, neutro)], "k": round(cantos_mod.k, 4),
                       "fracao_1p": info_cantos["fracao_1p"]}
+    elif cantos_mod is not None:   # a competição tem cantos, mas uma equipa tem poucos jogos com cantos
+        info_cantos = {"sem_dados": [e for e in (casa, fora) if cantos_mod.poucos_dados(e)]}
     esp_estat, reg_estat = {}, {}
     for stat, m in (estat_mods or {}).items():
         if m is None or m.poucos_dados(casa) or m.poucos_dados(fora):

@@ -69,9 +69,10 @@ MODELO_EUROPA = {
     "esticar": 1.0,        # backtesting 2025/26: 1.0 melhor do que 1.1, 1.2 e 1.3
     "reg_grupo": 0.5,      # penalização (fraca) da força de cada liga nacional
 }
-# Cantos nas competições europeias e na Liga Saudita (dados da API-Football): código pronto mas
-# DESLIGADO (sem recolha nem publicação) até ser retomado e testado; ver PROGRESSO.md.
-CANTOS_API_ATIVO = False
+# Cantos nas competições europeias e na Liga Saudita (jogo completo da API-Football; as partes usam a
+# divisão medida nas 8 ligas, como estimativa). Validados no backtesting (reports/backtest_cantos_api.md):
+# melhores do que só a média nos 4 mercados testados, na Saudita (695 jogos) e nas europeias (1059).
+CANTOS_API_ATIVO = True
 EPOCAS_EUROPA = 5         # épocas de jogos europeus no treino (as ligas nacionais: 2); 5 > 3 no backtesting
                           # (como os coeficientes UEFA, que também usam 5 épocas)
 

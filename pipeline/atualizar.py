@@ -352,7 +352,7 @@ def main() -> int:
         com_cantos = {}
         if partes_rec and config.CANTOS_API_ATIVO:
             todos_rec = pd.concat(partes_rec, ignore_index=True)
-            todos_rec, info_rec = cantos.recolher_cantos(cache, todos_rec)
+            todos_rec, info_rec = cantos.recolher_cantos(cache, todos_rec, cantos.limite_lotes(cache))
             print(f"Cantos (API-Football): {info_rec}")
             recolha_cantos.update(info_rec)
             com_cantos = dict(zip(todos_rec["id_ext"].astype(int), zip(todos_rec["cantos_casa"], todos_rec["cantos_fora"])))
@@ -395,7 +395,7 @@ def main() -> int:
                     if c["tipo"] != "europa":
                         continue
                     df = eu[eu["liga"] == cod]
-                    hist[cod] = df[df["estado"] == "TERMINADO"].copy()
+                    hist[cod] = juntar_cantos(df[df["estado"] == "TERMINADO"])   # (cantos para a autoavaliação)
                     publicar(cod, mod, na_janela(df), mod_c, df, ctx_eu)
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
@@ -483,8 +483,9 @@ def main() -> int:
     _escrever(pasta_dados / "jogos.json", {"gerado_em": estado["atualizado_em"], "ligas": ligas,
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
-    for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json", "backtest_estatisticas.json",
-                 "backtest_fatores.json", "backtest_historial.json", "backtest_marcadores.json"):
+    for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json", "backtest_cantos_api.json",
+                 "backtest_estatisticas.json", "backtest_fatores.json", "backtest_historial.json",
+                 "backtest_marcadores.json"):
         bt = config.PASTA_RELATORIOS / nome
         if bt.exists():
             shutil.copy(bt, pasta_dados / nome)

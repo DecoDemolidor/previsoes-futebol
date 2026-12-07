@@ -29,6 +29,7 @@ uv run pytest -q                          # testes (incluem verificação do sit
 uv run python -m pipeline.backtest        # backtesting → reports/backtest.md e .json
 uv run python -m pipeline.backtest_europa # backtesting das europeias (--grelha para afinar)
 uv run python -m pipeline.backtest_cantos # backtesting dos cantos (--grelha; --partes N pedidos por parte)
+uv run python -m pipeline.backtest_cantos_api # cantos na Saudita e nas europeias (--pedir: pede os que faltam)
 .\atualizar.bat                           # pede ao GitHub uma atualização agora
 .\atualizar.bat local                     # corre tudo no PC e abre http://localhost:8000
 ```
@@ -48,6 +49,7 @@ pipeline/
   backtest_europa.py  backtesting das europeias → reports/backtest_europa.md/.json
   cantos.py        modelo de cantos (jogo + divisão por parte) e cantos por parte da API-Football
   backtest_cantos.py  backtesting dos cantos → reports/backtest_cantos.md/.json
+  backtest_cantos_api.py  cantos na Saudita e nas europeias → reports/backtest_cantos_api.md/.json
   jogadores.py     estatísticas de jogadores, planteis, lesões e castigos (recolha gradual, quota)
   marcadores.py    golos esperados de cada jogador e mercados de marcadores
   equipas.py       correspondência automática de nomes entre fontes (por jogos comuns)
@@ -187,6 +189,19 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     "acima do habitual da equipa" testados e piores no 1X2. Avaliação contínua: o registo guarda
     `id_ext` e `[id, λ1, λ2, presença]` por jogador; `avaliar.avaliar_marcadores` cruza com os golos
     de cada jogador (sem autogolos nem prolongamento) → `avaliacao.json` → página Fiabilidade.
+27. **Cantos nas europeias e na Liga Saudita (`config.CANTOS_API_ATIVO`, `python -m
+    pipeline.backtest_cantos_api`, `reports/backtest_cantos_api.md`):** cantos do jogo completo da
+    API-Football (`/fixtures?ids=`, 20 jogos por pedido, só `(casa, fora)` na tabela `estat`). Mesmo
+    modelo e parâmetros das 8 ligas (reg 20, xi 0,0019); nas europeias com força de cantos por liga
+    nacional (`grupos`, como os golos) e treino com os campeonatos nacionais das equipas. Backtesting
+    semanal: Saudita 695 jogos, europeias 1059 — melhor do que só a média nos 4 mercados; a força
+    por liga ganha muito na equipa com mais cantos e nos cantos da casa, empata nos totais. Grelha
+    reg 10/40, reg_grupo 5, xi 0,004: só ruído. Por parte: divisão medida nas 8 ligas (estimativa*).
+    **A API usa `null` para 0 e para "sem estatísticas"**: `af.cantos_estat` só conta 0 se houver
+    posse ou remates (senão indisponível); os 0-0 guardados antes de `cantos.CORRECAO_NULOS` são
+    pedidos de novo uma vez. Recolha por atualização: `cantos.limite_lotes` (até `MAX_LOTES` 600, sem
+    baixar a quota abaixo da `RESERVA` 1500; 130 se o `/status` falhar; 0 com `PF_POUPAR=1`). Equipa
+    com < 5 jogos (ponderados) com cantos → "indisponível para este jogo" (`cantos_info.sem_dados`).
 
 ## Tabela de cobertura (atualizar sempre)
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
@@ -200,16 +215,17 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 | Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
-| Liga dos Campeões | API-F (2) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | da liga nacional (se for uma das 9) |
-| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | ❌ | ❌ | LE: API-F; LC: castigos dos cartões | da liga nacional (se for uma das 9) |
-| Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | ❌ | ❌ | — | — |
-| Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | ❌ (só expulsões) | API-F |
+| Liga dos Campeões | API-F (2) ✅ 5 épocas | API-F ✅ | ❌ | jogo API-F ✅ (sem estatísticas em parte das pré-eliminatórias) | ❌ | API-F | da liga nacional (se for uma das 9) |
+| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | jogo API-F ✅ (idem) | ❌ | LE: API-F; LC: castigos dos cartões | da liga nacional (se for uma das 9) |
+| Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | API-F (só treino; ~2/3 dos jogos têm) | ❌ | — | — |
+| Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | jogo API-F ✅ | ❌ | ❌ (só expulsões) | API-F |
 
 As competições só com API-Football ficam indisponíveis se a chave deixar de funcionar (aviso na app).
 
 Cantos: jogo completo com dados reais (fd.co.uk) nas 8 ligas; por parte, cantos reais da API-Football
 (`/fixtures/statistics?half=true`, 1 pedido por jogo, recolhidos aos poucos) só para medir a fração em
-cada parte → mercados por parte assinalados como estimativa. Europeias e Saudita sem cantos.
+cada parte → mercados por parte assinalados como estimativa. Europeias e Saudita: jogo completo da
+API-Football (decisão 27); por parte, a fração medida nas 8 ligas (estimativa).
 
 Remates, remates à baliza e cartões: jogo completo nas 8 ligas (fd.co.uk); indisponíveis nas
 europeias e na Saudita. Fatores de contexto: classificação e calendário nas 8 ligas (ajuste só pela

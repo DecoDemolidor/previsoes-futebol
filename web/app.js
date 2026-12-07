@@ -89,7 +89,7 @@ function quadroEsperados(j) {
   const linha = (v) => `${fN(v[0], 1)} – ${fN(v[1], 1)}`;
   return `<table class="quadro"><thead><tr><th></th><th>1.ª parte</th><th>2.ª parte</th><th>Jogo</th></tr></thead><tbody>
     <tr><td>Golos esperados</td><td>${linha(e["1p"])}</td><td>${linha(e["2p"])}</td><td><b>${linha(e.jogo)}</b></td></tr>
-    <tr><td>Cantos esperados</td>${!c ? '<td colspan="3" class="suave">indisponível para esta competição</td>'
+    <tr><td>Cantos esperados</td>${!c ? `<td colspan="3" class="suave">indisponível para ${j.cantos_info?.sem_dados ? "este jogo" : "esta competição"}</td>`
       : c["1p"] ? `<td>${linha(c["1p"])}<span class="est">*</span></td><td>${linha(c["2p"])}<span class="est">*</span></td><td><b>${linha(c.jogo)}</b></td>`
       : `<td class="suave">—</td><td class="suave">—</td><td><b>${linha(c.jogo)}</b></td>`}</tr>
     ${j.estatisticas ? ESTATS.filter(([k]) => j.estatisticas[k]).map(([k, n]) => `<tr><td>${n} esperados</td>
@@ -213,7 +213,10 @@ function conteudoTab(j, st) {
   if (t === "contexto") return conteudoContexto(j);
   if (t === "estatisticas") return conteudoEstatisticas(j);
   if (t === "cantos" && !j.cantos) {
-    return `<p class="indisp">Cantos indisponíveis para esta competição: não há dados de cantos gratuitos suficientes para treinar o modelo.</p>`;
+    const sd = j.cantos_info?.sem_dados;
+    return sd ? `<p class="indisp">Cantos indisponíveis para este jogo: ${sd.map(esc).join(" e ")} ${sd.length > 1 ? "têm" : "tem"} menos de 5 jogos
+      recentes com cantos nos dados (a API-Football não tem estatísticas de alguns campeonatos e pré-eliminatórias).</p>`
+      : `<p class="indisp">Cantos indisponíveis para esta competição: não há dados de cantos gratuitos suficientes para treinar o modelo.</p>`;
   }
   if (["resultado", "golos", "combinacoes", "cantos"].includes(t)) {
     const ms = j.mercados.filter((m) => m.grupo === t && m.escopo === ui.escopo);
@@ -223,7 +226,8 @@ function conteudoTab(j, st) {
       const ci = j.cantos_info;
       h += `<p class="suave peq">Modelo de cantos treinado com ${ci.jogos_treino} jogos (cantos reais do jogo completo).
         ${ci.fracao_1p ? `<span class="est">estimativa*</span>: por parte, a média do jogo é dividida pela fração real de cantos na 1.ª parte
-        (${fPct(ci.fracao_1p[0])} da casa, ${fPct(ci.fracao_1p[1])} de fora), medida em ${ci.jogos_com_partes} jogos com cantos por parte.
+        (${fPct(ci.fracao_1p[0])} da casa, ${fPct(ci.fracao_1p[1])} de fora), medida em ${ci.jogos_com_partes} jogos com cantos por parte${
+        ["CL", "EL", "ECL", "SAU"].includes(j.liga) ? " das 8 ligas principais (não há cantos por parte desta competição)" : ""}.
         Não há forças por parte para cada equipa.` : ""}</p>`;
     }
     return h;
@@ -508,8 +512,7 @@ async function vistaFiabilidade() {
   } catch { /* ainda sem relatório europeu */ }
   try {
     const b = await getJSON("dados/backtest_cantos.json");
-    const nm = { "ou9.5": "Total de cantos 9,5", "ou10.5": "Total de cantos 10,5", mais: "Equipa com mais cantos", "casa4.5": "Cantos da casa 4,5",
-      "ou4.5": "Total de cantos 4,5", "casa2.5": "Cantos da casa 2,5" };
+    const nm = NOMES_CANTOS;
     const linhas = (r, ref) => Object.keys(nm).filter((k) => r[k]).map((k) => `<tr><td>${nm[k]}</td><td>${r[k].n}</td><td>${fN(r[k].log_loss, 3)}</td>
       <td>${fN(r[k].erro_calibracao, 3)}</td><td>${ref && ref[k] ? fN(ref[k].log_loss, 3) : "—"}</td></tr>`).join("");
     const cab = `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss</th><th>Erro calib.</th><th>Log loss só média da liga</th></tr>`;
@@ -522,8 +525,34 @@ async function vistaFiabilidade() {
         ${cab}${linhas(r)}</table>`;
     }
   } catch { /* ainda sem relatório de cantos */ }
+  h += await fiabilidadeCantosApi();
   h += await fiabilidadeExtra();
   app.innerHTML = h;
+}
+
+const NOMES_CANTOS = { "ou9.5": "Total de cantos 9,5", "ou10.5": "Total de cantos 10,5", mais: "Equipa com mais cantos",
+  "casa4.5": "Cantos da casa 4,5", "ou4.5": "Total de cantos 4,5", "casa2.5": "Cantos da casa 2,5" };
+
+async function fiabilidadeCantosApi() {
+  try {
+    const b = await getJSON("dados/backtest_cantos_api.json");
+    const ep = (as) => as.map((a) => `${a}/${String(a + 1).slice(2)}`).join(", ");
+    const tab = (r, cols) => `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th>${cols.map(([, n]) => `<th>Log loss ${n}</th>`).join("")}
+      <th>Erro calib.</th></tr>` + ["ou9.5", "ou10.5", "mais", "casa4.5"].map((k) => `<tr><td>${NOMES_CANTOS[k]}</td><td>${r.modelo[k].n}</td>
+      ${cols.map(([v]) => `<td>${fN(r[v][k].log_loss, 3)}</td>`).join("")}<td>${fN(r.modelo[k].erro_calibracao, 3)}</td></tr>`).join("") + `</table>`;
+    const media = (r) => `Cantos por jogo: esperado ${fN(r.modelo.esperado_medio)}, real ${fN(r.modelo.real_medio)}.`;
+    const s = b.SAU, e = b.europa;
+    return `<h2>Backtesting — cantos na Liga Saudita (${s.modelo.n} jogos, épocas ${ep(s.anos)})</h2>
+      <p class="suave peq">Cantos do jogo completo da API-Football; semana a semana, o modelo só conhece os jogos anteriores.
+      A referência é só a média de cantos. ${media(s)}</p>` + tab(s, [["modelo", "modelo"], ["referencia", "só média"]])
+      + `<h2>Backtesting — cantos nas europeias (${e.modelo.n} jogos, épocas ${ep(e.anos)})</h2>
+      <p class="suave peq">Liga dos Campeões, Liga Europa e Conferência, com os campeonatos nacionais das equipas no treino.
+      "Sem ligas": o mesmo modelo sem a força de cantos de cada liga nacional. ${media(e)}</p>`
+      + tab(e, [["modelo", "modelo"], ["sem_ligas", "sem ligas"], ["referencia", "só média"]])
+      + `<p class="suave peq">A 1.ª e a 2.ª parte destas provas usam a divisão medida nas 8 ligas (estimativa).</p>`;
+  } catch {
+    return "";   // ainda sem relatório
+  }
 }
 
 async function fiabilidadeExtra() {
