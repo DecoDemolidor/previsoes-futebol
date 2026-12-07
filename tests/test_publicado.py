@@ -74,7 +74,8 @@ def test_marcadores_publicados_coerentes():
             aj = (m.get("ajuste_equipa") or {}).get(lado)
             if aj:   # ajuste pelas ausências: dentro do limite e coerente com a parte em falta
                 assert math.exp(-0.15) - 1 - 1e-4 <= aj["ajuste"] <= 1e-9, (f.name, lado)
-                assert (aj["ausentes"] == 0) == (aj["fracao"] == 0), (f.name, lado)
+                assert aj["fracao"] == 0 or aj["ausentes"] > 0, (f.name, lado)   # (peso ínfimo arredonda a 0)
+                assert 0 <= aj["fracao"] <= 1, (f.name, lado)
             if disp:
                 lam = sum(-math.log(1 - j["p"]["jogo"]) for j in disp)
                 assert abs(lam - sum(e["lam"]) * (1 - m["autogolos"])) < 0.01, (f.name, lado)
@@ -93,11 +94,13 @@ def test_contexto_e_estatisticas_publicados_coerentes():
         if c:
             ef = config.HISTORIAL if c["tipo"] == "europa" else config.FATORES
             assert set(c["fatores_ativos"]) <= set(ef.get("nomes", [])) | {"casa_equipa"}, f.name
+            aus = (d.get("marcadores") or {}).get("ajuste_equipa") or {}
             for k, i in (("casa", 0), ("fora", 1)):
                 a = c["ajuste"][k]
+                b = (aus.get(k) or {}).get("ajuste", 0.0)     # lesionados e castigados (decisão 26)
                 assert -lim <= a <= lim, (f.name, a)
-                # golos esperados publicados = sem ajuste × (1 + ajuste)
-                assert abs(c["esperados_sem_ajuste"][i] * (1 + a) - d["esperados"]["jogo"][i]) < 0.01, f.name
+                # golos esperados publicados = sem ajuste × (1 + contexto) × (1 + ausências)
+                assert abs(c["esperados_sem_ajuste"][i] * (1 + a) * (1 + b) - d["esperados"]["jogo"][i]) < 0.01, f.name
             if not c["efeitos"]:
                 assert c["ajuste"] == {"casa": 0.0, "fora": 0.0}, f.name
         s = d.get("estatisticas")

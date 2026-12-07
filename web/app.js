@@ -133,11 +133,14 @@ function conteudoContexto(j) {
     : `${nf(1).format(x.dias_descanso)} dias${x.ultimo_jogo === "europa" ? " (após jogo europeu)" : ""}`);
   const eqs = [c.casa, c.fora];
   const linha = (nome, f) => `<tr><td>${nome}</td>${eqs.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`;
+  const aus = ajusteAusencias(j);
+  const txtAus = aus.length ? ` Lesionados e castigados: ${aus.map((a) => `${esc(a.nome)} ${sinalPct(a.ajuste)}`).join(", ")}
+    (<a href="#" data-tabir="ausencias">ver Ausências</a>).` : "";
   let h = `<div class="mercado"><h3>Efeito nas probabilidades</h3>`;
   if (c.ajuste.casa || c.ajuste.fora) {
     h += `<p>Golos esperados (jogo): sem ajuste ${fN(c.esperados_sem_ajuste[0])} – ${fN(c.esperados_sem_ajuste[1])};
       com ajuste <b>${fN(j.esperados.jogo[0])} – ${fN(j.esperados.jogo[1])}</b>
-      (${esc(j.casa)} ${sinalPct(c.ajuste.casa)}, ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}).
+      (contexto: ${esc(j.casa)} ${sinalPct(c.ajuste.casa)}, ${esc(j.fora)} ${sinalPct(c.ajuste.fora)}).${txtAus}
       Todas as probabilidades e odds justas desta página já incluem o ajuste.</p>`;
     h += `<ul class="efeitos">${c.efeitos.map((e) => `<li><b>${esc(e.lado === "casa" ? j.casa : j.fora)}</b>: ${esc(e.texto)}
       ${e.fator.startsWith("exp_") ? `(${nf(0).format(e.valor * 10)} de 10)` : ""} → golos que marca ${sinalPct(e.marca)},
@@ -147,6 +150,7 @@ function conteudoContexto(j) {
     h += `<p>${ativos.size ? "Nenhum dos fatores validados no backtesting se aplica a este jogo"
       : "Nenhum destes fatores melhorou as previsões no backtesting para esta competição"}: as probabilidades são as do modelo de
       forças das equipas, e a tabela abaixo fica como informação.</p>`;
+    if (txtAus) h += `<p>${txtAus.trim()} Já incluído em todas as probabilidades desta página.</p>`;
   }
   h += `</div><div class="mercado"><h3>Situação de cada equipa</h3><table class="metricas"><tr><th></th><th>${esc(j.casa)}</th><th>${esc(j.fora)}</th></tr>`;
   if (c.tipo === "europa") {
