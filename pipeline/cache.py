@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -50,6 +51,8 @@ class Cache:
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS estat (id INTEGER PRIMARY KEY, casa REAL, fora REAL, obtido_em REAL)"
         )
+        # golos e cartões de cada jogo terminado (marcadores e castigos)
+        self.db.execute("CREATE TABLE IF NOT EXISTS eventos (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
         self.sessao = requests.Session()
         self.sessao.headers["User-Agent"] = AGENTE
         self._ultimo: dict[str, float] = {}
@@ -128,6 +131,33 @@ class Cache:
     def estat_guardar(self, linhas: list[tuple[int, float | None, float | None]]) -> None:
         agora = time.time()
         self.db.executemany("INSERT OR REPLACE INTO estat VALUES (?,?,?,?)", [(i, c, f, agora) for i, c, f in linhas])
+        self.db.commit()
+
+    def idade(self, url: str) -> float | None:
+        """Idade (segundos) da cópia guardada, ou None se não houver."""
+        g = self.db.execute("SELECT obtido_em FROM http WHERE url=?", (url,)).fetchone()
+        return None if g is None else time.time() - g[0]
+
+    def ler(self, url: str) -> bytes | None:
+        """A cópia guardada, sem ir à rede (qualquer idade)."""
+        g = self._guardado(url)
+        return None if g is None else g[1]
+
+    def eventos_obter(self, ids) -> dict[int, dict]:
+        """{id: eventos extraídos} dos jogos já guardados (golos e cartões)."""
+        out = {}
+        ids = [int(i) for i in ids]
+        for k in range(0, len(ids), 500):
+            parte = ids[k:k + 500]
+            q = f"SELECT id, dados FROM eventos WHERE id IN ({','.join('?' * len(parte))})"
+            for i, d in self.db.execute(q, parte):
+                out[int(i)] = json.loads(d)
+        return out
+
+    def eventos_guardar(self, linhas: dict[int, dict]) -> None:
+        agora = time.time()
+        self.db.executemany("INSERT OR REPLACE INTO eventos VALUES (?,?,?)",
+                            [(int(i), json.dumps(d, separators=(",", ":")), agora) for i, d in linhas.items()])
         self.db.commit()
 
     def esquecer(self, url: str) -> None:

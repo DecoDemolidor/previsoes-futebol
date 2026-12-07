@@ -3,6 +3,7 @@
 Corre depois de `python -m pipeline.atualizar`. Se a pasta não existir, os testes são ignorados.
 """
 import json
+import math
 import os
 import re
 from datetime import datetime
@@ -50,6 +51,28 @@ def test_probabilidades_publicadas_coerentes():
         if c and "1p" in c:
             for k in (0, 1):
                 assert abs(c["1p"][k] + c["2p"][k] - c["jogo"][k]) < 0.05, f.name
+
+
+def test_marcadores_publicados_coerentes():
+    """Lesionados/castigados com 0%; Σ golos dos jogadores = golos da equipa sem autogolos;
+    primeiro marcador (todos) + autogolo + sem golos = 100 % quando há jogadores das duas equipas."""
+    for f in (DADOS / "jogo").glob("*.json"):
+        m = _ler(f).get("marcadores")
+        if not m:
+            continue
+        soma_prim = sum(m["primeiro_outros"].values())
+        for lado, e in m["equipas"].items():
+            disp = [j for j in e["jogadores"] if j["estado"] != "fora"]
+            for j in e["jogadores"]:
+                assert 0 <= j["p"]["mais2"] <= j["p"]["jogo"] <= 1, f.name
+                if j["estado"] == "fora":
+                    assert j["p"]["jogo"] == 0 and j["p"]["primeiro"] == 0, (f.name, j["nome"])
+            if disp:
+                lam = sum(-math.log(1 - j["p"]["jogo"]) for j in disp)
+                assert abs(lam - sum(e["lam"]) * (1 - m["autogolos"])) < 0.01, (f.name, lado)
+            soma_prim += sum(j["p"]["primeiro"] for j in e["jogadores"])
+        if len(m["equipas"]) == 2:
+            assert abs(soma_prim - 1) < 1e-3, (f.name, soma_prim)
 
 
 def test_estado_valido():

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from . import cantos, config, equipas, europa, registo
+from . import cantos, config, equipas, europa, jogadores, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
@@ -172,16 +172,40 @@ def main() -> int:
 
     # 4b) Cantos reais por parte (API-Football): recolhidos aos poucos, guardados na cache
     partes = pd.DataFrame()
+    epocas_api: dict[str, pd.DataFrame] = {}   # época atual de cada competição (ids da API-Football)
     if apifootball.chave():
         try:
             fx = []
             for liga, lid in apifootball.IDS.items():
                 df, _ = apifootball.epoca(cache, lid, apifootball.ano_api(ep), apifootball.IDADE_EPOCA_ATUAL)
+                epocas_api[liga] = df
                 fx.append(df[df["estado"] == "TERMINADO"].assign(liga=liga))
             partes, n_novos = cantos.cantos_partes(cache, pd.concat(fx, ignore_index=True))
             print(f"Cantos por parte: {len(partes)} jogos ({n_novos} pedidos novos).")
         except Exception as e:  # noqa: BLE001
             avisos.append(f"Cantos por parte: {type(e).__name__}: {e} (só o jogo completo fica disponível).")
+
+    # 4c) Jogadores (marcadores), lesões e castigos: recolha gradual com a quota que sobra
+    ctx_jog, info_jog = None, None
+    if apifootball.chave():
+        try:
+            orc = jogadores.orcamento(cache)
+            ctx_jog = jogadores.Contexto(cache, apifootball.ano_api(ep), orc)
+            info_jog = {"ligas": ctx_jog.info, "pedidos_disponiveis": orc.n + orc.gastos}
+            print(f"Jogadores: {len(ctx_jog.completas)} ligas completas; {orc.gastos} pedidos.")
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"Marcadores: {type(e).__name__}: {e} (marcadores indisponíveis).")
+
+    def dados_jogadores(liga, r, epoca_df=None):
+        if ctx_jog is None:
+            return None
+        try:
+            return ctx_jog.para_jogo(liga, r, epoca_df)
+        except Exception as e:  # noqa: BLE001
+            msg = f"Marcadores ({liga}): {type(e).__name__}: {e}"
+            if msg not in avisos:
+                avisos.append(msg)
+            return None
 
     # 5) Treinar e prever
     resumos, n_reg = [], {"novo": 0, "atualizado": 0, "congelado": 0}
@@ -190,7 +214,7 @@ def main() -> int:
         shutil.rmtree(pasta_dados)
     modelos_info = {}
 
-    def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None) -> None:
+    def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None, epoca_df=None) -> None:
         for _, r in jogos_cal.sort_values("data").iterrows():
             ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
             jor = r.get("jornada")
@@ -201,7 +225,8 @@ def main() -> int:
             neutro = isinstance(ronda, str) and europa.neutro(ronda)
             res, det, reg = prever(mod, liga, r["casa"], r["fora"], r["data"],
                                    {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
-                                   extra, neutro=neutro, cantos_mod=cantos_mod)
+                                   extra, neutro=neutro, cantos_mod=cantos_mod,
+                                   jogadores=dados_jogadores(liga, r, epoca_df))
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             n_reg[registo.guardar(reg, t0)] += 1
@@ -228,7 +253,7 @@ def main() -> int:
                                             "jogos_com_partes": mod_c.n_jogos_partes}
         except Exception as e:  # noqa: BLE001
             problemas.append(f"{liga}: falha no modelo de cantos ({type(e).__name__}: {e})")
-        publicar(liga, mod, jogos_liga, mod_c)
+        publicar(liga, mod, jogos_liga, mod_c, epocas_api.get(liga))
 
     # 5') Competições só com dados da API-Football: europeias (modelo entre ligas) e Liga Saudita
     recolha_cantos: dict = {}
@@ -305,7 +330,7 @@ def main() -> int:
                         continue
                     df = eu[eu["liga"] == cod]
                     hist[cod] = df[df["estado"] == "TERMINADO"].copy()
-                    publicar(cod, mod, na_janela(df), mod_c)
+                    publicar(cod, mod, na_janela(df), mod_c, df)
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
         for cod, h in ligas_api.items():
@@ -315,7 +340,7 @@ def main() -> int:
                 modelos_info[cod] = {**modelos_info.get(cod, {}), "treinado_ate": mod.data_treino,
                                      "jogos": mod.n_jogos, "rho": [round(x, 4) for x in mod.rho]}
                 hist[cod] = juntar_cantos(treino)
-                publicar(cod, mod, na_janela(h), modelo_cantos(treino, cod))
+                publicar(cod, mod, na_janela(h), modelo_cantos(treino, cod), h)
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"{config.COMPETICOES_API[cod]['nome']}: {type(e).__name__}: {e}")
         fonte("API-Football (europeias e Liga Saudita)", not erros_api, "; ".join(erros_api[:5]), desat_api)
@@ -359,6 +384,7 @@ def main() -> int:
         "janela": [inicio_janela.date().isoformat(), fim_janela.date().isoformat()],
         "modelos": modelos_info,
         "recolha_cantos": recolha_cantos or None,
+        "jogadores": info_jog,
         "registo": n_reg,
         "avaliacao": avaliacao_info,
         "versao_modelo": config.VERSAO_MODELO,

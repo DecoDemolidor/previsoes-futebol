@@ -2,6 +2,14 @@
 
 Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáticas, a partir da fase 9).
 
+## marcadores-1.0 — 2026-12-07
+- Marcadores: golos esperados da equipa por parte repartidos pelos jogadores (taxa por 90' com 50%
+  golos + 50% remates à baliza × conversão, encolhida para a média da posição com 450 minutos;
+  × quota de minutos); autogolos 3%; Poisson por jogador; 1.º marcador coerente com P(0-0).
+- Ausências: lesionados/castigados (API ou cartões) e marcados à mão = 0%, redistribuído.
+  Sem ajuste à força da equipa (por validar no backtesting).
+- Parâmetros escolhidos a priori (sem backtesting de marcadores ainda): ver PROGRESSO.md.
+
 ## cantos-1.0 — 2026-12-07
 - Modelo de cantos: forças de cantos a favor/contra por equipa, vantagem caseira, decaimento temporal
   (xi 0.0019), penalização L2 (reg 20, afinada no backtesting), binomial negativa com forma por liga.

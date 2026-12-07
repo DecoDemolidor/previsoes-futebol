@@ -2,10 +2,16 @@
 /* Odds introduzidas pelo utilizador (Betclic/Betano): guardadas só no telemóvel (IndexedDB). */
 
 const OddsDB = {
+  loja: "comparacoes",
   abrir() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open("previsoes", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("comparacoes", { keyPath: "chave" });
+      // versão 2: + "ausencias" (jogadores marcados à mão como ausentes, fase 7)
+      const r = indexedDB.open("previsoes", 2);
+      r.onupgradeneeded = () => {
+        for (const n of ["comparacoes", "ausencias"]) {
+          if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "chave" });
+        }
+      };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
@@ -13,8 +19,8 @@ const OddsDB = {
   async _tx(modo, fn) {
     const db = await this.abrir();
     return new Promise((res, rej) => {
-      const t = db.transaction("comparacoes", modo);
-      const pedido = fn(t.objectStore("comparacoes"));
+      const t = db.transaction(this.loja, modo);
+      const pedido = fn(t.objectStore(this.loja));
       t.oncomplete = () => res(pedido ? pedido.result : undefined);
       t.onerror = () => rej(t.error);
     });

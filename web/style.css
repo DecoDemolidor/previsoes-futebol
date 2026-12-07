@@ -104,3 +104,13 @@ label.op { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; c
   font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 8px; }
 .ligacao { background: none; border: 0; color: var(--erro); font-size: 12.5px; padding: 4px 0; cursor: pointer; }
 .voltar { display: inline-block; margin: 8px 0 0; font-size: 14px; }
+/* marcadores e ausências (fase 7) */
+.marc { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.marc td, .marc th { padding: 6px 3px; border-bottom: 1px solid var(--linha); text-align: center; }
+.marc td:first-child, .marc th:first-child { text-align: left; }
+.marc th { color: var(--suave); font-weight: 600; font-size: 12px; }
+.marc td.alta { background: var(--alta); } .marc td.muito-alta { background: var(--muito-alta); color: #fff; }
+.marc .ligacao { font-size: 16px; padding: 4px 8px; }
+.marc tr.riscado td { opacity: 0.55; } .marc tr.riscado td:last-child { opacity: 1; }
+.lista-aus { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; margin: 4px 0 10px; }
+.chk { display: flex; gap: 6px; align-items: center; font-size: 13.5px; padding: 5px 0; }

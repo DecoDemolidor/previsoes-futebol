@@ -117,23 +117,68 @@ def epoca(cache: Cache, id_liga: int, ano: int, idade: float) -> tuple[pd.DataFr
     return tabela(dados), desat
 
 
-def cantos_lote(cache: Cache, ids: list[int]) -> dict[int, tuple[float | None, float | None]]:
-    """Cantos (casa, fora) do jogo completo de até 20 jogos num só pedido (/fixtures?ids=).
-    A resposta (grande: inclui eventos, onzes e jogadores) não fica guardada; só os cantos."""
+def _eventos(f: dict) -> dict:
+    """Golos, cartões e minutos jogados de um jogo (resposta de /fixtures?ids=), em forma compacta.
+    golos: [jogador, equipa, minuto, tipo] com tipo N (normal), P (penálti) ou A (autogolo, atribuído
+    à equipa que beneficia); cartoes: [jogador, equipa, tipo] com tipo Y (amarelo), R (vermelho
+    direto) ou YR (segundo amarelo)."""
+    casa_id, fora_id = f["teams"]["home"]["id"], f["teams"]["away"]["id"]
+    golos, cartoes = [], []
+    for e in f.get("events") or []:
+        tipo, det = (e.get("type") or ""), (e.get("detail") or "")
+        jog = (e.get("player") or {}).get("id")
+        eq = (e.get("team") or {}).get("id")
+        t = e.get("time") or {}
+        minuto = (t.get("elapsed") or 0) + (t.get("extra") or 0) / 100   # 45+2 → 45.02 (ainda 1.ª parte)
+        if tipo == "Goal" and det != "Missed Penalty":
+            golos.append([jog, eq, round(minuto, 2), "A" if det == "Own Goal" else ("P" if det == "Penalty" else "N")])
+        elif tipo == "Card":
+            cartoes.append([jog, eq, "YR" if "Second" in det else ("R" if "Red" in det else "Y")])
+    minutos = {}
+    for t in f.get("players") or []:
+        for p in t.get("players") or []:
+            m = ((p.get("statistics") or [{}])[0].get("games") or {}).get("minutes")
+            if m:
+                minutos[str(p["player"]["id"])] = int(m)
+    cantos = {}
+    for t in f.get("statistics") or []:
+        c = next((s.get("value") for s in t.get("statistics") or [] if s.get("type") == "Corner Kicks"), "x")
+        if c != "x":
+            cantos["casa" if t["team"]["id"] == casa_id else "fora"] = float(c or 0)
+    return {"casa_id": casa_id, "fora_id": fora_id, "data": f["fixture"]["date"],
+            "estado": f["fixture"]["status"]["short"], "golos": golos, "cartoes": cartoes, "minutos": minutos,
+            "cantos": [cantos["casa"], cantos["fora"]] if len(cantos) == 2 else None,
+            "tem_eventos": bool(f.get("events"))}
+
+
+def detalhes_lote(cache: Cache, ids: list[int]) -> dict[int, dict | None]:
+    """Detalhes (eventos, minutos, cantos) de até 20 jogos num só pedido (/fixtures?ids=).
+    A resposta (grande) não fica guardada; só o que se extrai dela."""
     if not ids or len(ids) > 20:
         raise ValueError("entre 1 e 20 jogos por pedido")
     dados, _ = pedir(cache, API + "/fixtures?ids=" + "-".join(str(int(i)) for i in ids), 0, guardar=False)
-    out = {int(i): (None, None) for i in ids}
+    out: dict[int, dict | None] = {int(i): None for i in ids}
     for f in dados.get("response", []):
-        casa_id = f["teams"]["home"]["id"]
-        v = {}
-        for t in f.get("statistics") or []:
-            c = next((s.get("value") for s in t.get("statistics") or [] if s.get("type") == "Corner Kicks"), "x")
-            if c != "x":
-                v["casa" if t["team"]["id"] == casa_id else "fora"] = float(c or 0)
-        if "casa" in v and "fora" in v:
-            out[int(f["fixture"]["id"])] = (v["casa"], v["fora"])
+        out[int(f["fixture"]["id"])] = _eventos(f)
     return out
+
+
+def cantos_lote(cache: Cache, ids: list[int]) -> dict[int, tuple[float | None, float | None]]:
+    """Cantos (casa, fora) do jogo completo de até 20 jogos num só pedido (/fixtures?ids=)."""
+    out = {}
+    for i, d in detalhes_lote(cache, ids).items():
+        out[i] = tuple(d["cantos"]) if d and d["cantos"] else (None, None)
+    return out
+
+
+def restantes(cache: Cache) -> int | None:
+    """Pedidos que ainda restam hoje (o pedido /status não conta para a quota)."""
+    try:
+        dados, _ = pedir(cache, API + "/status", 0, guardar=False)
+        r = dados["response"]["requests"]
+        return int(r["limit_day"]) - int(r["current"])
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def liga_da_equipa(cache: Cache, id_equipa: int, ano: int) -> dict | None:

@@ -48,6 +48,8 @@ pipeline/
   backtest_europa.py  backtesting das europeias → reports/backtest_europa.md/.json
   cantos.py        modelo de cantos (jogo + divisão por parte) e cantos por parte da API-Football
   backtest_cantos.py  backtesting dos cantos → reports/backtest_cantos.md/.json
+  jogadores.py     estatísticas de jogadores, planteis, lesões e castigos (recolha gradual, quota)
+  marcadores.py    golos esperados de cada jogador e mercados de marcadores
   equipas.py       correspondência automática de nomes entre fontes (por jogos comuns)
   modelo.py        Dixon-Coles por partes (1.ª e 2.ª parte) com decaimento temporal
   mercados.py      matrizes de resultados → todos os mercados
@@ -56,7 +58,7 @@ pipeline/
   atualizar.py     orquestração completa
   backtest.py      backtesting semana a semana + relatório
   icones.py        gera os ícones PNG
-web/               PWA (HTML/CSS/JS sem frameworks, service worker); odds.js = fase 8
+web/               PWA (HTML/CSS/JS sem frameworks, service worker); odds.js = fase 8; marcadores.js = fase 7
 tests/             pytest
 reports/           relatório de backtesting (publicado na página de fiabilidade)
 .github/workflows/atualizar.yml   atualização 3x/dia + publicação + alertas
@@ -122,6 +124,27 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     `reports/backtest_cantos.md`; sem odds de cantos gratuitas, a referência é a média da liga.
 15. **Liga Saudita:** modelo próprio com 5 épocas da API-Football (sem xG/remates, `peso_remates`
     não se aplica). Sem odds de fecho gratuitas.
+17. **Marcadores (fase 7, `pipeline/marcadores.py` + `web/marcadores.js`):** os golos esperados de cada
+    equipa por parte (modelo de golos) são repartidos pelos jogadores: peso = taxa por 90' (50% golos +
+    50% remates à baliza × conversão da liga, encolhida para a média da posição com k = 5 jogos) ×
+    quota de minutos (minutos / 90 × jogos da equipa). 3% dos golos são autogolos. Golos de cada
+    jogador ~ Poisson → marcar (jogo/1.ª/2.ª parte), 2+ golos, 1.º marcador (com P(0-0) de cada parte
+    do modelo, para 1.º marcador + autogolo + sem golos = 100%). Estatísticas da época de
+    `/players?league=` (8 ligas + Saudita, ~28 páginas/liga, 3 dias de validade); clubes das europeias
+    usam a sua liga nacional (se for uma destas 9). Plantel atual (`/players/squads`, 7 dias) exclui
+    quem saiu. A app repete as contas no telemóvel (mesmo resultado que o Python, < 0,001 pp).
+18. **Lesões e castigos:** lista oficial da API (`/injuries?league=`, 3 h) onde há cobertura (E0, SP1,
+    I1, D1, F1, N1, T1, CL, EL): "Missing Fixture" = fora (0%, redistribuído), "Questionable" =
+    dúvida (conta). Sem cobertura (P1, ECL, SAU): castigos calculados dos cartões de todos os jogos da
+    época (`/fixtures?ids=`, 20 por pedido, guardados na tabela `eventos`): expulsão no último jogo →
+    fora; P1: 5.º amarelo; ECL (UEFA): 3.º, 5.º, 7.º…; SAU: só expulsões (regras de amarelos por
+    confirmar). Ausências marcadas à mão: IndexedDB (`ausencias`), por jogo, só mudam os marcadores.
+    O **ajuste à força da equipa** quando falta um jogador importante ainda NÃO está ligado: precisa
+    de backtesting (lesões + jogadores da época 2025, ~30 pedidos por liga).
+19. **Quota da API-Football:** recolhas graduais (jogadores, planteis, lesões, cartões) só gastam
+    quando restam mais de 1500 pedidos no dia (`/status`, que não conta) e no máximo 150 por
+    atualização (60% para páginas de jogadores, o resto para planteis/lesões/cartões). `PF_POUPAR=1`
+    no PC = zero pedidos destes.
 
 ## Tabela de cobertura (atualizar sempre)
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
@@ -129,7 +152,7 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
 |---|---|---|---|---|---|---|---|
-| Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅; partes: amostra real API-F | ✅ | API-F (fase 7) | API-F (fase 7) |
+| Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅; partes: amostra real API-F | ✅ | ❌ (castigos calculados dos cartões) | API-F |
 | Premier League (E0) | ✅ + API-F | API-F (39) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | La Liga (SP1) | ✅ + API-F | API-F (140) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Serie A (I1) | ✅ + API-F | API-F (135) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
@@ -137,10 +160,10 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 | Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
-| Liga dos Campeões | API-F (2) ✅ 3 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
-| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga dos Campeões | API-F (2) ✅ 3 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | da liga nacional (se for uma das 9) |
+| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | ❌ | ❌ | LE: API-F; LC: castigos dos cartões | da liga nacional (se for uma das 9) |
 | Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | ❌ | ❌ | — | — |
-| Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | ❌ (só expulsões) | API-F |
 
 As competições só com API-Football ficam indisponíveis se a chave deixar de funcionar (aviso na app).
 

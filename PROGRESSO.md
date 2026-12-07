@@ -1,8 +1,27 @@
 # PROGRESSO
 
-## Fase atual: fase 6 publicada → a seguir, fase 7 (marcadores, lesões e castigos)
+## Fase atual: fase 7 publicada (dados a encher) → a seguir, fase 9 (robustez)
 App em uso: https://decodemolidor.github.io/previsoes-futebol/ (instalada no Chrome do Android a 2026-12-06).
 Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 ligas confirmados online).
+
+### Fase 7 — publicada (2026-12-07), dados a encher sozinhos
+- [x] Marcadores (`pipeline/marcadores.py`): marcar no jogo / 1.ª parte / 2.ª parte, 2+ golos, 1.º
+      marcador, com odd justa; golos esperados da equipa repartidos pelos jogadores (CLAUDE.md, 17).
+- [x] Lesões e castigos (`pipeline/jogadores.py`): lista oficial da API onde existe; castigos
+      calculados dos cartões na Liga Portugal, Conferência e Saudita (CLAUDE.md, 18). Fora = 0% e
+      a sua parte passa para os colegas; "dúvida" conta normalmente.
+- [x] App: separadores "Marcadores" (✕ marca ausente neste jogo) e "Ausências" (lista oficial +
+      caixas para marcar à mão). Guardado no telemóvel (IndexedDB) e recalculado lá.
+- [x] Testado no PC com a Premier League completa (28 páginas + 20 planteis + lesões): 19 jogos com
+      marcadores (E0 + clubes ingleses nas europeias); lesionados com 0%; marcação manual guarda,
+      recalcula e sobrevive a recarregar a página; contas JS = Python (< 0,001 pp). 58 testes passam.
+- Online: a quota de 2026-12-07 já estava gasta (testes desta noite), por isso a recolha começa
+  a 2026-12-08 (07:00 UTC): ~1–2 dias até as 9 ligas, planteis e lesões estarem completos.
+  Até lá: "Marcadores indisponíveis" (nada inventado).
+- [ ] **Por fazer:** backtesting do ajuste moderado à força da equipa quando falta um jogador
+      importante (lesões + jogadores da época 2025 de 3–4 ligas, ~120 pedidos) — só depois ligar.
+- [ ] **Por fazer:** avaliação dos marcadores com resultados reais (golos por jogador vêm nos lotes
+      `/fixtures?ids=`, já guardados para os castigos) → página Fiabilidade.
 
 ### Fase 6 — publicada (2026-12-07)
 - [x] Modelo de cantos (`pipeline/cantos.py`): jogo completo com dados reais do football-data.co.uk,
@@ -75,7 +94,8 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-7 (marcadores, lesões e castigos, pela API-Football) → 9 (robustez, mudança de época, recalibração).
+Fecho da fase 7 (confirmar marcadores online, backtest do ajuste por ausências, avaliação dos
+marcadores) → 9 (robustez, mudança de época, recalibração) → retomar cantos nas europeias/Saudita.
 
 ### Chaves de API
 - 2026-12-07: a primeira chave colada no `.env` era uma API-Football Pro **de outra pessoa**.
@@ -93,6 +113,9 @@ Abre http://localhost:8000 com as previsões reais.
 - O modelo é pior do que as odds de fecho (log loss 1X2 0,974 vs 0,951), como é normal num modelo só
   com dados públicos de resultados.
 - Os parâmetros foram afinados nas mesmas épocas do relatório (ligeiro otimismo).
-- Cantos, marcadores e ausências: ainda "indisponível" na app.
+- Cantos nas europeias e Saudita: em pausa. Lesões na Liga Portugal/Conferência/Saudita: sem fonte
+  gratuita (só castigos calculados; o resto à mão). Marcadores dos clubes europeus de ligas fora das
+  9 com jogadores: indisponíveis.
+- A lista de lesões da API para um jogo só aparece perto da data (atualizada 3x/dia).
 - A app do Claude no Windows virtualiza o `AppData`: as ferramentas estão em `C:\Users\pelle\.local` e `C:\Users\pelle\.uv`.
 - clubelo.com sem resposta (2026-12-06).

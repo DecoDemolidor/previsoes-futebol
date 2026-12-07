@@ -106,8 +106,10 @@ function seletorEscopo() {
   return `<div class="escopos">${ESCOPOS.map(([k, n]) => `<button data-escopo="${k}" class="${ui.escopo === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`;
 }
 
-function conteudoTab(j) {
+function conteudoTab(j, st) {
   const t = ui.tab;
+  if (t === "marcadores") return conteudoMarcadores(j, st.manuais, st.verTodos);
+  if (t === "ausencias") return conteudoAusencias(j, st.manuais);
   if (t === "cantos" && !j.cantos) {
     return `<p class="indisp">Cantos indisponíveis para esta competição: não há dados de cantos gratuitos suficientes para treinar o modelo.</p>`;
   }
@@ -138,8 +140,7 @@ function conteudoTab(j) {
     return seletorEscopo() + `<div class="mercado">${h}</div>`;
   }
   if (t === "odds") return conteudoOdds(j);
-  const fase = { marcadores: "fase 7", cantos: "fase 6", ausencias: "fase 7" }[t];
-  return `<p class="indisp">Indisponível nesta versão (chega na ${fase}).</p>`;
+  return `<p class="indisp">Indisponível.</p>`;
 }
 
 function conteudoOdds(j) {
@@ -304,6 +305,8 @@ async function vistaHistoricoOdds() {
 
 async function vistaJogo(id) {
   const j = await getJSON(`dados/jogo/${encodeURIComponent(id)}.json`);
+  const st = { verTodos: false,
+    manuais: new Set((j.marcadores ? await AusDB.doJogo(j.id).catch(() => []) : []).map((a) => a.jogador_id)) };
   const render = () => {
     const avisos = j.avisos?.length ? `<div class="alertas">${j.avisos.map(esc).join("<br>")}</div>` : "";
     app.innerHTML = `<a class="voltar" href="#/">‹ Jogos</a>
@@ -311,12 +314,23 @@ async function vistaJogo(id) {
       <div class="eq">${esc(j.casa)} – ${esc(j.fora)}</div><div class="meta">${dataLonga(j.data)}, ${hora(j.data)}</div></div>
       ${quadroEsperados(j)}${avisos}
       <div class="tabs">${TABS.map(([k, n]) => `<button class="tab ${ui.tab === k ? "ativo" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
-      <div id="conteudo">${conteudoTab(j)}</div>
+      <div id="conteudo">${conteudoTab(j, st)}</div>
       <p class="suave peq">Probabilidades do modelo e odd justa (= 1 / probabilidade, sem margem). Fundo verde: probabilidade ≥ ${LIMIARES.alta * 100}%;
       verde forte: ≥ ${LIMIARES.muitoAlta * 100}%. Modelo ${esc(j.modelo.versao)}, treinado com ${j.modelo.jogos_treino} jogos até ${esc(j.modelo.treinado_ate)}.</p>`;
     app.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { ui.tab = b.dataset.tab; render(); }));
     app.querySelectorAll("[data-escopo]").forEach((b) => b.addEventListener("click", () => { ui.escopo = b.dataset.escopo; render(); }));
     if (ui.tab === "odds") ligarOdds(j);
+    app.querySelectorAll("[data-aus]").forEach((b) => b.addEventListener(b.type === "checkbox" ? "change" : "click", async () => {
+      const id = Number(b.dataset.aus), ausente = !st.manuais.has(id);
+      try {
+        await alternarAusencia(j, id, b.dataset.lado, ausente);
+        if (ausente) st.manuais.add(id); else st.manuais.delete(id);
+      } catch (e) { alert("Não foi possível guardar: " + e.message); }
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    }));
+    app.querySelectorAll("[data-vertodos]").forEach((b) => b.addEventListener("click", () => { st.verTodos = true; render(); }));
   };
   render();
 }
