@@ -21,12 +21,23 @@ def id_jogo(liga: str, data: pd.Timestamp, casa: str, fora: str) -> str:
 
 def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timestamp,
            odds_ref: dict | None = None, extra: dict | None = None, neutro: bool = False,
-           avisos: list[str] | None = None) -> tuple[dict, dict, dict]:
+           avisos: list[str] | None = None, cantos_mod=None) -> tuple[dict, dict, dict]:
     """Devolve (resumo para a lista, detalhe para a página do jogo, registo pré-jogo)."""
     t = modelo.taxas(casa, fora, neutro)
     mat = mercados.matrizes(t, config.MODELO["max_golos_parte"])
     esp = {e: [round(x, 3) for x in mercados.esperados(mat[e])] for e in mercados.ESCOPOS}
     lista = mercados.todos(mat, casa, fora)
+    esp_cantos, info_cantos, reg_cantos = None, None, None
+    if cantos_mod is not None:
+        from . import cantos
+        mc = cantos.matrizes(cantos_mod, casa, fora)
+        esp_cantos = cantos.esperados(mc)
+        lista += cantos.mercados(mc, casa, fora)
+        info_cantos = {"forma_k": round(cantos_mod.k, 2), "jogos_treino": cantos_mod.n_jogos,
+                       "jogos_com_partes": cantos_mod.n_jogos_partes,
+                       "fracao_1p": [round(x, 4) for x in cantos_mod.fracao_1p] if cantos_mod.fracao_1p else None}
+        reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora)], "k": round(cantos_mod.k, 4),
+                      "fracao_1p": info_cantos["fracao_1p"]}
     avisos = list(avisos or [])
     for eq in (casa, fora):
         if eq not in modelo.equipas:
@@ -50,7 +61,8 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
     detalhe = {
         **base,
         "esperados": esp,
-        "cantos": None,  # fase 6
+        "cantos": esp_cantos,
+        "cantos_info": info_cantos,
         "mercados": lista,
         "exato": {e: mercados.resultado_exato(mat[e]) for e in mercados.ESCOPOS},
         "avisos": avisos,
@@ -65,4 +77,6 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         "esperados": esp,
         "p1x2": p1x2, "over25": o25, "btts": btts,
     }
+    if reg_cantos:
+        registo["cantos"] = reg_cantos
     return resumo, detalhe, registo

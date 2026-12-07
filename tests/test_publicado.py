@@ -46,6 +46,10 @@ def test_probabilidades_publicadas_coerentes():
         e = d["esperados"]
         for k in (0, 1):
             assert abs(e["1p"][k] + e["2p"][k] - e["jogo"][k]) < 0.01, f.name
+        c = d.get("cantos")
+        if c and "1p" in c:
+            for k in (0, 1):
+                assert abs(c["1p"][k] + c["2p"][k] - c["jogo"][k]) < 0.05, f.name
 
 
 def test_estado_valido():

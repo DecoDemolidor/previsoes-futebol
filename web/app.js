@@ -88,10 +88,12 @@ function quadroEsperados(j) {
   const linha = (v) => `${fN(v[0], 1)} – ${fN(v[1], 1)}`;
   return `<table class="quadro"><thead><tr><th></th><th>1.ª parte</th><th>2.ª parte</th><th>Jogo</th></tr></thead><tbody>
     <tr><td>Golos esperados</td><td>${linha(e["1p"])}</td><td>${linha(e["2p"])}</td><td><b>${linha(e.jogo)}</b></td></tr>
-    <tr><td>Cantos esperados</td>${c ? `<td>${linha(c["1p"])}<span class="est">*</span></td><td>${linha(c["2p"])}<span class="est">*</span></td><td><b>${linha(c.jogo)}</b></td>`
-      : '<td colspan="3" class="suave">indisponível nesta versão</td>'}</tr></tbody></table>
+    <tr><td>Cantos esperados</td>${!c ? '<td colspan="3" class="suave">indisponível para esta competição</td>'
+      : c["1p"] ? `<td>${linha(c["1p"])}<span class="est">*</span></td><td>${linha(c["2p"])}<span class="est">*</span></td><td><b>${linha(c.jogo)}</b></td>`
+      : `<td class="suave">—</td><td class="suave">—</td><td><b>${linha(c.jogo)}</b></td>`}</tr></tbody></table>
     <p class="explica">Os golos esperados são a média de golos que o modelo prevê para cada equipa (casa – fora), em cada parte
-    e no jogo completo. Ex.: 1,6 – 0,9 significa que, se este jogo se repetisse muitas vezes, a casa marcaria em média 1,6 golos.</p>`;
+    e no jogo completo. Ex.: 1,6 – 0,9 significa que, se este jogo se repetisse muitas vezes, a casa marcaria em média 1,6 golos.
+    ${c && c["1p"] ? `<span class="est">*</span> Cantos por parte: estimativa (divisão do jogo pela fração real de cantos em cada parte).` : ""}</p>`;
 }
 
 function cartaoMercado(m) {
@@ -106,9 +108,21 @@ function seletorEscopo() {
 
 function conteudoTab(j) {
   const t = ui.tab;
-  if (["resultado", "golos", "combinacoes"].includes(t)) {
+  if (t === "cantos" && !j.cantos) {
+    return `<p class="indisp">Cantos indisponíveis para esta competição: não há dados de cantos gratuitos suficientes para treinar o modelo.</p>`;
+  }
+  if (["resultado", "golos", "combinacoes", "cantos"].includes(t)) {
     const ms = j.mercados.filter((m) => m.grupo === t && m.escopo === ui.escopo);
-    return seletorEscopo() + (ms.length ? ms.map(cartaoMercado).join("") : `<p class="indisp">Sem mercados para esta parte.</p>`);
+    let h = seletorEscopo() + (ms.length ? ms.map(cartaoMercado).join("") : `<p class="indisp">Sem mercados para esta parte
+      ${t === "cantos" ? "(ainda não há jogos suficientes com cantos por parte para estimar a divisão)" : ""}.</p>`);
+    if (t === "cantos" && j.cantos_info) {
+      const ci = j.cantos_info;
+      h += `<p class="suave peq">Modelo de cantos treinado com ${ci.jogos_treino} jogos (cantos reais do jogo completo).
+        ${ci.fracao_1p ? `<span class="est">estimativa*</span>: por parte, a média do jogo é dividida pela fração real de cantos na 1.ª parte
+        (${fPct(ci.fracao_1p[0])} da casa, ${fPct(ci.fracao_1p[1])} de fora), medida em ${ci.jogos_com_partes} jogos com cantos por parte.
+        Não há forças por parte para cada equipa.` : ""}</p>`;
+    }
+    return h;
   }
   if (t === "exato") {
     const x = j.exato[ui.escopo];
@@ -343,6 +357,9 @@ async function vistaFiabilidade() {
       <p class="suave peq">Previsões guardadas antes do início de cada jogo e nunca alteradas depois. ${a.n_jogos} jogos avaliados
       ${a.pendentes ? `(${a.pendentes} à espera do resultado)` : ""}. Calculado automaticamente em ${dataHora(a.gerado_em)}.</p>`
       + tabelaMetricas(a.mercados) + golosEsperados(a.golos_esperados)
+      + (a.cantos_esperados ? `<h2>Cantos esperados vs reais</h2><table class="metricas"><tr><th></th><th>Jogos</th><th>Esperado</th><th>Real</th><th>Erro médio</th></tr>
+        <tr><td>Jogo</td><td>${a.cantos_esperados.jogo.n}</td><td>${fN(a.cantos_esperados.jogo.esperado_medio)}</td><td>${fN(a.cantos_esperados.jogo.real_medio)}</td>
+        <td>${fN(a.cantos_esperados.jogo.erro_medio_absoluto)}</td></tr></table>` : "")
       + `<h2>Últimos jogos avaliados</h2><p class="suave peq">O resultado mais provável no 1X2 aconteceu em ${acertos} de ${a.jogos.length}.
         "Prob. do resultado": a probabilidade que o modelo deu ao que aconteceu.</p>
       <table class="metricas"><tr><th>Jogo</th><th>Int.</th><th>Final</th><th>Esperado</th><th>Prob. do resultado</th></tr>`
@@ -369,6 +386,22 @@ async function vistaFiabilidade() {
       provas; a referência é o mesmo modelo sem a força de cada liga nacional (log loss 1X2: ${fN(r.principal_ll_1x2, 3)}).</p>`
       + tabelaMetricas(p.mercados) + golosEsperados(p.golos_esperados) + calibracao(p.mercados["1x2_jogo"].calibracao);
   } catch { /* ainda sem relatório europeu */ }
+  try {
+    const b = await getJSON("dados/backtest_cantos.json");
+    const nm = { "ou9.5": "Total de cantos 9,5", "ou10.5": "Total de cantos 10,5", mais: "Equipa com mais cantos", "casa4.5": "Cantos da casa 4,5",
+      "ou4.5": "Total de cantos 4,5", "casa2.5": "Cantos da casa 2,5" };
+    const linhas = (r, ref) => Object.keys(nm).filter((k) => r[k]).map((k) => `<tr><td>${nm[k]}</td><td>${r[k].n}</td><td>${fN(r[k].log_loss, 3)}</td>
+      <td>${fN(r[k].erro_calibracao, 3)}</td><td>${ref && ref[k] ? fN(ref[k].log_loss, 3) : "—"}</td></tr>`).join("");
+    const cab = `<table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss</th><th>Erro calib.</th><th>Log loss só média da liga</th></tr>`;
+    h += `<h2>Backtesting — cantos (épocas ${esc(b.epocas.join(", "))})</h2>
+      <p class="suave peq">Não há odds de cantos gratuitas; a referência é um modelo só com a média de cantos da liga.
+      Cantos por jogo: esperado ${fN(b.jogo.esperado_medio)}, real ${fN(b.jogo.real_medio)}.</p>${cab}${linhas(b.jogo, b.referencia_media_liga)}</table>`;
+    for (const [e, r] of Object.entries(b.partes || {})) {
+      h += `<h2>Cantos — ${e === "1p" ? "1.ª" : "2.ª"} parte <span class="est">estimativa</span></h2>
+        <p class="suave peq">${b.jogos_com_partes} jogos com cantos reais por parte. Cantos por jogo nesta parte: esperado ${fN(r.esperado_medio)}, real ${fN(r.real_medio)}.</p>
+        ${cab}${linhas(r)}</table>`;
+    }
+  } catch { /* ainda sem relatório de cantos */ }
   app.innerHTML = h;
 }
 

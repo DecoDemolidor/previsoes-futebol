@@ -96,6 +96,11 @@ class Cache:
             return Resposta(guardado[1], guardado[0], True, True)
         raise ErroFonte(f"{urlparse(url).netloc}: {erro}")
 
+    def tem(self, url: str, idade_max: float) -> bool:
+        """Há uma cópia guardada com menos de `idade_max` segundos?"""
+        g = self._guardado(url)
+        return bool(g and time.time() - g[0] < idade_max)
+
     def esquecer(self, url: str) -> None:
         """Apaga a cópia guardada (ex.: a resposta era uma mensagem de erro)."""
         self.db.execute("DELETE FROM http WHERE url=?", (url,))

@@ -1,0 +1,227 @@
+"""Modelo de cantos (fase 6).
+
+Jogo completo — dados reais do football-data.co.uk (cantos de cada equipa, 5 épocas):
+    log μ_casa = α + γ + A_casa − D_fora        log μ_fora = α + A_fora − D_casa
+  A = força em cantos a favor, D = capacidade de evitar cantos contra; penalização L2 e
+  decaimento temporal como no modelo de golos. Os cantos variam mais do que um Poisson, por isso
+  cada equipa segue uma binomial negativa (Poisson com média gama) com forma k da liga.
+
+Por parte — cantos reais por parte da API-Football (/fixtures/statistics?half=true, 1 pedido por
+  jogo, recolhidos aos poucos): estima-se a fração dos cantos de cada equipa (casa / fora) que
+  acontece na 1.ª parte. A média de cada parte = fração × média do jogo (binomial negativa com a
+  mesma forma k, que é exatamente o que dá dividir um Poisson-gama). Não há forças por parte
+  para cada equipa, por isso os mercados por parte são ESTIMATIVAS assinaladas na app.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize, minimize_scalar
+from scipy.special import gammaln
+
+from . import config
+from .mercados import ESCOPOS, _mercado, p_1x2, p_eq, p_total
+
+PARAMS = {"xi": 0.0019, "reg": 20.0, "max_cantos": 30}   # afinados no backtesting (backtest_cantos --grelha)
+MIN_JOGOS_PARTES = 30   # jogos com cantos por parte para estimar a fração da liga
+LIMITE_PEDIDOS = 120    # novos pedidos de cantos por parte em cada atualização
+
+LINHAS_TOTAL = {"jogo": [7.5, 8.5, 9.5, 10.5, 11.5, 12.5], "1p": [3.5, 4.5, 5.5], "2p": [3.5, 4.5, 5.5, 6.5]}
+LINHAS_EQUIPA = {"jogo": [2.5, 3.5, 4.5, 5.5, 6.5], "1p": [1.5, 2.5, 3.5], "2p": [1.5, 2.5, 3.5]}
+HANDICAPS = {"jogo": [-2.5, -1.5, 1.5, 2.5], "1p": [-1.5, 1.5], "2p": [-1.5, 1.5]}
+NOTA_PARTE = "estimativa*"
+
+
+@dataclass
+class ModeloCantos:
+    liga: str
+    equipas: list[str]
+    A: np.ndarray
+    D: np.ndarray
+    alfa: float
+    gama: float
+    k: float                       # forma da binomial negativa (maior = menos variação)
+    data_treino: str = ""
+    n_jogos: int = 0
+    fracao_1p: tuple[float, float] | None = None   # (casa, fora): fração dos cantos na 1.ª parte
+    n_jogos_partes: int = 0
+    peso_equipa: dict[str, float] = field(default_factory=dict)
+
+    def medias(self, casa: str, fora: str) -> tuple[float, float]:
+        def f(e):
+            i = self.equipas.index(e) if e in self.equipas else None
+            return (0.0, 0.0) if i is None else (self.A[i], self.D[i])
+        Ac, Dc = f(casa)
+        Af, Df = f(fora)
+        return float(np.exp(self.alfa + self.gama + Ac - Df)), float(np.exp(self.alfa + Af - Dc))
+
+
+def ajustar_cantos(jogos: pd.DataFrame, liga: str, ate: pd.Timestamp, params: dict | None = None) -> ModeloCantos:
+    p = {**PARAMS, **(params or {})}
+    j = jogos[jogos["data"] < ate].dropna(subset=["cantos_casa", "cantos_fora"])
+    if len(j) < 30:
+        raise ValueError(f"{liga}: poucos jogos com cantos ({len(j)})")
+    equipas = sorted(set(j["casa"]) | set(j["fora"]))
+    n = len(equipas)
+    pos = {e: i for i, e in enumerate(equipas)}
+    hi, ai = j["casa"].map(pos).to_numpy(), j["fora"].map(pos).to_numpy()
+    w = np.exp(-p["xi"] * (ate - j["data"]).dt.total_seconds().to_numpy() / 86400.0)
+    yh, ya = j["cantos_casa"].to_numpy(float), j["cantos_fora"].to_numpy(float)
+    r = p["reg"]
+
+    def f(x):
+        A, D, al, ga = x[:n], x[n:2 * n], x[2 * n], x[2 * n + 1]
+        lh = al + ga + A[hi] - D[ai]
+        la = al + A[ai] - D[hi]
+        eh, ea = np.exp(lh), np.exp(la)
+        nll = np.sum(w * (eh - yh * lh)) + np.sum(w * (ea - ya * la)) + r * (A @ A + D @ D)
+        rh, ra = w * (eh - yh), w * (ea - ya)
+        g = np.zeros_like(x)
+        g[:n] = np.bincount(hi, rh, n) + np.bincount(ai, ra, n) + 2 * r * A
+        g[n:2 * n] = -np.bincount(ai, rh, n) - np.bincount(hi, ra, n) + 2 * r * D
+        g[2 * n] = rh.sum() + ra.sum()
+        g[2 * n + 1] = rh.sum()
+        return nll, g
+
+    x0 = np.zeros(2 * n + 2)
+    x0[2 * n] = np.log(max(np.average((yh + ya) / 2, weights=w), 0.5))
+    res = minimize(f, x0, jac=True, method="L-BFGS-B", options={"maxiter": 2000})
+    A, D, al, ga = res.x[:n], res.x[n:2 * n], res.x[2 * n], res.x[2 * n + 1]
+    mh = np.exp(al + ga + A[hi] - D[ai])
+    ma = np.exp(al + A[ai] - D[hi])
+    y, mu, ww = np.concatenate([yh, ya]), np.concatenate([mh, ma]), np.concatenate([w, w])
+
+    def nll_k(lk):
+        k = np.exp(lk)
+        return -np.sum(ww * (gammaln(y + k) - gammaln(k) - gammaln(y + 1)
+                             + k * np.log(k / (k + mu)) + y * np.log(mu / (k + mu))))
+
+    k = float(np.exp(minimize_scalar(nll_k, bounds=(np.log(1.0), np.log(1000.0)), method="bounded").x))
+    peso = {e: float(w[hi == i].sum() + w[ai == i].sum()) for e, i in pos.items()}
+    return ModeloCantos(liga, equipas, A, D, float(al), float(ga), k, str(pd.Timestamp(ate).date()), len(j),
+                        peso_equipa=peso)
+
+
+def binneg(mu: float, k: float, maxc: int) -> np.ndarray:
+    """P(X = 0..maxc) de uma binomial negativa com média mu e forma k (o resto vai para maxc)."""
+    x = np.arange(maxc + 1)
+    lp = gammaln(x + k) - gammaln(k) - gammaln(x + 1) + k * np.log(k / (k + mu)) + x * np.log(mu / (k + mu))
+    pmf = np.exp(lp)
+    pmf[-1] += max(0.0, 1.0 - pmf.sum())
+    return pmf
+
+
+def matrizes(m: ModeloCantos, casa: str, fora: str) -> dict[str, np.ndarray]:
+    """Matrizes (cantos casa × cantos fora) do jogo e, se houver fração por parte, de cada parte."""
+    mc, mf = m.medias(casa, fora)
+    mx = PARAMS["max_cantos"]
+    out = {"jogo": np.outer(binneg(mc, m.k, mx), binneg(mf, m.k, mx))}
+    if m.fracao_1p:
+        fc, ff = m.fracao_1p
+        out["1p"] = np.outer(binneg(mc * fc, m.k, mx), binneg(mf * ff, m.k, mx))
+        out["2p"] = np.outer(binneg(mc * (1 - fc), m.k, mx), binneg(mf * (1 - ff), m.k, mx))
+    return out
+
+
+def _handicap(M, h):
+    """P(cantos casa + h > cantos fora) com h = ±x.5."""
+    i, j = np.indices(M.shape)
+    return float(M[(i + h) > j].sum())
+
+
+def mercados(mat: dict[str, np.ndarray], casa: str, fora: str) -> list[dict]:
+    out = []
+    for e in ESCOPOS:
+        if e not in mat:
+            continue
+        M, nota = mat[e], (NOTA_PARTE if e != "jogo" else None)
+        p1, px, p2 = p_1x2(M)
+        out.append(_mercado("c_mais", "cantos", "Equipa com mais cantos", e,
+                            [(casa, p1), ("Igual", px), (fora, p2)], nota=nota))
+        for L in LINHAS_TOTAL[e]:
+            ov = p_total(M, L)
+            out.append(_mercado(f"c_ou{L}", "cantos", f"Total de cantos {L}", e,
+                                [(f"Mais de {L}", ov), (f"Menos de {L}", 1 - ov)], nota=nota))
+        for lado, eq in (("casa", casa), ("fora", fora)):
+            for L in LINHAS_EQUIPA[e]:
+                ov = p_eq(M, L, lado)
+                out.append(_mercado(f"c_eq_{lado}_{L}", "cantos", f"Cantos de {eq} {L}", e,
+                                    [(f"Mais de {L}", ov), (f"Menos de {L}", 1 - ov)], nota=nota))
+        for h in HANDICAPS[e]:
+            ph = _handicap(M, h)
+            s = f"{h:+.1f}"   # linhas com ponto, como nos mercados de golos
+            out.append(_mercado(f"c_hc{h}", "cantos", f"Handicap de cantos {casa} {s}", e,
+                                [(f"{casa} {s}", ph), (f"{fora} {-h:+.1f}", 1 - ph)], nota=nota))
+    return out
+
+
+def esperados(mat: dict[str, np.ndarray]) -> dict[str, list[float]]:
+    out = {}
+    for e, M in mat.items():
+        i, j = np.indices(M.shape)
+        out[e] = [round(float((M * i).sum()), 2), round(float((M * j).sum()), 2)]
+    return out
+
+
+# ---------- cantos por parte (API-Football) ----------
+
+URL_STATS = "https://v3.football.api-sports.io/fixtures/statistics?fixture={id}&half=true"
+
+
+def _cantos(lista) -> float | None:
+    for s in lista or []:
+        if s.get("type") == "Corner Kicks":
+            v = s.get("value")
+            return float(v) if v is not None else 0.0
+    return None
+
+
+def cantos_partes(cache, fixtures: pd.DataFrame, limite: int = LIMITE_PEDIDOS) -> tuple[pd.DataFrame, int]:
+    """Cantos por parte dos jogos terminados em `fixtures` (colunas id_ext, liga, data, casa_id).
+
+    Usa a cache (jogos terminados não mudam: guardados 1 ano) e faz no máximo `limite` pedidos
+    novos, começando pelos jogos mais recentes. Devolve (tabela, nº de pedidos feitos)."""
+    from .fontes import apifootball as af
+    linhas, novos = [], 0
+    for _, r in fixtures.sort_values("data", ascending=False).iterrows():
+        url = URL_STATS.format(id=int(r["id_ext"]))
+        if not cache.tem(url, 365 * 86400):
+            if novos >= limite:
+                continue
+            novos += 1
+        try:
+            dados, _ = af.pedir(cache, url, 365 * 86400)
+        except Exception:  # noqa: BLE001
+            continue
+        eqs = dados.get("response") or []
+        if len(eqs) != 2:
+            continue
+        casa = next((t for t in eqs if t["team"]["id"] == r["casa_id"]), None)
+        fora = next((t for t in eqs if t["team"]["id"] != r["casa_id"]), None)
+        if casa is None or fora is None:
+            continue
+        v = [_cantos(casa.get("statistics_1h")), _cantos(fora.get("statistics_1h")),
+             _cantos(casa.get("statistics")), _cantos(fora.get("statistics"))]
+        if any(x is None for x in v):
+            continue
+        linhas.append({"liga": r["liga"], "data": r["data"], "casa_ext": r.get("casa_ext"), "fora_ext": r.get("fora_ext"),
+                       "c1_casa": v[0], "c1_fora": v[1], "c_casa": v[2], "c_fora": v[3]})
+    return pd.DataFrame(linhas), novos
+
+
+def fracao_1p(partes: pd.DataFrame, liga: str, ate=None) -> tuple[tuple[float, float] | None, int]:
+    """Fração dos cantos da casa e de fora na 1.ª parte, para a liga (ou todas as ligas, se a
+    liga tiver poucos jogos). None se não houver dados reais suficientes."""
+    if partes is None or partes.empty:
+        return None, 0
+    p = partes if ate is None else partes[partes["data"] < ate]
+    p = p[(p["c_casa"] >= p["c1_casa"]) & (p["c_fora"] >= p["c1_fora"])]
+    sel = p[p["liga"] == liga]
+    if len(sel) < MIN_JOGOS_PARTES:
+        sel = p
+    if len(sel) < MIN_JOGOS_PARTES or sel["c_casa"].sum() == 0 or sel["c_fora"].sum() == 0:
+        return None, len(sel)
+    return (float(sel["c1_casa"].sum() / sel["c_casa"].sum()), float(sel["c1_fora"].sum() / sel["c_fora"].sum())), len(sel)

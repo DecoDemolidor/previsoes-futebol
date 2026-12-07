@@ -28,6 +28,7 @@ uv run python -m pipeline.atualizar       # dados → treino → previsões → 
 uv run pytest -q                          # testes (incluem verificação do site gerado)
 uv run python -m pipeline.backtest        # backtesting → reports/backtest.md e .json
 uv run python -m pipeline.backtest_europa # backtesting das europeias (--grelha para afinar)
+uv run python -m pipeline.backtest_cantos # backtesting dos cantos (--grelha; --partes N pedidos por parte)
 .\atualizar.bat                           # pede ao GitHub uma atualização agora
 .\atualizar.bat local                     # corre tudo no PC e abre http://localhost:8000
 ```
@@ -45,6 +46,8 @@ pipeline/
   avaliar.py       autoavaliação das previsões registadas (fase 4)
   europa.py        competições europeias (modelo entre ligas) e Liga Saudita, só API-Football
   backtest_europa.py  backtesting das europeias → reports/backtest_europa.md/.json
+  cantos.py        modelo de cantos (jogo + divisão por parte) e cantos por parte da API-Football
+  backtest_cantos.py  backtesting dos cantos → reports/backtest_cantos.md/.json
   equipas.py       correspondência automática de nomes entre fontes (por jogos comuns)
   modelo.py        Dixon-Coles por partes (1.ª e 2.ª parte) com decaimento temporal
   mercados.py      matrizes de resultados → todos os mercados
@@ -108,6 +111,15 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     e eliminatórias (531 jogos): log loss 1X2 0,945 vs 1,005 sem força por liga. `esticar=1.0` aqui
     (1.1–1.3 pior). Finais em campo neutro. Mercados sempre aos 90 minutos (sem prolongamento).
     Sem odds de fecho gratuitas para estas provas.
+16. **Cantos (fase 6, `pipeline/cantos.py`):** jogo completo com forças de cantos a favor/contra por
+    equipa (dados reais do football-data.co.uk, 5 épocas) e binomial negativa (os cantos variam mais do
+    que um Poisson; melhor no backtesting). `reg=20` (menos sobreconfiança no total). Por parte: a
+    API-Football dá cantos reais por parte (`/fixtures/statistics?half=true`, 1 pedido por jogo; até 120
+    novos por atualização, guardados na cache) → fração real dos cantos da casa/fora na 1.ª parte, por
+    liga (todas as ligas juntas se a liga tiver < 30 jogos; sem dados → partes indisponíveis). Os
+    mercados por parte são marcados como estimativa (não há forças por parte para cada equipa).
+    Europeias e Saudita: sem cantos (não há dados gratuitos suficientes para treinar). Backtesting em
+    `reports/backtest_cantos.md`; sem odds de cantos gratuitas, a referência é a média da liga.
 15. **Liga Saudita:** modelo próprio com 5 épocas da API-Football (sem xG/remates, `peso_remates`
     não se aplica). Sem odds de fecho gratuitas.
 
@@ -117,7 +129,7 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
 |---|---|---|---|---|---|---|---|
-| Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅, partes ❌ | ✅ | API-F (fase 7) | API-F (fase 7) |
+| Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅; partes: amostra real API-F | ✅ | API-F (fase 7) | API-F (fase 7) |
 | Premier League (E0) | ✅ + API-F | API-F (39) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | La Liga (SP1) | ✅ + API-F | API-F (140) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Serie A (I1) | ✅ + API-F | API-F (135) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
@@ -132,4 +144,6 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 
 As competições só com API-Football ficam indisponíveis se a chave deixar de funcionar (aviso na app).
 
-Cantos por parte: nenhuma fonte gratuita encontrada → serão estimativas assinaladas (fase 6).
+Cantos: jogo completo com dados reais (fd.co.uk) nas 8 ligas; por parte, cantos reais da API-Football
+(`/fixtures/statistics?half=true`, 1 pedido por jogo, recolhidos aos poucos) só para medir a fração em
+cada parte → mercados por parte assinalados como estimativa. Europeias e Saudita sem cantos.

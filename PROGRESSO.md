@@ -1,8 +1,21 @@
 # PROGRESSO
 
-## Fase atual: fase 5 publicada → a seguir, fase 6 (cantos)
+## Fase atual: fase 6 publicada → a seguir, fase 7 (marcadores, lesões e castigos)
 App em uso: https://decodemolidor.github.io/previsoes-futebol/ (instalada no Chrome do Android a 2026-12-06).
 Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 ligas confirmados online).
+
+### Fase 6 — publicada (2026-12-07)
+- [x] Modelo de cantos (`pipeline/cantos.py`): jogo completo com dados reais do football-data.co.uk,
+      binomial negativa; por parte, fração real medida em jogos com cantos por parte da API-Football.
+- [x] Mercados: equipa com mais cantos, total (7,5–12,5 no jogo; 3,5–6,5 por parte), cantos de cada
+      equipa, handicap; quadro "Cantos esperados" no topo do jogo; partes assinaladas com *.
+- [x] Backtesting próprio (`reports/backtest_cantos.md`, 6332 jogos de 2024/25 a 2026/27): melhor do
+      que a média da liga em todos os mercados (ex.: equipa com mais cantos 0,871 vs 0,931); por parte,
+      ~340 jogos com cantos reais por parte. Na app: página "Fiabilidade".
+- [x] Autoavaliação: cantos esperados vs reais das previsões registadas.
+- [x] Testes: 46 passam (inclui coerência parte + parte = jogo nos cantos).
+- Limitação: sem cantos nas europeias e na Liga Saudita (sem dados gratuitos para treinar).
+- Os cantos por parte acumulam-se sozinhos: até 120 jogos novos por atualização.
 
 ### Fase 5 — publicada (2026-12-07)
 - [x] Liga dos Campeões, Liga Europa e Liga Conferência: modelo comum com força por liga nacional
@@ -54,8 +67,7 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-6 (cantos) → 7 (marcadores, lesões e castigos, pela API-Football) → 9 (robustez, mudança de época,
-recalibração).
+7 (marcadores, lesões e castigos, pela API-Football) → 9 (robustez, mudança de época, recalibração).
 
 ### Chaves de API
 - 2026-12-07: a primeira chave colada no `.env` era uma API-Football Pro **de outra pessoa**.

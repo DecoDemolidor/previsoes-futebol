@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from . import config, equipas, europa, registo
+from . import cantos, config, equipas, europa, registo
 from .avaliar import avaliar
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
@@ -169,6 +169,19 @@ def main() -> int:
         if o:
             odds_ref[(r["liga"], r["casa"], r["fora"], r["data"].date())] = o
 
+    # 4b) Cantos reais por parte (API-Football): recolhidos aos poucos, guardados na cache
+    partes = pd.DataFrame()
+    if apifootball.chave():
+        try:
+            fx = []
+            for liga, lid in apifootball.IDS.items():
+                df, _ = apifootball.epoca(cache, lid, apifootball.ano_api(ep), apifootball.IDADE_EPOCA_ATUAL)
+                fx.append(df[df["estado"] == "TERMINADO"].assign(liga=liga))
+            partes, n_novos = cantos.cantos_partes(cache, pd.concat(fx, ignore_index=True))
+            print(f"Cantos por parte: {len(partes)} jogos ({n_novos} pedidos novos).")
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"Cantos por parte: {type(e).__name__}: {e} (só o jogo completo fica disponível).")
+
     # 5) Treinar e prever
     resumos, n_reg = [], {"novo": 0, "atualizado": 0, "congelado": 0}
     pasta_dados = config.PASTA_SITE / "dados"
@@ -176,7 +189,7 @@ def main() -> int:
         shutil.rmtree(pasta_dados)
     modelos_info = {}
 
-    def publicar(liga: str, mod, jogos_cal: pd.DataFrame) -> None:
+    def publicar(liga: str, mod, jogos_cal: pd.DataFrame, cantos_mod=None) -> None:
         for _, r in jogos_cal.sort_values("data").iterrows():
             ref = odds_ref.get((liga, r["casa"], r["fora"], r["data"].date()))
             jor = r.get("jornada")
@@ -187,7 +200,7 @@ def main() -> int:
             neutro = isinstance(ronda, str) and europa.neutro(ronda)
             res, det, reg = prever(mod, liga, r["casa"], r["fora"], r["data"],
                                    {"fonte": "football-data.co.uk (média e máximo do mercado)", **ref} if ref else None,
-                                   extra, neutro=neutro)
+                                   extra, neutro=neutro, cantos_mod=cantos_mod)
             resumos.append(res)
             _escrever(pasta_dados / "jogo" / f"{res['id']}.json", det)
             n_reg[registo.guardar(reg, t0)] += 1
@@ -206,7 +219,15 @@ def main() -> int:
             continue
         modelos_info[liga] = {"treinado_ate": mod.data_treino, "jogos": mod.n_jogos,
                               "rho": [round(x, 4) for x in mod.rho]}
-        publicar(liga, mod, jogos_liga)
+        mod_c = None
+        try:
+            mod_c = cantos.ajustar_cantos(hist[liga], liga, pd.Timestamp(t0))
+            mod_c.fracao_1p, mod_c.n_jogos_partes = cantos.fracao_1p(partes, liga)
+            modelos_info[liga]["cantos"] = {"jogos": mod_c.n_jogos, "k": round(mod_c.k, 2),
+                                            "jogos_com_partes": mod_c.n_jogos_partes}
+        except Exception as e:  # noqa: BLE001
+            problemas.append(f"{liga}: falha no modelo de cantos ({type(e).__name__}: {e})")
+        publicar(liga, mod, jogos_liga, mod_c)
 
     # 5') Competições só com dados da API-Football: europeias (modelo entre ligas) e Liga Saudita
     if apifootball.chave():
@@ -298,7 +319,7 @@ def main() -> int:
     _escrever(pasta_dados / "jogos.json", {"gerado_em": estado["atualizado_em"], "ligas": ligas,
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
-    for nome in ("backtest.json", "backtest_europa.json"):
+    for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json"):
         bt = config.PASTA_RELATORIOS / nome
         if bt.exists():
             shutil.copy(bt, pasta_dados / nome)

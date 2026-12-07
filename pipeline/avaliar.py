@@ -11,6 +11,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from . import config, mercados
@@ -42,6 +43,7 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
     raiz = raiz or config.PASTA_ESTADO
     agora = agora or config.agora()
     linhas, jogos, pendentes = [], [], 0
+    cantos_esp, cantos_real = [], []
     for reg in _carregar_registos(raiz):
         if datetime.fromisoformat(reg["data"]) > agora:
             continue
@@ -63,6 +65,10 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
         if _odds_validas(fou):
             linha["mercado_ou2.5_jogo"] = _sem_margem(fou)
         linhas.append(linha)
+        cr = [r.get("cantos_casa"), r.get("cantos_fora")]
+        if reg.get("cantos") and all(x is not None and pd.notna(x) for x in cr):
+            cantos_esp.append(sum(reg["cantos"]["medias"]))
+            cantos_real.append(float(cr[0]) + float(cr[1]))
         p = linha["probs"]
         jogos.append({
             "id": reg["id"], "liga": reg["liga"], "data": reg["data"], "casa": reg["casa"], "fora": reg["fora"],
@@ -79,6 +85,11 @@ def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: date
                **resumir(linhas, por_liga=False),
                "jogos": sorted(jogos, key=lambda j: j["data"], reverse=True)[:60]}
         out.pop("ligas", None)
+        if cantos_esp:
+            e, r_ = np.array(cantos_esp), np.array(cantos_real)
+            out["cantos_esperados"] = {"jogo": {"n": len(e), "esperado_medio": round(float(e.mean()), 3),
+                                                "real_medio": round(float(r_.mean()), 3),
+                                                "erro_medio_absoluto": round(float(np.mean(np.abs(e - r_))), 3)}}
     raiz.mkdir(parents=True, exist_ok=True)
     (raiz / "avaliacao.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float),
                                          encoding="utf-8")
