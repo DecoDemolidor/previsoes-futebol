@@ -159,6 +159,7 @@ def dados_europa(cache, ano: int, hoje: date, epocas: int | None = None) -> dict
     europa["epoca"] = cod_epoca(ano)
     return {"treino": treino, "grupos": grupos, "europa": europa, "ligas": len(ligas_nac),
             "ligas_nomes": sorted(f"{v['nome']} ({v['pais']})" for v in ligas_nac.values()),
+            "ligas_info": {f"L{v['id']}": {"nome": v["nome"], "pais": v["pais"]} for v in ligas_nac.values()},
             "erros": erros, "desatualizado": desat}
 
 
