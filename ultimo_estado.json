@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T00:50:54+00:00",
+ "atualizado_em": "2026-12-07T01:12:32+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -41,7 +41,12 @@
    "rho": [
     -0.057,
     0.0266
-   ]
+   ],
+   "cantos": {
+    "jogos": 1331,
+    "k": 13.25,
+    "jogos_com_partes": 120
+   }
   },
   "E0": {
    "treinado_ate": "2026-12-07",
@@ -49,7 +54,12 @@
    "rho": [
     0.0781,
     -0.0188
-   ]
+   ],
+   "cantos": {
+    "jogos": 1650,
+    "k": 14.59,
+    "jogos_com_partes": 120
+   }
   },
   "SP1": {
    "treinado_ate": "2026-12-07",
@@ -57,7 +67,12 @@
    "rho": [
     -0.0658,
     0.0457
-   ]
+   ],
+   "cantos": {
+    "jogos": 1661,
+    "k": 14.22,
+    "jogos_com_partes": 120
+   }
   },
   "I1": {
    "treinado_ate": "2026-12-07",
@@ -65,7 +80,12 @@
    "rho": [
     0.0229,
     0.0631
-   ]
+   ],
+   "cantos": {
+    "jogos": 1650,
+    "k": 10.4,
+    "jogos_com_partes": 120
+   }
   },
   "D1": {
    "treinado_ate": "2026-12-07",
@@ -73,7 +93,12 @@
    "rho": [
     -0.053,
     -0.1058
-   ]
+   ],
+   "cantos": {
+    "jogos": 1322,
+    "k": 17.6,
+    "jogos_com_partes": 120
+   }
   },
   "F1": {
    "treinado_ate": "2026-12-07",
@@ -81,7 +106,12 @@
    "rho": [
     0.0485,
     -0.0306
-   ]
+   ],
+   "cantos": {
+    "jogos": 1406,
+    "k": 11.25,
+    "jogos_com_partes": 120
+   }
   },
   "N1": {
    "treinado_ate": "2026-12-07",
@@ -89,7 +119,12 @@
    "rho": [
     0.0052,
     -0.0389
-   ]
+   ],
+   "cantos": {
+    "jogos": 1350,
+    "k": 12.81,
+    "jogos_com_partes": 120
+   }
   },
   "T1": {
    "treinado_ate": "2026-12-07",
@@ -97,7 +132,12 @@
    "rho": [
     0.0431,
     -0.0106
-   ]
+   ],
+   "cantos": {
+    "jogos": 1456,
+    "k": 12.51,
+    "jogos_com_partes": 120
+   }
   },
   "europa": {
    "treinado_ate": "2026-12-07",
@@ -119,8 +159,8 @@
   }
  },
  "registo": {
-  "novo": 64,
-  "atualizado": 80,
+  "novo": 0,
+  "atualizado": 144,
   "congelado": 0
  },
  "avaliacao": {
