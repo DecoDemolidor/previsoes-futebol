@@ -1,0 +1,172 @@
+{
+ "gerado_em": "2026-12-07T13:59:51",
+ "epocas": [
+  "2425",
+  "2526",
+  "2627"
+ ],
+ "linhas": {
+  "remates": [
+   24.5,
+   12.5
+  ],
+  "remates_baliza": [
+   8.5,
+   4.5
+  ],
+  "cartoes": [
+   4.5,
+   1.5
+  ]
+ },
+ "parametros": {
+  "xi": 0.0019,
+  "reg": 20.0
+ },
+ "estatisticas": {
+  "remates": {
+   "modelo": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 0.70269,
+     "brier": 0.42126,
+     "erro_calibracao": 0.01096
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.66041,
+     "brier": 0.46822,
+     "erro_calibracao": 0.00183
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.59679,
+     "brier": 0.41177,
+     "erro_calibracao": 0.00972
+    },
+    "esperado_medio": 25.193,
+    "real_medio": 25.585,
+    "jogos": 6332
+   },
+   "referencia_media_liga": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 0.81401,
+     "brier": 0.51374,
+     "erro_calibracao": 0.01518
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.68063,
+     "brier": 0.48763,
+     "erro_calibracao": 0.01353
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.68057,
+     "brier": 0.48754,
+     "erro_calibracao": 0.00503
+    },
+    "esperado_medio": 25.299,
+    "real_medio": 25.585,
+    "jogos": 6332
+   }
+  },
+  "remates_baliza": {
+   "modelo": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 0.84536,
+     "brier": 0.49558,
+     "erro_calibracao": 0.00883
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.6717,
+     "brier": 0.4791,
+     "erro_calibracao": 0.0188
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.62611,
+     "brier": 0.43708,
+     "erro_calibracao": 0.01144
+    },
+    "esperado_medio": 8.835,
+    "real_medio": 8.873,
+    "jogos": 6332
+   },
+   "referencia_media_liga": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 0.94617,
+     "brier": 0.57495,
+     "erro_calibracao": 0.00244
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.68646,
+     "brier": 0.49337,
+     "erro_calibracao": 0.0125
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.68852,
+     "brier": 0.49539,
+     "erro_calibracao": 0.00299
+    },
+    "esperado_medio": 8.893,
+    "real_medio": 8.873,
+    "jogos": 6332
+   }
+  },
+  "cartoes": {
+   "modelo": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 1.05461,
+     "brier": 0.63555,
+     "erro_calibracao": 0.01742
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.65409,
+     "brier": 0.46209,
+     "erro_calibracao": 0.01055
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.65438,
+     "brier": 0.46233,
+     "erro_calibracao": 0.00522
+    },
+    "esperado_medio": 4.308,
+    "real_medio": 4.204,
+    "jogos": 6332
+   },
+   "referencia_media_liga": {
+    "mais": {
+     "n": 6332,
+     "log_loss": 1.0698,
+     "brier": 0.64684,
+     "erro_calibracao": 0.02513
+    },
+    "total": {
+     "n": 6332,
+     "log_loss": 0.66267,
+     "brier": 0.47018,
+     "erro_calibracao": 0.00903
+    },
+    "casa": {
+     "n": 6332,
+     "log_loss": 0.66599,
+     "brier": 0.47331,
+     "erro_calibracao": 0.00921
+    },
+    "esperado_medio": 4.319,
+    "real_medio": 4.204,
+    "jogos": 6332
+   }
+  }
+ }
+}
