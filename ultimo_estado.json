@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T00:04:04+00:00",
+ "atualizado_em": "2026-12-07T00:14:43+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -12,14 +12,19 @@
    "mensagem": "",
    "desatualizado": false
   },
+  "API-Football": {
+   "ok": true,
+   "mensagem": "não configurada (sem chave de API; opcional)",
+   "desatualizado": false
+  },
   "football-data.org": {
-   "ok": false,
-   "mensagem": "sem chave de API: calendário limitado aos próximos dias",
+   "ok": true,
+   "mensagem": "não configurada (sem chave de API; opcional)",
    "desatualizado": false
   }
  },
  "avisos": [
-  "Calendário limitado: falta a chave do football-data.org."
+  "Calendário limitado aos próximos dias: falta uma chave de API (API-Football ou football-data.org)."
  ],
  "problemas": [],
  "janela": [
