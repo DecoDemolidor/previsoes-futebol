@@ -118,8 +118,10 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-Fecho da fase 7 (confirmar marcadores online, backtest do ajuste por ausências, avaliação dos
-marcadores) → 9 (robustez, mudança de época, recalibração) → retomar cantos nas europeias/Saudita.
+Fecho da fase 9 (simular falha no GitHub; 7 dias sem intervenção) → fecho da fase 7 (confirmar
+marcadores online, backtest do ajuste por ausências, avaliação dos marcadores) → retomar cantos nas
+europeias/Saudita (em pausa a pedido do utilizador). Reavaliar os fatores de contexto no fim da
+época 2026/27 (as últimas jornadas trazem os primeiros casos desta época).
 
 ### Chaves de API
 - 2026-12-07: a primeira chave colada no `.env` era uma API-Football Pro **de outra pessoa**.
