@@ -24,9 +24,15 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
 - [x] Revisão dos 144 jogos publicados (2026-12-07): 41 jogos europeus com ajuste pelo historial;
       nas ligas nenhum ajuste ainda (faltam 21–22 jornadas: a tabela só conta no fim da época).
       Corrigido: datas provisórias da API (jogos sem hora marcada) contavam como jogo extra.
-- [ ] Simular falha de uma fonte no GitHub (issue de alerta) e confirmar que fecha sozinha.
-- [ ] Mudança de época (1 de julho): teste automático com a época nova ainda sem ficheiros.
-- [ ] 7 dias seguidos sem intervenção (critério de tempo).
+- [x] Falha simulada no GitHub (`simular_falha=fixtures.csv`, 2026-12-07): a 1.ª tentativa
+      **encontrou um erro real** — com o fixtures.csv em baixo a atualização parava toda (a tabela
+      vazia tirava o tipo de data ao calendário). Corrigido (`juntar_calendarios` + teste). 2.ª
+      tentativa: app publicada com os outros dados, issue "⚠️ Falha numa fonte de dados" (#3) aberta
+      e fechada sozinha pela corrida normal seguinte. A nova tentativa de publicação no Pages também
+      funcionou (erro temporário do GitHub na mesma tarde).
+- [x] Mudança de época (1 de julho): teste automático com a época nova ainda sem ficheiro (404),
+      promovida com força de equipa promovida e tabela sem fatores (`tests/test_fase9.py`).
+- [ ] 7 dias seguidos sem intervenção (critério de tempo: a partir de 2026-12-07).
 
 ### Fase 7 — publicada (2026-12-07), dados a encher sozinhos
 - [x] Marcadores (`pipeline/marcadores.py`): marcar no jogo / 1.ª parte / 2.ª parte, 2+ golos, 1.º
@@ -118,7 +124,7 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       service worker guarda existem no site.
 
 ### A seguir (ordem aprovada)
-Fecho da fase 9 (simular falha no GitHub; 7 dias sem intervenção) → fecho da fase 7 (confirmar
+Fecho da fase 9 (7 dias sem intervenção, só tempo) → fecho da fase 7 (confirmar
 marcadores online, backtest do ajuste por ausências, avaliação dos marcadores) → retomar cantos nas
 europeias/Saudita (em pausa a pedido do utilizador). Reavaliar os fatores de contexto no fim da
 época 2026/27 (as últimas jornadas trazem os primeiros casos desta época).
