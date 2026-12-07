@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T14:17:43+00:00",
+ "atualizado_em": "2026-12-07T14:24:13+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1331,
     "k": 13.25,
-    "jogos_com_partes": 38
+    "jogos_com_partes": 42
    },
    "estatisticas": {
     "remates": 1331,
@@ -63,7 +63,7 @@
    "cantos": {
     "jogos": 1650,
     "k": 14.59,
-    "jogos_com_partes": 61
+    "jogos_com_partes": 68
    },
    "estatisticas": {
     "remates": 1650,
@@ -81,7 +81,7 @@
    "cantos": {
     "jogos": 1661,
     "k": 14.22,
-    "jogos_com_partes": 54
+    "jogos_com_partes": 59
    },
    "estatisticas": {
     "remates": 1661,
@@ -99,7 +99,7 @@
    "cantos": {
     "jogos": 1650,
     "k": 10.4,
-    "jogos_com_partes": 60
+    "jogos_com_partes": 65
    },
    "estatisticas": {
     "remates": 1650,
@@ -117,7 +117,7 @@
    "cantos": {
     "jogos": 1322,
     "k": 17.59,
-    "jogos_com_partes": 46
+    "jogos_com_partes": 51
    },
    "estatisticas": {
     "remates": 1322,
@@ -135,7 +135,7 @@
    "cantos": {
     "jogos": 1406,
     "k": 11.25,
-    "jogos_com_partes": 49
+    "jogos_com_partes": 53
    },
    "estatisticas": {
     "remates": 1406,
@@ -153,7 +153,7 @@
    "cantos": {
     "jogos": 1350,
     "k": 12.81,
-    "jogos_com_partes": 45
+    "jogos_com_partes": 52
    },
    "estatisticas": {
     "remates": 1350,
@@ -171,7 +171,7 @@
    "cantos": {
     "jogos": 1456,
     "k": 12.51,
-    "jogos_com_partes": 47
+    "jogos_com_partes": 50
    },
    "estatisticas": {
     "remates": 1456,
@@ -185,7 +185,7 @@
    "ligas_nacionais": 55,
    "equipas": 910,
    "rho": [
-    0.0007,
+    0.0008,
     -0.0131
    ],
    "historial_completo": true
@@ -218,22 +218,22 @@
     "completa": true
    },
    "I1": {
-    "paginas": 2,
+    "paginas": 33,
     "total": 33,
-    "completa": false
+    "completa": true
    },
    "D1": {
-    "paginas": 1,
+    "paginas": 25,
     "total": 25,
-    "completa": false
+    "completa": true
    },
    "F1": {
-    "paginas": 1,
+    "paginas": 26,
     "total": 26,
-    "completa": false
+    "completa": true
    },
    "N1": {
-    "paginas": 1,
+    "paginas": 11,
     "total": 28,
     "completa": false
    },
@@ -251,8 +251,8 @@
   "pedidos_disponiveis": 150
  },
  "registo": {
-  "novo": 7,
-  "atualizado": 137,
+  "novo": 0,
+  "atualizado": 144,
   "congelado": 0
  },
  "avaliacao": {
