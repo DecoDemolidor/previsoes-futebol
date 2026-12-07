@@ -37,6 +37,23 @@ def carregar_env() -> None:
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+def juntar_calendarios(partes: list[pd.DataFrame], inicio, fim) -> pd.DataFrame:
+    """Junta os calendários das fontes (por ordem de prioridade) na janela [inicio, fim].
+
+    Uma fonte em baixo chega aqui como tabela vazia (sem datas): é ignorada, para que a falha de
+    uma fonte nunca impeça as previsões das outras (fase 9, teste com PF_SIMULAR_FALHA)."""
+    partes = [p for p in partes if p is not None and len(p)]
+    if not partes:
+        vazio = pd.Series(dtype="datetime64[ns, UTC]").dt.tz_convert(config.FUSO)
+        return pd.DataFrame({"liga": pd.Series(dtype=object), "casa": pd.Series(dtype=object),
+                             "fora": pd.Series(dtype=object), "data": vazio, "dia": pd.Series(dtype=object)})
+    cal = pd.concat(partes, ignore_index=True)
+    cal["data"] = pd.to_datetime(cal["data"], utc=True).dt.tz_convert(config.FUSO)
+    cal = cal[(cal["data"] >= inicio) & (cal["data"] <= fim)].copy()
+    cal["dia"] = cal["data"].dt.date
+    return cal.drop_duplicates(subset=["liga", "casa", "fora", "dia"], keep="first")
+
+
 def _escrever(p, obj) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -158,10 +175,7 @@ def main() -> int:
         avisos.append("Calendário limitado aos próximos dias: falta uma chave de API (API-Football ou football-data.org).")
 
     # 4) Juntar calendários (API-Football > football-data.org > fixtures.csv)
-    cal = pd.concat([*fx_ext, fx_couk.assign(origem="fixtures")], ignore_index=True)
-    cal = cal[(cal["data"] >= inicio_janela) & (cal["data"] <= fim_janela)].copy()
-    cal["dia"] = cal["data"].dt.date
-    cal = cal.drop_duplicates(subset=["liga", "casa", "fora", "dia"], keep="first")
+    cal = juntar_calendarios([*fx_ext, fx_couk.assign(origem="fixtures")], inicio_janela, fim_janela)
     # odds de referência a partir do fixtures.csv
     odds_ref = {}
     for _, r in fx_couk.iterrows():

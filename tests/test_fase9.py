@@ -175,6 +175,26 @@ def test_mudanca_de_epoca(monkeypatch):
     assert all(fatores.motivacao(t, e, "P1")[k] == 0 for e in t.index for k in ("luta_descida", "luta_cima", "sem_objetivos"))
 
 
+def test_calendario_com_fonte_em_baixo():
+    """Falha simulada do fixtures.csv no GitHub (2026-12-07): a tabela vazia da fonte em baixo
+    tirava o tipo de data à coluna e a atualização parava. Agora é ignorada."""
+    from pipeline.atualizar import juntar_calendarios
+    t = pd.Timestamp("2026-12-08 20:00", tz=config.FUSO)
+    api = pd.DataFrame({"liga": ["P1", "P1"], "casa": ["A", "C"], "fora": ["B", "D"], "data": [t, t + pd.Timedelta(days=30)],
+                        "origem": "api"})
+    em_baixo = pd.DataFrame(columns=["liga", "casa", "fora", "data"]).assign(origem="fixtures")
+    cal = juntar_calendarios([api, em_baixo], t - pd.Timedelta(days=1), t + pd.Timedelta(days=7))
+    assert list(cal["casa"]) == ["A"] and cal["dia"].iloc[0] == t.date()
+    # a mesma fonte noutra ordem e repetida: fica a primeira (prioridade)
+    fx = api.iloc[:1].assign(origem="fixtures", data=t + pd.Timedelta(hours=1))
+    cal = juntar_calendarios([api, fx], t - pd.Timedelta(days=1), t + pd.Timedelta(days=7))
+    assert len(cal) == 1 and cal["origem"].iloc[0] == "api"
+    # todas em baixo: calendário vazio mas utilizável
+    vazio = juntar_calendarios([em_baixo], t, t + pd.Timedelta(days=7))
+    assert vazio.empty and str(vazio["data"].dtype).startswith("datetime64")
+    assert vazio[vazio["liga"] == "P1"].empty
+
+
 def test_recalibracao(tmp_path, monkeypatch):
     from tests.test_modelo import liga_simulada
     monkeypatch.setattr(config, "PASTA_ESTADO", tmp_path)
