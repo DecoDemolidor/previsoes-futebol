@@ -66,11 +66,14 @@ class Cache:
         self._ultimo[host] = time.time()
 
     def obter(self, url: str, idade_max: float, cabecalhos: dict | None = None,
-              tentativas: int = 3, aceitar_404: bool = False, guardar: bool = True) -> Resposta | None:
+              tentativas: int = 3, aceitar_404: bool = False, guardar: bool = True,
+              validar=None) -> Resposta | None:
         """Devolve o conteúdo de `url`, usando a cache se tiver menos de `idade_max` segundos.
 
         Com aceitar_404=True, um 404 devolve None (ex.: época que ainda não começou).
         Com guardar=False a resposta não fica na cache (respostas grandes de que só se extrai pouco).
+        `validar(corpo) -> str | None` devolve uma mensagem de erro se a resposta (HTTP 200) não
+        servir (ex.: "limite diário atingido"): não é guardada e usa-se a cópia antiga, se houver.
         """
         guardado = self._guardado(url)
         if guardado and time.time() - guardado[0] < idade_max:
@@ -88,6 +91,10 @@ class Cache:
                     time.sleep(30 * (i + 1))
                     continue
                 r.raise_for_status()
+                invalida = validar(r.content) if validar else None
+                if invalida:  # ex.: limite diário da API; tentar de novo não adianta
+                    erro = invalida
+                    break
                 agora = time.time()
                 if guardar:
                     self.db.execute("INSERT OR REPLACE INTO http VALUES (?,?,?)", (url, agora, r.content))

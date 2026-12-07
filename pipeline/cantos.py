@@ -27,7 +27,7 @@ from .mercados import ESCOPOS, _mercado, p_1x2, p_eq, p_total
 
 PARAMS = {"xi": 0.0019, "reg": 20.0, "max_cantos": 30}   # afinados no backtesting (backtest_cantos --grelha)
 MIN_JOGOS_PARTES = 30   # jogos com cantos por parte para estimar a fração da liga
-LIMITE_PEDIDOS = 120    # novos pedidos de cantos por parte em cada atualização
+LIMITE_PEDIDOS = 40     # novos pedidos de cantos por parte em cada atualização (0 com PF_POUPAR=1)
 
 LINHAS_TOTAL = {"jogo": [7.5, 8.5, 9.5, 10.5, 11.5, 12.5], "1p": [3.5, 4.5, 5.5], "2p": [3.5, 4.5, 5.5, 6.5]}
 LINHAS_EQUIPA = {"jogo": [2.5, 3.5, 4.5, 5.5, 6.5], "1p": [1.5, 2.5, 3.5], "2p": [1.5, 2.5, 3.5]}
@@ -251,12 +251,14 @@ def _cantos(lista) -> float | None:
     return None
 
 
-def cantos_partes(cache, fixtures: pd.DataFrame, limite: int = LIMITE_PEDIDOS) -> tuple[pd.DataFrame, int]:
+def cantos_partes(cache, fixtures: pd.DataFrame, limite: int | None = None) -> tuple[pd.DataFrame, int]:
     """Cantos por parte dos jogos terminados em `fixtures` (colunas id_ext, liga, data, casa_id).
 
     Usa a cache (jogos terminados não mudam: guardados 1 ano) e faz no máximo `limite` pedidos
     novos, começando pelos jogos mais recentes. Devolve (tabela, nº de pedidos feitos)."""
     from .fontes import apifootball as af
+    if limite is None:
+        limite = 0 if config.POUPAR else LIMITE_PEDIDOS
     linhas, novos = [], 0
     for _, r in fixtures.sort_values("data", ascending=False).iterrows():
         url = URL_STATS.format(id=int(r["id_ext"]))

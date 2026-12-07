@@ -13,14 +13,14 @@ from datetime import date, timedelta
 import pandas as pd
 
 from .. import config
-from ..cache import Cache
+from ..cache import Cache, ErroFonte
 
 API = "https://v3.football.api-sports.io"
 BASE = (API + "/fixtures?league={liga}&season={ano}&from={de}&to={ate}&timezone=Europe/Lisbon")
 EPOCA = API + "/fixtures?league={liga}&season={ano}&timezone=Europe/Lisbon"
 LIGAS_EQUIPA = API + "/leagues?team={equipa}&season={ano}&type=league"
 IDADE = 3 * 3600 - 600          # dados que mudam (jogos desta semana)
-IDADE_EPOCA_ATUAL = 12 * 3600   # épocas em curso das ligas nacionais (só para treino)
+IDADE_EPOCA_ATUAL = 24 * 3600   # épocas em curso das ligas nacionais (só para treino)
 IDADE_PASSADO = 30 * 86400      # épocas terminadas
 
 # Identificadores das ligas do football-data.co.uk na API-Football.
@@ -43,16 +43,32 @@ def ano_api(cod_epoca: str) -> int:
     return 2000 + int(cod_epoca[:2])
 
 
+def _erros(corpo: bytes) -> str | None:
+    """A API devolve HTTP 200 com uma lista de erros (ex.: limite diário, chave inválida)."""
+    try:
+        erros = json.loads(corpo).get("errors")
+    except (ValueError, AttributeError):
+        return "resposta inválida"
+    if erros:
+        return f"API-Football: {list(erros.values()) if isinstance(erros, dict) else erros}"
+    return None
+
+
 def pedir(cache: Cache, url: str, idade: float, guardar: bool = True) -> tuple[dict, bool]:
+    """Pedido à API com cache. Se a API falhar (ex.: limite diário), usa a última cópia guardada
+    e assinala-a como desatualizada; sem cópia, levanta ErroAPI."""
     k = chave()
     if not k:
         raise RuntimeError("sem chave da API-Football")
-    r = cache.obter(url, idade, cabecalhos={"x-apisports-key": k}, guardar=guardar)
+    try:
+        r = cache.obter(url, idade, cabecalhos={"x-apisports-key": k}, guardar=guardar, validar=_erros)
+    except ErroFonte as e:
+        raise ErroAPI(str(e)) from e
     dados = json.loads(r.corpo)
-    erros = dados.get("errors")
-    if erros:  # a API devolve 200 com a lista de erros (ex.: limite diário, chave inválida)
+    msg = _erros(r.corpo)
+    if msg:  # cópia antiga com erro (versões anteriores guardavam-nas)
         cache.esquecer(url)
-        raise ErroAPI(f"API-Football: {list(erros.values()) if isinstance(erros, dict) else erros}")
+        raise ErroAPI(msg)
     return dados, r.desatualizado
 
 

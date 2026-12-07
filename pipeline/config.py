@@ -15,6 +15,10 @@ PASTA_RELATORIOS = RAIZ / "reports"
 
 FUSO = ZoneInfo("Europe/Lisbon")  # igual à hora do Reino Unido (football-data.co.uk)
 
+# PF_POUPAR=1 (corridas no PC): não faz pedidos "de acumulação" à API-Football (cantos por
+# parte, jogadores), para não gastar a quota diária partilhada com as atualizações do GitHub.
+POUPAR = os.environ.get("PF_POUPAR") == "1"
+
 # Previsões para hoje + N dias (inclusive).
 DIAS_HORIZONTE = 7
 
