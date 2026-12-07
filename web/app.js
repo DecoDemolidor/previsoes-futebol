@@ -8,7 +8,8 @@ const ESCOPOS = [["1p", "1.ª parte"], ["2p", "2.ª parte"], ["jogo", "Jogo"]];
 const TABS = [["resultado", "Resultado"], ["golos", "Golos"], ["exato", "Resultado exato"],
   ["combinacoes", "Combinações"], ["marcadores", "Marcadores"], ["cantos", "Cantos"],
   ["ausencias", "Ausências"], ["odds", "Comparar odds"]];
-const ui = { liga: localStorage.getItem("liga") || "todas", tab: "resultado", escopo: "jogo" };
+const ui = { liga: localStorage.getItem("liga") || "todas", tab: "resultado", escopo: "jogo",
+  oddsCasa: localStorage.getItem("oddsCasa") || "Betclic", oddsMercado: "1x2" };
 let cacheJogos = null;
 
 // ---------- formatação ----------
@@ -154,8 +155,137 @@ function conteudoOdds(j) {
   } else {
     h += `<p class="indisp">Sem odds de referência para este jogo (o football-data.co.uk só as publica perto da jornada).</p>`;
   }
-  h += `<p class="indisp">Introduzir as tuas odds da Betclic/Betano: chega numa próxima fase.</p>`;
+  const ms = j.mercados.filter((m) => m.escopo === ui.escopo);
+  if (!ms.some((m) => m.id === ui.oddsMercado)) ui.oddsMercado = ms[0].id;
+  h += seletorEscopo() + `<div class="mercado"><h3>As tuas odds</h3>
+    <div class="form-odds">
+      <label>Casa <select id="o-casa">${["Betclic", "Betano"].map((c) => `<option ${ui.oddsCasa === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+      <label>Mercado <select id="o-mercado">${ms.map((m) => `<option value="${esc(m.id)}" ${m.id === ui.oddsMercado ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></label>
+    </div>
+    <div id="o-entradas"></div><div id="o-calc"></div>
+    <button id="o-guardar" class="botao">Guardar no telemóvel</button> <span id="o-msg" class="suave peq"></span></div>
+    <h2>Odds guardadas para este jogo</h2><div id="o-guardadas" class="suave peq">…</div>
+    <p class="suave peq"><a href="#/odds">Ver o histórico de todas as odds guardadas, exportar e importar ›</a></p>`;
   return h;
+}
+
+function mercadoAtual(j) {
+  return j.mercados.find((m) => m.id === ui.oddsMercado && m.escopo === ui.escopo);
+}
+
+async function ligarOdds(j) {
+  const selCasa = document.getElementById("o-casa"), selMerc = document.getElementById("o-mercado");
+  const chave = () => `${j.id}|${ui.oddsCasa}|${ui.oddsMercado}|${ui.escopo}`;
+  const todas = await OddsDB.todas().catch(() => []);
+  const doJogo = todas.filter((c) => c.jogo.id === j.id);
+
+  function desenharEntradas() {
+    const m = mercadoAtual(j);
+    const guardada = doJogo.find((c) => c.chave === chave());
+    document.getElementById("o-entradas").innerHTML = `<div class="opcoes">${m.opcoes.map(([n], i) => {
+      const v = guardada ? guardada.opcoes[i]?.odd ?? "" : "";
+      return `<label class="op">${esc(n)}<input class="odd" type="text" inputmode="decimal" data-i="${i}" placeholder="odd" value="${v ? String(v).replace(".", ",") : ""}"></label>`;
+    }).join("")}</div>`;
+    document.querySelectorAll("input.odd").forEach((inp) => inp.addEventListener("input", calcular));
+    calcular();
+  }
+  function lerOdds() {
+    return [...document.querySelectorAll("input.odd")].map((inp) => {
+      const v = parseFloat(inp.value.replace(",", "."));
+      return isFinite(v) && v > 1 ? v : null;
+    });
+  }
+  function calcular() {
+    const m = mercadoAtual(j), odds = lerOdds();
+    if (odds.every((o) => o == null)) { document.getElementById("o-calc").innerHTML = ""; return; }
+    const imp = implicitas(m, odds);
+    let h = `<table class="ref"><tr><th>Opção</th><th>Odd</th><th>Prob. casa${imp.semMargem ? "*" : "**"}</th><th>Modelo</th><th>Odd justa</th><th>Valor</th></tr>`;
+    m.opcoes.forEach(([n, p], i) => {
+      const v = valorEsperado(p, odds[i]);
+      h += `<tr><td>${esc(n)}</td><td>${odds[i] ? fN(odds[i]) : "—"}</td><td>${imp.probs[i] != null ? fPct(imp.probs[i]) : "—"}</td>
+        <td>${fPct(p)}</td><td>${fOdd(p)}</td><td class="${v == null ? "" : v > 0 ? "pos" : "neg"}">${v == null ? "—" : (v > 0 ? "+" : "") + nf(1).format(v * 100) + "%"}</td></tr>`;
+    });
+    h += `</table><p class="suave peq">${imp.semMargem ? `* Sem a margem da casa (margem: ${nf(1).format(imp.margem * 100)}%).` : "** Com a margem da casa (preenche todas as opções para a remover)."}
+      Valor = probabilidade do modelo × odd − 1: o ganho médio por cada 1 € apostado <b>se o modelo estivesse certo</b>.
+      Como o modelo é menos preciso do que o mercado (ver Fiabilidade), um valor positivo é muitas vezes erro do modelo.</p>`;
+    document.getElementById("o-calc").innerHTML = h;
+  }
+  function desenharGuardadas() {
+    document.getElementById("o-guardadas").innerHTML = doJogo.length ? doJogo.map((c) =>
+      `<div class="estado-fonte">${esc(c.casa_apostas)} · ${esc(c.mercado.nome)} (${esc(NOME_ESC[c.mercado.escopo])})<br>
+      ${c.opcoes.filter((o) => o.odd).map((o) => `${esc(o.nome)}: <b>${fN(o.odd)}</b>`).join(" · ")}</div>`).join("") : "Nenhuma.";
+  }
+
+  selCasa.addEventListener("change", () => { ui.oddsCasa = selCasa.value; desenharEntradas(); });
+  selMerc.addEventListener("change", () => { ui.oddsMercado = selMerc.value; desenharEntradas(); });
+  document.getElementById("o-guardar").addEventListener("click", async () => {
+    const m = mercadoAtual(j), odds = lerOdds(), msg = document.getElementById("o-msg");
+    if (odds.every((o) => o == null)) { msg.textContent = "Introduz pelo menos uma odd."; return; }
+    const reg = {
+      chave: chave(), guardado_em: new Date().toISOString(), casa_apostas: ui.oddsCasa,
+      jogo: { id: j.id, liga_nome: j.liga_nome, casa: j.casa, fora: j.fora, data: j.data },
+      mercado: { id: m.id, nome: m.nome, escopo: m.escopo, particao: m.particao },
+      opcoes: m.opcoes.map(([n, p], i) => ({ nome: n, odd: odds[i], p_modelo: p })),
+    };
+    try {
+      await OddsDB.guardar(reg);
+      const i = doJogo.findIndex((c) => c.chave === reg.chave);
+      if (i >= 0) doJogo[i] = reg; else doJogo.push(reg);
+      msg.textContent = "Guardado ✔";
+      desenharGuardadas();
+    } catch (e) { msg.textContent = "Erro ao guardar: " + e.message; }
+  });
+  desenharEntradas();
+  desenharGuardadas();
+}
+
+// ---------- histórico das odds guardadas ----------
+const NOME_ESC = { "1p": "1.ª parte", "2p": "2.ª parte", jogo: "jogo" };
+
+async function vistaHistoricoOdds() {
+  const lista = (await OddsDB.todas().catch(() => [])).sort((a, b) => b.jogo.data.localeCompare(a.jogo.data));
+  let resultados = {};
+  try { resultados = await getJSON("dados/resultados.json"); } catch { /* offline */ }
+  let n = 0, lucro = 0, linhasHtml = "";
+  for (const c of lista) {
+    const r = resultados[c.jogo.id];
+    const ops = c.opcoes.map((o) => {
+      const v = valorEsperado(o.p_modelo, o.odd);
+      let est = "", cls = "";
+      if (r && o.odd) {
+        const g = ganha(c.mercado.id, c.mercado.escopo, o.nome, r);
+        est = g === true ? " ✔" : g === false ? " ✖" : g === null ? " ↺" : "";
+        cls = g === true ? "pos" : g === false ? "neg" : "";
+        if (v != null && v > 0 && g !== undefined) { n++; lucro += g === true ? o.odd - 1 : g === false ? -1 : 0; }
+      }
+      return o.odd ? `<span class="${cls}">${esc(o.nome)} ${fN(o.odd)}${v != null && v > 0 ? ` <b>(+${nf(1).format(v * 100)}%)</b>` : ""}${est}</span>` : "";
+    }).filter(Boolean).join(" · ");
+    linhasHtml += `<div class="estado-fonte"><b>${esc(c.jogo.casa)} – ${esc(c.jogo.fora)}</b> <span class="suave">${dataHora(c.jogo.data)}</span>
+      ${r ? `<span class="suave"> · resultado ${r.final.join("-")} (int. ${r.int.join("-")})</span>` : `<span class="suave"> · à espera do resultado</span>`}
+      <div class="peq">${esc(c.casa_apostas)} · ${esc(c.mercado.nome)} (${esc(NOME_ESC[c.mercado.escopo])})</div><div class="peq">${ops}</div>
+      <button class="ligacao" data-apagar="${esc(c.chave)}">apagar</button></div>`;
+  }
+  app.innerHTML = `<h1>As minhas odds</h1>
+    <p class="suave peq">Guardadas só neste telemóvel. ✔ ganhou · ✖ perdeu · ↺ devolvida. Entre parênteses: valor esperado segundo o modelo.</p>
+    ${n ? `<div class="alertas">Se tivesses apostado 1 € em cada uma das ${n} opções com valor positivo (já com resultado):
+      <b class="${lucro >= 0 ? "pos" : "neg"}">${lucro >= 0 ? "+" : ""}${fN(lucro)} €</b>. Com poucos jogos, isto é sobretudo sorte.</div>` : ""}
+    <div class="form-odds"><button id="exp" class="botao">Exportar</button>
+    <label class="botao">Importar<input id="imp" type="file" accept="application/json,.json" hidden></label>
+    <span id="imp-msg" class="suave peq"></span></div>
+    ${lista.length ? linhasHtml : `<p class="indisp">Ainda não guardaste odds. Abre um jogo → separador "Comparar odds".</p>`}`;
+  document.getElementById("exp").addEventListener("click", () => exportarOdds(lista));
+  document.getElementById("imp").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const k = await importarOdds(f);
+      document.getElementById("imp-msg").textContent = `${k} registos importados.`;
+      setTimeout(vistaHistoricoOdds, 800);
+    } catch (err) { document.getElementById("imp-msg").textContent = "Erro: " + err.message; }
+  });
+  app.querySelectorAll("[data-apagar]").forEach((b) => b.addEventListener("click", async () => {
+    if (confirm("Apagar estas odds?")) { await OddsDB.apagar(b.dataset.apagar); vistaHistoricoOdds(); }
+  }));
 }
 
 async function vistaJogo(id) {
@@ -172,6 +302,7 @@ async function vistaJogo(id) {
       verde forte: ≥ ${LIMIARES.muitoAlta * 100}%. Modelo ${esc(j.modelo.versao)}, treinado com ${j.modelo.jogos_treino} jogos até ${esc(j.modelo.treinado_ate)}.</p>`;
     app.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { ui.tab = b.dataset.tab; render(); }));
     app.querySelectorAll("[data-escopo]").forEach((b) => b.addEventListener("click", () => { ui.escopo = b.dataset.escopo; render(); }));
+    if (ui.tab === "odds") ligarOdds(j);
   };
   render();
 }
@@ -265,6 +396,7 @@ async function router() {
     if (h.startsWith("#/jogo/")) await vistaJogo(decodeURIComponent(h.slice(7)));
     else if (h === "#/estado") await vistaEstado();
     else if (h === "#/fiabilidade") await vistaFiabilidade();
+    else if (h === "#/odds") await vistaHistoricoOdds();
     else await vistaLista();
   } catch (e) {
     app.innerHTML = `<p class="vazio">Não foi possível carregar os dados (${esc(e.message)}).<br>Se estiveres sem internet, abre a app uma vez com ligação.</p>`;

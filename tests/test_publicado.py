@@ -54,6 +54,18 @@ def test_estado_valido():
     datetime.fromisoformat(e["atualizado_em"])
 
 
+def test_ficheiros_da_app_existem():
+    """Tudo o que o service worker guarda e o index.html carrega tem de existir (senão a instalação falha)."""
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    base = re.search(r"const BASE = \[(.*?)\];", sw, re.S).group(1)
+    for nome in re.findall(r'"([^"]+)"', base):
+        if nome != "./":
+            assert (SITE / nome).exists(), f"sw.js refere {nome}, que não existe"
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    for nome in re.findall(r'(?:src|href)="([^"#:]+)"', html):
+        assert (SITE / nome).exists(), f"index.html refere {nome}, que não existe"
+
+
 def test_nenhum_segredo_publicado():
     segredos = []
     env = config.RAIZ / ".env"
