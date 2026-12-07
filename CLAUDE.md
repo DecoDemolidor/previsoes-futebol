@@ -39,7 +39,9 @@ pipeline/
   config.py        ligas, épocas (mudança automática a 1 de julho), parâmetros do modelo
   cache.py         cache SQLite de pedidos HTTP, novas tentativas, ritmo por servidor
   fontes/fdcouk.py football-data.co.uk (histórico, intervalo, xG, cantos, odds de fecho, fixtures.csv)
-  fontes/fdorg.py  football-data.org (calendário completo + resultados recentes)
+  fontes/apifootball.py API-Football (calendário 7 dias + resultados recentes; fonte principal)
+  fontes/fdorg.py  football-data.org (opcional, igual mas sem Süper Lig)
+  avaliar.py       autoavaliação das previsões registadas (fase 4)
   equipas.py       correspondência automática de nomes entre fontes (por jogos comuns)
   modelo.py        Dixon-Coles por partes (1.ª e 2.ª parte) com decaimento temporal
   mercados.py      matrizes de resultados → todos os mercados
@@ -48,7 +50,7 @@ pipeline/
   atualizar.py     orquestração completa
   backtest.py      backtesting semana a semana + relatório
   icones.py        gera os ícones PNG
-web/               PWA (HTML/CSS/JS sem frameworks, service worker)
+web/               PWA (HTML/CSS/JS sem frameworks, service worker); odds.js = fase 8
 tests/             pytest
 reports/           relatório de backtesting (publicado na página de fiabilidade)
 .github/workflows/atualizar.yml   atualização 3x/dia + publicação + alertas
@@ -63,7 +65,9 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 2. **Horizonte:** hoje + 7 dias (ex.: de domingo a domingo). 3 atualizações por dia.
 3. **Fonte principal: football-data.co.uk** — gratuita, CSV, resultado ao intervalo, xG (só desde
    2026/27), cantos (só jogo completo), cartões, remates, odds de fecho. Atualiza ~2x por semana, por
-   isso os resultados recentes vêm do football-data.org.
+   isso o calendário de 7 dias e os resultados recentes vêm da **API-Football** (chave Pro do próprio
+   utilizador, 7500 pedidos/dia). Sem chave, cai para o `fixtures.csv`; o football-data.org fica
+   como fonte opcional.
 4. **Modelo por partes em vez de fração fixa:** dois modelos de Poisson (1.ª e 2.ª parte) com forças
    comuns e um desvio por equipa entre partes, encolhido por penalização L2 (`reg_parte`). O jogo é
    a convolução das duas partes → coerência parte+parte=jogo garantida por construção. Correção
@@ -86,20 +90,28 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     a avaliação honesta é a das previsões registadas (fase 4).
 11. **clubelo.com** não respondeu nos testes de 2026-12-06; para as competições europeias o plano B
     é um Elo próprio calculado a partir dos resultados.
+12. **Nomes de equipas entre fontes:** aprendidos pelos jogos terminados comuns (mesma data, intervalo
+    e final) → `estado/equipas_aprendidas.json`; correções em `pipeline/equipas_manual.json`; nunca
+    dois nomes externos para a mesma equipa (evita "Atletico Madrid" → "Real Madrid").
+13. **Odds das casas (fase 8) só no telemóvel:** IndexedDB, sem servidor nem contas; exportar/importar
+    em JSON para cópia de segurança. Nada de recolha automática nas casas de apostas (regra do SPEC).
 
 ## Tabela de cobertura (atualizar sempre)
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
 |---|---|---|---|---|---|---|---|
-| Liga Portugal (P1) | fd.co.uk ✅ | fd.org (chave) / fixtures.csv | 26/27 ✅ | jogo ✅, partes ❌ | ✅ | a testar | a testar |
-| Premier League (E0) | ✅ | fd.org / fixtures.csv | 26/27 ✅ | jogo ✅ | ✅ | a testar | Understat? |
-| La Liga (SP1) | ✅ | fd.org / fixtures.csv | 26/27 | jogo ✅ | ✅ | a testar | Understat? |
-| Serie A (I1) | ✅ | fd.org / fixtures.csv | 26/27 | jogo ✅ | ✅ | a testar | Understat? |
-| Bundesliga (D1) | ✅ | fd.org / fixtures.csv | 26/27 | jogo ✅ | ✅ | a testar | Understat? |
-| Ligue 1 (F1) | ✅ | fd.org / fixtures.csv | 26/27 | jogo ✅ | ✅ | a testar | Understat? |
-| Eredivisie (N1) | ✅ | fd.org / fixtures.csv | 26/27 ✅ | jogo ✅ | ✅ | a testar | ❌ |
-| Süper Lig (T1) | ✅ | só fixtures.csv (fd.org não tem no plano grátis) | 26/27 ✅ | jogo ✅ | ✅ | a testar | ❌ |
-| Champions League | fd.org (chave) | fd.org | ❌ | ❌ | ❌ | a testar | ❌ |
-| Liga Europa / Conference | API-Football? | API-Football? | ❌ | ❌ | ❌ | a testar | ❌ |
-| Liga Saudita | API-Football? | ? | ❌ | ❌ | ❌ | ? | ❌ |
+"API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
+| Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
+|---|---|---|---|---|---|---|---|
+| Liga Portugal (P1) | fd.co.uk ✅ + API-F recentes | API-F (94) ✅ / fixtures.csv | 26/27 ✅ | jogo ✅, partes ❌ | ✅ | API-F (fase 7) | API-F (fase 7) |
+| Premier League (E0) | ✅ + API-F | API-F (39) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
+| La Liga (SP1) | ✅ + API-F | API-F (140) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
+| Serie A (I1) | ✅ + API-F | API-F (135) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
+| Bundesliga (D1) | ✅ + API-F | API-F (78) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
+| Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
+| Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
+| Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
+| Champions League | API-F (2) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga Europa / Conference | API-F (3 / 848) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
+| Liga Saudita | API-F (307) — fase 5 | API-F | ❌ | ❌ | ❌ | API-F | API-F |
 
 Cantos por parte: nenhuma fonte gratuita encontrada → serão estimativas assinaladas (fase 6).
