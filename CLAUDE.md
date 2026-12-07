@@ -145,10 +145,33 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     quando restam mais de 1500 pedidos no dia (`/status`, que não conta) e no máximo 150 por
     atualização (60% para páginas de jogadores, o resto para planteis/lesões/cartões). `PF_POUPAR=1`
     no PC = zero pedidos destes.
+20. **Fatores de contexto (fase 9, `pipeline/fatores.py`):** pedido do utilizador (fator casa, pressão
+    da tabela, cansaço/rotação). Regra: um fator só altera as probabilidades se melhorar o log loss do
+    1X2 na época de fora sem piorar o mais/menos 2,5 (validação cruzada por época sobre as previsões
+    semanais do modelo, 9075 jogos, `python -m pipeline.backtest_fatores`; efeitos θ/δ por
+    verosimilhança de Poisson penalizada nos golos de cada parte). Entram: **luta pela permanência**
+    e **sem objetivos** (`config.FATORES`). Ficam só como informação (pioraram): descanso ≤ 3,5 dias,
+    jogo europeu nos 4 dias antes/depois, luta pelo título/Europa, fator casa próprio de cada equipa
+    (sobreajusta: o fator casa médio por liga e por parte já está no modelo de golos). Ajuste total
+    por equipa limitado a ±0,15 em log. O calendário não tem taças nacionais nem seleções. A tabela
+    usa vagas aproximadas (`CLASSIFICACAO`), que mudam de época para época. Separador "Contexto".
+21. **Historial europeu (`pipeline/historial.py`):** épocas na fase principal da Liga dos Campeões nas
+    últimas 10 (API-Football desde 2015, épocas passadas guardadas 30 dias) ajustam os golos esperados
+    nas europeias (`config.HISTORIAL`; 1X2 0,9468 → 0,9438). Oitavos+ e "qualquer prova europeia"
+    testados e mais fracos. Só se aplica se as 10 épocas estiverem completas na fonte.
+22. **5 épocas de jogos europeus** (em vez de 3, decisão 14): melhor no backtesting 2025/26 e igual ao
+    horizonte dos coeficientes UEFA. A força de cada liga (ranking) aparece no separador Contexto.
+23. **Remates, remates à baliza e cartões (P3, `pipeline/estatisticas.py`):** mesmo modelo dos cantos
+    (`reg=20`, grelha 5/10/20/50), jogo completo, só nas 8 ligas (fd.co.uk). Cartões = amarelos +
+    vermelhos. Sem odds gratuitas: referência = média da liga (`reports/backtest_estatisticas.md`).
+24. **Auto-recalibração (`pipeline/recalibrar.py`):** depois de cada avaliação, se ≥ 150 jogos e a
+    calibração piorar (erro > 0,05 ou log loss 1X2 > 1,03), testa `esticar`/`xi` nos últimos 120 dias;
+    só muda com melhoria ≥ 0,002 e sem piorar a época anterior; no máximo a cada 14 dias. Registo em
+    `estado/parametros.json` + `estado/recalibracoes.json` (CHANGELOG automático, página Fiabilidade).
+25. **Teste de alertas:** `PF_SIMULAR_FALHA=<parte do endereço>` (input `simular_falha` do workflow)
+    faz essa fonte "falhar" sem cópia → issue de alerta; a corrida normal seguinte fecha-a.
 
 ## Tabela de cobertura (atualizar sempre)
-| Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
-|---|---|---|---|---|---|---|---|
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
 | Competição | Resultados + intervalo | Calendário 7 dias | xG equipa | Cantos | Odds fecho | Lesões | Jogadores |
 |---|---|---|---|---|---|---|---|
@@ -160,7 +183,7 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 | Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
-| Liga dos Campeões | API-F (2) ✅ 3 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | da liga nacional (se for uma das 9) |
+| Liga dos Campeões | API-F (2) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | API-F | da liga nacional (se for uma das 9) |
 | Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | ❌ | ❌ | LE: API-F; LC: castigos dos cartões | da liga nacional (se for uma das 9) |
 | Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | ❌ | ❌ | — | — |
 | Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | ❌ | ❌ | ❌ (só expulsões) | API-F |
@@ -170,3 +193,8 @@ As competições só com API-Football ficam indisponíveis se a chave deixar de 
 Cantos: jogo completo com dados reais (fd.co.uk) nas 8 ligas; por parte, cantos reais da API-Football
 (`/fixtures/statistics?half=true`, 1 pedido por jogo, recolhidos aos poucos) só para medir a fração em
 cada parte → mercados por parte assinalados como estimativa. Europeias e Saudita sem cantos.
+
+Remates, remates à baliza e cartões: jogo completo nas 8 ligas (fd.co.uk); indisponíveis nas
+europeias e na Saudita. Fatores de contexto: classificação e calendário nas 8 ligas (ajuste só pela
+classificação); nas europeias, liga nacional, ranking de força das ligas e historial na Liga dos
+Campeões (ajuste pelo historial); na Saudita, nenhum.

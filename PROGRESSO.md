@@ -1,8 +1,32 @@
 # PROGRESSO
 
-## Fase atual: fase 7 publicada (dados a encher) → a seguir, fase 9 (robustez)
+## Fase atual: fase 9 (robustez + fatores de contexto) — em fecho
 App em uso: https://decodemolidor.github.io/previsoes-futebol/ (instalada no Chrome do Android a 2026-12-06).
 Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 ligas confirmados online).
+
+### Fase 9 + pedidos de 2026-12-07 (fator casa, tabela, cansaço, ligas europeias, historial)
+- [x] **Fatores de contexto** (`pipeline/fatores.py`, CLAUDE.md 20): descanso, jogo europeu antes/
+      depois, luta pela permanência, luta pelo título/Europa, sem objetivos, fator casa por equipa.
+      Testados um a um em validação cruzada por época (9075 jogos, `reports/backtest_fatores.md`).
+      **Entram:** luta pela permanência e sem objetivos (só nas últimas 12/8 jornadas). **Só
+      informação:** os outros (pioraram as previsões na época de fora). Ajuste máx. ±16% por equipa.
+- [x] **Ligas europeias:** a força de cada campeonato nacional já estava no modelo europeu; agora com
+      5 épocas de jogos europeus (melhor do que 3) e o ranking de força das 55 ligas no separador
+      Contexto. **Historial europeu** (épocas na Liga dos Campeões nas últimas 10) entra nas
+      europeias (CLAUDE.md 21, `reports/backtest_historial.md`).
+- [x] **Remates, remates à baliza e cartões** (P3): separador "Remates e cartões" + quadro do topo,
+      8 ligas (`reports/backtest_estatisticas.md`).
+- [x] **Auto-recalibração** (`pipeline/recalibrar.py`, CLAUDE.md 24) + registo na Fiabilidade.
+- [x] **Teste de alertas** com `simular_falha` no workflow (CLAUDE.md 25).
+- [x] App: separador "Contexto" (situação de cada equipa, o que conta e o que é só informação, efeito
+      nos golos esperados) e aviso "Ajuste de contexto já incluído" no topo do jogo; Fiabilidade com
+      os 3 relatórios novos.
+- [x] Revisão dos 144 jogos publicados (2026-12-07): 41 jogos europeus com ajuste pelo historial;
+      nas ligas nenhum ajuste ainda (faltam 21–22 jornadas: a tabela só conta no fim da época).
+      Corrigido: datas provisórias da API (jogos sem hora marcada) contavam como jogo extra.
+- [ ] Simular falha de uma fonte no GitHub (issue de alerta) e confirmar que fecha sozinha.
+- [ ] Mudança de época (1 de julho): teste automático com a época nova ainda sem ficheiros.
+- [ ] 7 dias seguidos sem intervenção (critério de tempo).
 
 ### Fase 7 — publicada (2026-12-07), dados a encher sozinhos
 - [x] Marcadores (`pipeline/marcadores.py`): marcar no jogo / 1.ª parte / 2.ª parte, 2+ golos, 1.º
@@ -57,7 +81,7 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
   europeias e Saudita (sem fonte gratuita), por isso sem comparação com o mercado nelas.
 
 ### Por confirmar (automático)
-- [ ] Primeira execução **agendada** (07:00 UTC de 2026-12-07) com sucesso → fecha o critério da fase 3.
+- [x] Primeira execução **agendada** com sucesso (2026-12-07, 08:42 UTC) → critério da fase 3 fechado.
 - [ ] Fase 4: depois da primeira jornada real, a página "Fiabilidade" mostra métricas das previsões registadas.
 
 ### MVP (fases 1–3) — feito a 2026-12-06
@@ -119,3 +143,5 @@ Abre http://localhost:8000 com as previsões reais.
 - A lista de lesões da API para um jogo só aparece perto da data (atualizada 3x/dia).
 - A app do Claude no Windows virtualiza o `AppData`: as ferramentas estão em `C:\Users\pelle\.local` e `C:\Users\pelle\.uv`.
 - clubelo.com sem resposta (2026-12-06).
+- Fatores de contexto: o calendário não tem taças nacionais nem jogos de seleções; as vagas
+  europeias/descida da tabela são aproximadas (mudam de época para época).

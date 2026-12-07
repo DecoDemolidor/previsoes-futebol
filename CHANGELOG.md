@@ -1,6 +1,30 @@
 # CHANGELOG
 
 Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáticas, a partir da fase 9).
+As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
+página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
+
+## dc-partes-1.2 + estatisticas-1.0 — 2026-12-07
+- **Fatores de contexto (8 ligas):** ajuste aos golos esperados de cada equipa pela situação na
+  tabela, só nas últimas jornadas: luta pela permanência (a ≤ 4 pontos da linha de descida, últimas
+  12 jornadas: golos sofridos −9,4%, marcados +1,9%) e sem objetivos (salva e sem hipótese de subir,
+  últimas 8 jornadas: sofridos +11,5%, marcados −2,7%). Ajuste total limitado a ±0,15 em log.
+  Validação cruzada por época, 9075 jogos: log loss 1X2 0,97389 → 0,97322; mais/menos 2,5
+  0,67130 → 0,67091. Testados e rejeitados (pioraram a época de fora): descanso ≤ 3,5 dias, jogo
+  europeu nos 4 dias antes/depois, luta pelo título/Europa, fator casa próprio de cada equipa.
+- **Historial europeu (Liga dos Campeões, Liga Europa, Conferência):** épocas na fase principal da
+  Liga dos Campeões nas últimas 10 (0–1): golos marcados +21,4% e sofridos −9,1% para 10 de 10, antes
+  do limite. Validação cruzada 2025/26 + 2026/27, 1641 jogos: log loss 1X2 0,94682 → 0,94380.
+  Só se aplica com as 10 épocas completas na fonte.
+- **Modelo europeu:** 5 épocas de jogos europeus no treino em vez de 3 (log loss 1X2 2025/26
+  0,96185 → 0,95974).
+- **Remates, remates à baliza e cartões (P3):** modelo igual ao dos cantos (penalização 20, escolhida
+  numa grelha 5/10/20/50), só jogo completo e só nas 8 ligas. Melhor do que a média da liga em todos
+  os mercados testados (ex.: total de remates 24,5: 0,660 vs 0,681).
+- **Auto-recalibração:** se a calibração das previsões registadas piorar de forma consistente
+  (≥ 150 jogos, erro de calibração > 0,05 ou log loss 1X2 > referência + 0,03), testa `esticar` e
+  `xi` nos últimos 120 dias e só muda com melhoria ≥ 0,002 sem piorar a época anterior; no máximo
+  uma vez a cada 14 dias.
 
 ## marcadores-1.0 — 2026-12-07
 - Marcadores: golos esperados da equipa por parte repartidos pelos jogadores (taxa por 90' com 50%
