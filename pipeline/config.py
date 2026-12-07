@@ -60,7 +60,7 @@ MODELO = {
     "prior_novo_defesa": -0.15,
     "max_golos_parte": 10,
 }
-VERSAO_MODELO = "dc-partes-1.1"
+VERSAO_MODELO = "dc-partes-1.2"   # 1.2: fatores de contexto (classificação) e historial europeu
 
 # Modelo comum das competições europeias (ver CLAUDE.md, decisão 14).
 MODELO_EUROPA = {
@@ -72,7 +72,23 @@ MODELO_EUROPA = {
 # Cantos nas competições europeias e na Liga Saudita (dados da API-Football): código pronto mas
 # DESLIGADO (sem recolha nem publicação) até ser retomado e testado; ver PROGRESSO.md.
 CANTOS_API_ATIVO = False
-EPOCAS_EUROPA = 3         # épocas de jogos europeus no treino (as ligas nacionais: 2)
+EPOCAS_EUROPA = 5         # épocas de jogos europeus no treino (as ligas nacionais: 2); 5 > 3 no backtesting
+                          # (como os coeficientes UEFA, que também usam 5 épocas)
+
+# Fatores de contexto (descanso, jogos europeus, classificação) nas 8 ligas: só os que melhoraram a
+# época de fora no backtesting (reports/backtest_fatores.md). Efeitos em log dos golos esperados:
+# "ataque" = nos golos que a equipa marca, "defesa" = nos golos que sofre. Validação cruzada por
+# época (9075 jogos, 2023/24–2026/27): log loss 1X2 0,97389 → 0,97322; mais/menos 2,5 0,67130 → 0,67091;
+# melhora em todas as épocas completas. Descanso curto, jogo europeu antes/depois, luta pelo título/
+# Europa e fator casa por equipa pioraram a época de fora: ficam só como informação na app.
+FATORES: dict = {"nomes": ["luta_descida", "sem_objetivos"],
+                 "ataque": {"luta_descida": 0.0188, "sem_objetivos": -0.0277},
+                 "defesa": {"luta_descida": -0.0983, "sem_objetivos": 0.1092}, "reg": 20.0}
+
+# Historial europeu de cada clube nas competições europeias (reports/backtest_historial.md):
+# épocas na fase principal da Liga dos Campeões nas últimas 10, em 0–1. Validação cruzada
+# 2025/26 + 2026/27 (1641 jogos): log loss 1X2 0,9468 → 0,9438; mais/menos 2,5 0,6790 → 0,6785.
+HISTORIAL: dict = {"nomes": ["exp_cl"], "ataque": {"exp_cl": 0.1943}, "defesa": {"exp_cl": -0.0958}, "reg": 20.0}
 
 
 def agora() -> datetime:
