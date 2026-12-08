@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-08T08:30:44+00:00",
+ "atualizado_em": "2026-12-08T14:18:58+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1340,
     "k": 12.79,
-    "jogos_com_partes": 72,
+    "jogos_com_partes": 78,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -64,7 +64,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 13.79,
-    "jogos_com_partes": 110,
+    "jogos_com_partes": 112,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -83,7 +83,7 @@
    "cantos": {
     "jogos": 1671,
     "k": 14.22,
-    "jogos_com_partes": 110,
+    "jogos_com_partes": 116,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -102,7 +102,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 10.4,
-    "jogos_com_partes": 110,
+    "jogos_com_partes": 116,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -121,7 +121,7 @@
    "cantos": {
     "jogos": 1331,
     "k": 17.75,
-    "jogos_com_partes": 90,
+    "jogos_com_partes": 92,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -134,13 +134,13 @@
    "treinado_ate": "2026-12-08",
    "jogos": 1415,
    "rho": [
-    0.0485,
+    0.0486,
     -0.0308
    ],
    "cantos": {
     "jogos": 1415,
     "k": 11.49,
-    "jogos_com_partes": 90,
+    "jogos_com_partes": 93,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -159,7 +159,7 @@
    "cantos": {
     "jogos": 1358,
     "k": 13.12,
-    "jogos_com_partes": 89,
+    "jogos_com_partes": 97,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -178,7 +178,7 @@
    "cantos": {
     "jogos": 1465,
     "k": 12.67,
-    "jogos_com_partes": 89,
+    "jogos_com_partes": 96,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -218,7 +218,7 @@
    ],
    "cantos": {
     "jogos": 1281,
-    "k": 12.55,
+    "k": 12.54,
     "jogos_com_partes": 735,
     "partes_proprias": true
    },
@@ -230,7 +230,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 55,
+  "pedidos": 0,
   "jogos_terminados": 24950,
   "jogos_consultados": 24950,
   "com_cantos": 15798,
@@ -239,7 +239,7 @@
   "erro": null,
   "partes": {
    "jogos": 1791,
-   "pedidos": 309
+   "pedidos": 0
   }
  },
  "recolha_odds": {
