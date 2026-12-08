@@ -185,15 +185,18 @@ function conteudoContexto(j) {
 }
 
 function conteudoEstatisticas(j) {
-  if (!j.estatisticas) {
-    return `<p class="indisp">Remates e cartões indisponíveis para esta competição: só há dados gratuitos destas estatísticas, jogo a jogo,
-      para as 8 ligas principais (football-data.co.uk).</p>`;
-  }
-  let h = `<p class="suave peq">Só jogo completo (não há dados gratuitos por parte). Cartões: amarelos + vermelhos, cada cartão conta 1.</p>`;
+  const api = ["CL", "EL", "ECL", "SAU"].includes(j.liga);
+  const porque = api ? "com os dados da API-Football, o modelo não foi melhor do que a simples média no backtesting desta competição, "
+    + "ou uma das equipas ainda tem poucos jogos com estas estatísticas (ver Fiabilidade)" : "uma das equipas tem poucos jogos com estas estatísticas";
+  if (!j.estatisticas) return `<p class="indisp">Remates e cartões indisponíveis para este jogo: ${porque}.</p>`;
+  let h = `<p class="suave peq">Só jogo completo. Cartões: amarelos + vermelhos, cada cartão conta 1${
+    api ? "; dados da API-Football" : "; dados do football-data.co.uk"}.</p>`;
   for (const [g, n] of ESTATS) {
     const ms = j.mercados.filter((m) => m.grupo === g);
     if (ms.length) h += `<h2>${n}</h2>${ms.map(cartaoMercado).join("")}`;
   }
+  const falta = ESTATS.filter(([g]) => !j.mercados.some((m) => m.grupo === g)).map(([, n]) => n.toLowerCase());
+  if (falta.length) h += `<p class="indisp">Indisponíveis: ${falta.join(", ")} — ${porque}.</p>`;
   return h;
 }
 
@@ -230,8 +233,10 @@ function conteudoTab(j, st) {
       const ci = j.cantos_info;
       h += `<p class="suave peq">Modelo de cantos treinado com ${ci.jogos_treino} jogos (cantos reais do jogo completo).
         ${ci.fracao_1p ? `<span class="est">estimativa*</span>: por parte, a média do jogo é dividida pela fração real de cantos na 1.ª parte
-        (${fPct(ci.fracao_1p[0])} da casa, ${fPct(ci.fracao_1p[1])} de fora), medida em ${ci.jogos_com_partes} jogos com cantos por parte${
-        ["CL", "EL", "ECL", "SAU"].includes(j.liga) ? " das 8 ligas principais (não há cantos por parte desta competição)" : ""}.
+        (${fPct(ci.fracao_1p[0])} da casa, ${fPct(ci.fracao_1p[1])} de fora), medida em ${ci.jogos_com_partes} jogos com cantos reais por parte${
+        ci.partes_proprias ? (["CL", "EL", "ECL"].includes(j.liga) ? " das três competições europeias"
+          : j.liga === "SAU" ? " da Liga Saudita" : " desta liga")
+          : " de todas as competições (ainda não há jogos suficientes desta)"}.
         Não há forças por parte para cada equipa.` : ""}</p>`;
     }
     return h;
@@ -574,10 +579,26 @@ async function fiabilidadeCantosApi() {
       <p class="suave peq">Liga dos Campeões, Liga Europa e Conferência, com os campeonatos nacionais das equipas no treino.
       "Sem ligas": o mesmo modelo sem a força de cantos de cada liga nacional. ${media(e)}</p>`
       + tab(e, [["modelo", "modelo"], ["sem_ligas", "sem ligas"], ["referencia", "só média"]])
-      + `<p class="suave peq">A 1.ª e a 2.ª parte destas provas usam a divisão medida nas 8 ligas (estimativa).</p>`;
+      + partesApi(b, s, "Liga Saudita") + partesApi(b, e, "europeias");
   } catch {
     return "";   // ainda sem relatório
   }
+}
+
+/* Cantos por parte (estimativa*): divisão das 8 ligas vs a medida na própria competição. */
+function partesApi(b, r, nome) {
+  const p = r.partes;
+  if (!p) return "";
+  const fr = (x) => (x ? `${fPct(x[0])} da casa, ${fPct(x[1])} de fora` : "—");
+  const linhas = [["1p", "1.ª parte"], ["2p", "2.ª parte"]].filter(([e]) => p[e]?.propria?.n).map(([e, n]) =>
+    ["ou4.5", "mais", "casa2.5"].map((k) => `<tr><td>${n}: ${NOMES_CANTOS[k]}</td><td>${p[e].propria[k].n}</td>
+      <td>${fN(p[e].oito[k].log_loss, 3)}</td><td>${fN(p[e].propria[k].log_loss, 3)}</td>
+      <td>${fN(p[e].propria[k].erro_calibracao, 3)}</td></tr>`).join("")).join("");
+  return `<h3>Cantos por parte — ${nome} (${p.jogos} jogos com cantos reais por parte)</h3>
+    <p class="suave peq">Fração dos cantos na 1.ª parte: ${fr(p.fracao)} nesta competição; ${fr(b.fracao_8_ligas?.fracao)} nas 8 ligas.
+    Semana a semana, o modelo do jogo completo é dividido com uma ou outra (a própria só com jogos anteriores).</p>
+    <table class="metricas"><tr><th>Mercado</th><th>Jogos</th><th>Log loss divisão 8 ligas</th><th>Log loss divisão própria</th>
+    <th>Erro calib.</th></tr>${linhas}</table>`;
 }
 
 async function fiabilidadeExtra() {
@@ -595,6 +616,24 @@ async function fiabilidadeExtra() {
         + Object.entries(nomes).map(([m, nm]) => `<tr><td>${nm}</td><td>${r.modelo[m].n}</td><td>${fN(r.modelo[m].log_loss, 3)}</td>
           <td>${fN(r.modelo[m].erro_calibracao, 3)}</td><td>${fN(ref[m].log_loss, 3)}</td></tr>`).join("") + `</table>`;
     }
+  } catch { /* sem relatório */ }
+  try {
+    const b = await getJSON("dados/backtest_estatisticas_api.json");
+    h += `<h2>Backtesting — remates e cartões na Liga Saudita e nas europeias</h2>
+      <p class="suave peq">Jogo completo (API-Football); semana a semana, o modelo só conhece os jogos anteriores. A referência é só a média.
+      Só aparecem na app as estatísticas em que o modelo foi melhor do que a média nos três mercados ("ligado").</p>
+      <table class="metricas"><tr><th>Competição</th><th>Estatística</th><th>Jogos</th><th>Log loss modelo<br>(mais · total · casa)</th>
+      <th>Log loss só média</th><th>Ligado</th></tr>`;
+    for (const [comp, nome] of [["SAU", "Liga Saudita"], ["europa", "Europeias"]]) {
+      for (const [k, n] of ESTATS) {
+        const r = b[comp]?.[k];
+        if (!r?.modelo?.n) continue;
+        const ll3 = (v) => ["mais", "total", "casa"].map((m) => fN(r[v][m].log_loss, 3)).join(" · ");
+        h += `<tr><td>${nome}</td><td>${n}</td><td>${r.modelo.n}</td><td>${ll3("modelo")}</td><td>${ll3("referencia")}</td>
+          <td>${r.validado ? "sim" : "não"}</td></tr>`;
+      }
+    }
+    h += `</table>`;
   } catch { /* sem relatório */ }
   try {
     const b = await getJSON("dados/backtest_fatores.json");

@@ -118,13 +118,38 @@ def epoca(cache: Cache, id_liga: int, ano: int, idade: float) -> tuple[pd.DataFr
 
 
 def cantos_estat(lista) -> float | None:
-    """Cantos de uma equipa numa lista de estatísticas da API. A API usa null tanto para 0 como
-    para "sem dados": só conta como 0 se o jogo tiver outras estatísticas (posse ou remates);
-    com tudo a null (jogo sem cobertura, ex.: pré-eliminatórias) os cantos ficam indisponíveis."""
+    """Cantos de UMA equipa (regra conservadora, sem ver a outra equipa): null só conta como 0 se
+    houver posse ou remates. Para um jogo, usar estat_jogo (que também olha para a outra equipa)."""
     st = {s.get("type"): s.get("value") for s in lista or []}
     if "Corner Kicks" not in st or (st.get("Ball Possession") is None and st.get("Total Shots") is None):
         return None
     return float(st["Corner Kicks"] or 0)
+
+
+EXTRA = {"remates": ("Total Shots",), "remates_baliza": ("Shots on Goal",), "cartoes": ("Yellow Cards", "Red Cards")}
+ESTAT_JOGO = {"cantos": ("Corner Kicks",), **EXTRA}
+
+
+def estat_jogo(casa, fora) -> dict[str, tuple[float, float] | None]:
+    """Estatísticas (casa, fora) de um jogo, a partir das listas de cada equipa da API.
+
+    A API usa null tanto para 0 como para "sem dados". Decide-se ao nível do jogo, para cada
+    estatística: null conta como 0 se o jogo tiver essa estatística (a outra equipa tem valor) ou
+    outras estatísticas (posse ou remates de alguma equipa); senão fica None (sem cobertura, ex.:
+    pré-eliminatórias). Assim um jogo com cantos 1 e 7 mas sem posse nem remates conta."""
+    sts = [{s.get("type"): s.get("value") for s in lista or []} for lista in (casa, fora)]
+    if not all(sts):
+        return {k: None for k in ESTAT_JOGO}
+    geral = any(s.get("Ball Possession") is not None or s.get("Total Shots") is not None for s in sts)
+    out = {}
+    for k, tipos in ESTAT_JOGO.items():
+        if not all(t in s for s in sts for t in tipos):
+            out[k] = None
+            continue
+        vals = [[s[t] for t in tipos] for s in sts]
+        tem = geral or any(v is not None for vv in vals for v in vv)
+        out[k] = tuple(float(sum(int(v or 0) for v in vv)) for vv in vals) if tem else None
+    return out
 
 
 def _eventos(f: dict) -> dict:
@@ -155,15 +180,16 @@ def _eventos(f: dict) -> dict:
                 jogadores[str(p["player"]["id"])] = [(t.get("team") or {}).get("id"), int(m),
                                                      int((s.get("shots") or {}).get("on") or 0),
                                                      (s.get("games") or {}).get("position")]
-    cantos = {}
+    listas = {}
     for t in f.get("statistics") or []:
-        c = cantos_estat(t.get("statistics"))
-        if c is not None:
-            cantos["casa" if t["team"]["id"] == casa_id else "fora"] = c
+        listas["casa" if t["team"]["id"] == casa_id else "fora"] = t.get("statistics")
+    est = estat_jogo(listas.get("casa"), listas.get("fora"))
+    extra = {k: list(est[k]) for k in EXTRA if est[k] is not None}
     return {"casa_id": casa_id, "fora_id": fora_id, "data": f["fixture"]["date"],
             "estado": f["fixture"]["status"]["short"], "golos": golos, "cartoes": cartoes, "minutos": minutos,
             "jogadores": jogadores,
-            "cantos": [cantos["casa"], cantos["fora"]] if len(cantos) == 2 else None,
+            "cantos": list(est["cantos"]) if est["cantos"] else None,
+            "extra": extra or None,
             "tem_eventos": bool(f.get("events"))}
 
 
@@ -179,11 +205,13 @@ def detalhes_lote(cache: Cache, ids: list[int]) -> dict[int, dict | None]:
     return out
 
 
-def cantos_lote(cache: Cache, ids: list[int]) -> dict[int, tuple[float | None, float | None]]:
-    """Cantos (casa, fora) do jogo completo de até 20 jogos num só pedido (/fixtures?ids=)."""
+def estat_lote(cache: Cache, ids: list[int]) -> dict[int, dict]:
+    """Estatísticas do jogo completo de até 20 jogos num só pedido (/fixtures?ids=):
+    {id: {"cantos": (casa, fora) ou (None, None), "extra": {remates/remates_baliza/cartoes: [casa, fora]} ou None}}."""
     out = {}
     for i, d in detalhes_lote(cache, ids).items():
-        out[i] = tuple(d["cantos"]) if d and d["cantos"] else (None, None)
+        out[i] = {"cantos": tuple(d["cantos"]) if d and d["cantos"] else (None, None),
+                  "extra": d.get("extra") if d else None}
     return out
 
 

@@ -152,6 +152,43 @@ def test_recolha_gradual_respeita_orcamento(tmp_path, monkeypatch):
     c.fechar()
 
 
+def test_ligas_nacionais_dos_clubes_europeus(tmp_path, monkeypatch):
+    """Campeonatos fora das 9 ligas: só os que têm estatísticas de jogadores; as 9 têm prioridade."""
+    from pipeline import cache as cache_mod
+    monkeypatch.setenv("API_FOOTBALL_KEY", "chave-de-teste")
+    monkeypatch.setitem(cache_mod.RITMO, "v3.football.api-sports.io", 0.0)
+    c = Cache(tmp_path / "c.sqlite")
+
+    def get(url, **k):
+        if "/leagues?season=" in url:
+            return Resp({"errors": [], "response": [
+                {"league": {"id": 119}, "seasons": [{"year": 2026, "coverage": {"players": True}}]},
+                {"league": {"id": 999}, "seasons": [{"year": 2026, "coverage": {"players": False}}]}]})
+        lid, pg = int(url.split("league=")[1].split("&")[0]), int(url.split("page=")[1])
+        eq = 1 if lid == 94 else 7
+        jog = [{"player": {"id": lid * 100 + pg * 10 + i, "name": f"P{pg}{i}"},
+                "statistics": [{"league": {"id": lid}, "team": {"id": eq, "name": f"E{eq}"},
+                                "games": {"position": "Attacker", "appearences": 5, "lineups": 5, "minutes": 450},
+                                "goals": {"total": 2}, "penalty": {"scored": 0}, "shots": {"on": 4}}]}
+               for i in range(2)]
+        return Resp({"errors": [], "paging": {"current": pg, "total": 2}, "response": jog})
+
+    monkeypatch.setattr(c.sessao, "get", get)
+    monkeypatch.setattr(jogadores, "MIN_JOGADORES_EQUIPA", 4)
+    ctx = jogadores.Contexto(c, 2026, jogadores.Orcamento(100), {"P1": 94})
+    novas = ctx.adicionar_ligas({"L119": {"nome": "Superliga", "pais": "Denmark"},
+                                 "L999": {"nome": "Sem dados", "pais": "X"}, "L94": {"nome": "Liga Portugal", "pais": "Portugal"}})
+    assert novas == ["L119"] and "L119" in ctx.completas
+    assert ctx.equipa_liga[7] == "L119" and ctx.equipa_liga[1] == "P1"
+    assert ctx.nomes_ligas["L119"] == "Superliga (Denmark)" and len(ctx.df[ctx.df["liga"] == "L119"]) == 4
+    # cobertura parcial: equipa com menos jogadores do que o mínimo fica sem marcadores
+    monkeypatch.setattr(jogadores, "MIN_JOGADORES_EQUIPA", 5)
+    ctx2 = jogadores.Contexto(c, 2026, jogadores.Orcamento(0), {"P1": 94})
+    ctx2.adicionar_ligas({"L119": {"nome": "Superliga", "pais": "Denmark"}})
+    assert 7 not in ctx2.equipa_liga and ctx2.equipa_liga[1] == "P1"
+    c.fechar()
+
+
 def test_prever_com_marcadores():
     from tests.test_modelo import liga_simulada
     from pipeline.modelo import ajustar

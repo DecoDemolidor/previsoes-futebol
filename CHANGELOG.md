@@ -4,6 +4,23 @@ Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáti
 As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
 página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
 
+## remates, remates à baliza e cartões nas europeias e na Saudita — 2026-12-07
+- **Novo:** mercados de remates, remates à baliza e cartões (jogo completo) na Liga dos Campeões,
+  Liga Europa, Conferência e Liga Saudita, com o modelo das 8 ligas (nas europeias, força por liga
+  nacional). Validados no backtesting (`reports/backtest_estatisticas_api.md`): melhores do que só a
+  média nos três mercados testados, nas duas competições.
+- **Correção dos dados da API-Football:** o `null` passa a decidir-se por jogo (a outra equipa tem a
+  estatística, ou há posse/remates); a regra por equipa deitava fora jogos com cantos sem posse
+  (341 jogos recuperados). O modelo de cantos não muda.
+- **Marcadores:** clubes europeus de outros campeonatos com estatísticas de jogadores na API.
+
+## cantos por parte nas europeias e na Saudita — 2026-12-07
+- **Mudou:** a divisão dos cantos por parte nas europeias e na Liga Saudita passa a usar a fração
+  medida na própria competição (cantos reais por parte da API-Football) em vez da das 8 ligas:
+  1.ª parte 48,3% / 47,4% (Saudita) e 47,7% / 46,4% (europeias), antes 45,4% / 46,7%. Backtesting
+  (`reports/backtest_cantos_api.md`): soma do log loss dos 6 mercados por parte −0,009 e −0,010.
+  Os mercados por parte continuam assinalados como estimativa.
+
 ## odds das casas como referência — 2026-12-07
 - **Novo (só informação, não muda o modelo dc-partes-1.3):** probabilidade do mercado (média das
   casas da API-Football sem margem), melhor odd e odd da Betano em cada mercado, 1–14 dias antes do

@@ -82,22 +82,29 @@ def test_recolha_por_lotes(monkeypatch, tmp_path):
 
     def falso(cache, ids):
         pedidos.append(list(ids))
-        return {i: (float(i % 7), 3.0) for i in ids}
-    monkeypatch.setattr(af, "cantos_lote", falso)
+        return {i: {"cantos": (float(i % 7), 3.0),
+                    "extra": {"remates": [12.0, 9.0], "remates_baliza": [4.0, 3.0], "cartoes": [2.0, float(i % 3)]}}
+                for i in ids}
+    monkeypatch.setattr(af, "estat_lote", falso)
     c = Cache(tmp_path / "c.sqlite")
     d = pd.date_range("2025-01-01", periods=50, freq="D", tz=config.FUSO)
     jogos = pd.DataFrame({"id_ext": range(1, 51), "data": d, "estado": ["TERMINADO"] * 45 + ["AGENDADO"] * 5})
-    j, info = cantos.recolher_cantos(c, jogos, limite=2)
+    j, info = cantos.recolher_estat(c, jogos, limite=2)
     assert len(pedidos) == 2 and all(len(p) == 20 for p in pedidos) and info["em_falta"] == 5
-    assert j["cantos_casa"].notna().sum() == 40
-    j, info = cantos.recolher_cantos(c, jogos, limite=5)   # só pede o que falta
+    assert j["cantos_casa"].notna().sum() == 40 and j["remates_casa"].notna().sum() == 40
+    assert j.loc[j["id_ext"] == 50 - 5, "cartoes_fora"].item() == float(45 % 3)
+    j, info = cantos.recolher_estat(c, jogos, limite=5)   # só pede o que falta
     assert len(pedidos) == 3 and len(pedidos[-1]) == 5 and info["em_falta"] == 0
     # 0-0 guardado antes da correção dos null: volta a ser pedido (uma vez); depois já não
     c.db.execute("UPDATE estat SET casa=0, fora=0, obtido_em=? WHERE id=7", (cantos.CORRECAO_NULOS - 10,))
-    j, info = cantos.recolher_cantos(c, jogos, limite=5)
+    j, info = cantos.recolher_estat(c, jogos, limite=5)
     assert len(pedidos) == 4 and pedidos[-1] == [7]
-    j, info = cantos.recolher_cantos(c, jogos, limite=5)
+    j, info = cantos.recolher_estat(c, jogos, limite=5)
     assert len(pedidos) == 4
+    # cantos guardados antes de existir a tabela extra: pedidos de novo para ter remates e cartões
+    c.db.execute("DELETE FROM extra WHERE id IN (3, 4)")
+    j, info = cantos.recolher_estat(c, jogos, limite=5)
+    assert pedidos[-1] == [4, 3] and j["remates_casa"].notna().sum() == 45
     c.fechar()
 
 
@@ -119,6 +126,48 @@ def test_cantos_null_sem_estatisticas():
     assert af._eventos(f)["cantos"] is None
     f["statistics"] = [{"team": {"id": 10}, "statistics": st(7, "70%", 20)}, {"team": {"id": 20}, "statistics": st(None, "30%", 2)}]
     assert af._eventos(f)["cantos"] == [7.0, 0.0]
+    assert af._eventos(f)["extra"] == {"remates": [20.0, 2.0]}   # sem remates à baliza/cartões na lista
+
+
+def test_estatisticas_do_jogo_null():
+    """null = 0 se o jogo tiver essa estatística (a outra equipa) ou posse/remates; senão indisponível."""
+    from pipeline.fontes import apifootball as af
+
+    def st(cantos, remates, baliza, am, verm, posse="50%"):
+        return [{"type": "Corner Kicks", "value": cantos}, {"type": "Total Shots", "value": remates},
+                {"type": "Shots on Goal", "value": baliza}, {"type": "Yellow Cards", "value": am},
+                {"type": "Red Cards", "value": verm}, {"type": "Ball Possession", "value": posse}]
+    e = af.estat_jogo(st(5, 14, 5, 2, None), st(None, 9, None, 3, 1))
+    assert e == {"cantos": (5.0, 0.0), "remates": (14.0, 9.0), "remates_baliza": (5.0, 0.0), "cartoes": (2.0, 4.0)}
+    # jogo sem posse nem remates, mas com cantos (ex.: 747939, cantos 1 e 7): os cantos contam
+    e = af.estat_jogo(st(1, None, None, None, None, None), st(7, None, None, None, None, None))
+    assert e["cantos"] == (1.0, 7.0) and e["remates"] is None and e["cartoes"] is None
+    # tudo a null: sem cobertura
+    assert all(v is None for v in af.estat_jogo(st(None, None, None, None, None, None),
+                                                 st(None, None, None, None, None, None)).values())
+    assert all(v is None for v in af.estat_jogo([], st(3, 9, 2, 1, 0)).values())
+    f = {"fixture": {"id": 1, "date": "2025-07-10T18:00:00+00:00", "status": {"short": "FT"}},
+         "teams": {"home": {"id": 10}, "away": {"id": 20}},
+         "statistics": [{"team": {"id": 20}, "statistics": st(2, 8, 2, 4, 1)}, {"team": {"id": 10}, "statistics": st(6, 15, 6, 1, None)}]}
+    ev = af._eventos(f)
+    assert ev["cantos"] == [6.0, 2.0]
+    assert ev["extra"] == {"remates": [15.0, 8.0], "remates_baliza": [6.0, 2.0], "cartoes": [1.0, 5.0]}
+
+
+def test_recolha_nao_apaga_valores(monkeypatch, tmp_path):
+    """Uma resposta sem estatísticas não apaga cantos já obtidos com a regra atual."""
+    from pipeline.cache import Cache
+    from pipeline.fontes import apifootball as af
+    monkeypatch.setattr(af, "estat_lote", lambda cache, ids: {i: {"cantos": (None, None), "extra": None} for i in ids})
+    c = Cache(tmp_path / "c.sqlite")
+    c.estat_guardar([(1, 4.0, 6.0), (2, 3.0, 3.0)])
+    c.db.execute("UPDATE estat SET obtido_em=? WHERE id=1", (cantos.CORRECAO_COBERTURA + 10,))  # regra atual
+    c.db.execute("UPDATE estat SET obtido_em=? WHERE id=2", (cantos.CORRECAO_COBERTURA - 10,))  # regra antiga
+    d = pd.date_range("2025-01-01", periods=2, freq="D", tz=config.FUSO)
+    j, _ = cantos.recolher_estat(c, pd.DataFrame({"id_ext": [1, 2], "data": d, "estado": "TERMINADO"}), limite=5)
+    cc = j.set_index("id_ext")["cantos_casa"]
+    assert cc[1] == 4.0 and pd.isna(cc[2])
+    c.fechar()
 
 
 def test_fracao_sem_dados_futuros():
@@ -127,3 +176,20 @@ def test_fracao_sem_dados_futuros():
                            "c_casa": [4] * 60, "c_fora": [5] * 60})
     fr, n = cantos.fracao_1p(partes, "XX", ate=d[40])
     assert n == 40 and abs(fr[0] - 0.5) < 1e-9 and abs(fr[1] - 0.4) < 1e-9
+
+
+def test_fracao_propria_ou_de_todas():
+    """Competição com >= 30 jogos por parte: fração própria; com menos, a de todas (assinalado)."""
+    d = pd.date_range("2026-08-01", periods=60, freq="D", tz=config.FUSO)
+    oito = pd.DataFrame({"liga": "E0", "data": d, "c1_casa": [2] * 60, "c1_fora": [2] * 60,
+                         "c_casa": [4] * 60, "c_fora": [5] * 60})
+    eu = pd.DataFrame({"liga": "europa", "data": d[:35], "c1_casa": [3] * 35, "c1_fora": [1] * 35,
+                       "c_casa": [5] * 35, "c_fora": [4] * 35})
+    df = liga_cantos()
+    m = cantos.ajustar_cantos(df, "XX", df["data"].max() + pd.Timedelta(days=1))
+    cantos.definir_partes(m, pd.concat([oito, eu]), "europa")
+    assert m.partes_proprias and m.n_jogos_partes == 35 and abs(m.fracao_1p[0] - 0.6) < 1e-9
+    cantos.definir_partes(m, pd.concat([oito, eu[:10]]), "europa")
+    assert not m.partes_proprias and m.n_jogos_partes == 70 and m.fracao_1p is not None
+    cantos.definir_partes(m, pd.DataFrame(), "europa")
+    assert m.fracao_1p is None and not m.partes_proprias

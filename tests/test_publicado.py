@@ -110,7 +110,9 @@ def test_contexto_e_estatisticas_publicados_coerentes():
                 assert c["ajuste"] == {"casa": 0.0, "fora": 0.0}, f.name
         s = d.get("estatisticas")
         if s:
-            assert d["liga"] in config.LIGAS, f.name
+            # 8 ligas: todas; europeias e Saudita: só as validadas no backtesting (decisão 31)
+            grupo = "europa" if d["liga"] in ("CL", "EL", "ECL") else d["liga"]
+            assert d["liga"] in config.LIGAS or set(s) <= set(config.ESTAT_API.get(grupo, [])), f.name
             for stat, (ec, efo) in s.items():
                 ms = [m for m in d["mercados"] if m["grupo"] == stat]
                 assert ms and all(m["escopo"] == "jogo" for m in ms), (f.name, stat)

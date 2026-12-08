@@ -166,7 +166,7 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 22. **5 épocas de jogos europeus** (em vez de 3, decisão 14): melhor no backtesting 2025/26 e igual ao
     horizonte dos coeficientes UEFA. A força de cada liga (ranking) aparece no separador Contexto.
 23. **Remates, remates à baliza e cartões (P3, `pipeline/estatisticas.py`):** mesmo modelo dos cantos
-    (`reg=20`, grelha 5/10/20/50), jogo completo, só nas 8 ligas (fd.co.uk). Cartões = amarelos +
+    (`reg=20`, grelha 5/10/20/50), jogo completo, 8 ligas (fd.co.uk; europeias/Saudita: decisão 31). Cartões = amarelos +
     vermelhos. Sem odds gratuitas: referência = média da liga (`reports/backtest_estatisticas.md`).
 24. **Auto-recalibração (`pipeline/recalibrar.py`):** depois de cada avaliação, se ≥ 150 jogos e a
     calibração piorar (erro > 0,05 ou log loss 1X2 > 1,03), testa `esticar`/`xi` nos últimos 120 dias;
@@ -197,10 +197,13 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     nacional (`grupos`, como os golos) e treino com os campeonatos nacionais das equipas. Backtesting
     semanal: Saudita 695 jogos, europeias 1059 — melhor do que só a média nos 4 mercados; a força
     por liga ganha muito na equipa com mais cantos e nos cantos da casa, empata nos totais. Grelha
-    reg 10/40, reg_grupo 5, xi 0,004: só ruído. Por parte: divisão medida nas 8 ligas (estimativa*).
-    **A API usa `null` para 0 e para "sem estatísticas"**: `af.cantos_estat` só conta 0 se houver
-    posse ou remates (senão indisponível); os 0-0 guardados antes de `cantos.CORRECAO_NULOS` são
-    pedidos de novo uma vez. Recolha por atualização: `cantos.limite_lotes` (até `MAX_LOTES` 600, sem
+    reg 10/40, reg_grupo 5, xi 0,004: só ruído. Por parte: ver decisão 30.
+    **A API usa `null` para 0 e para "sem estatísticas"**: decide-se por jogo e por estatística
+    (`af.estat_jogo`): `null` = 0 se a outra equipa tiver valor nessa estatística ou se houver posse ou
+    remates; senão indisponível. (A primeira regra, por equipa e só com posse/remates, deitava fora
+    jogos com cantos 1-7 sem posse: 341 jogos; os `null` guardados antes de
+    `cantos.CORRECAO_COBERTURA` são pedidos de novo uma vez, e os 0-0 antes de `CORRECAO_NULOS` também.)
+    Uma resposta sem estatísticas nunca apaga valores obtidos com a regra atual. Recolha por atualização: `cantos.limite_lotes` (até `MAX_LOTES` 600, sem
     baixar a quota abaixo da `RESERVA` 1500; 130 se o `/status` falhar; 0 com `PF_POUPAR=1`). Equipa
     com < 5 jogos (ponderados) com cantos → "indisponível para este jogo" (`cantos_info.sem_dados`).
 28. **Odds das casas pela API-Football (`pipeline/odds_api.py`):** `/odds?fixture=` (1 pedido por jogo,
@@ -215,6 +218,34 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     (a confirmar na app da casa; a Betclic não está na API). O registo guarda `mercado` (última
     leitura antes do jogo) → Fiabilidade compara com o modelo onde não há odds de fecho do
     football-data.co.uk ("Log loss mercado†"). A hora mostrada é a da atualização das odds na API.
+29. **Marcadores dos clubes europeus de outros campeonatos (`jogadores.Contexto.adicionar_ligas`):**
+    além das 9 ligas, os campeonatos nacionais dos clubes europeus desta época (`europa.dados_europa`,
+    `ligas_info`) que têm estatísticas de jogadores na API (`/leagues?season=`, `coverage.players`).
+    Mesmo método (decisão 17) com as taxas de cada campeonato; uma liga só entra com todas as páginas;
+    as 9 ligas têm prioridade. Recolha gradual: `MAX_POR_CORRIDA` 150 → 600 (plano atual: 300 000
+    pedidos/dia, 1 200/minuto). O backtesting dos marcadores (decisão 26) é das 8 ligas; nestes
+    campeonatos a avaliação é a contínua (Fiabilidade).
+30. **Cantos por parte nas europeias e na Saudita com a fração da própria competição
+    (`cantos.definir_partes`, `python -m pipeline.backtest_cantos_api --partes N`):** cantos reais por
+    parte (`/fixtures/statistics?half=true`, 1 pedido por jogo, só jogos com cantos do jogo completo):
+    Saudita 3 épocas, europeias (CL+LE+LC juntas, frações quase iguais) 2 épocas. Fração da 1.ª parte:
+    Saudita 48,3% casa / 47,4% fora, europeias 47,7% / 46,4% (8 ligas: 45,4% / 46,7%). Backtesting
+    semanal (fração só com jogos anteriores; < 30 → a das 8 ligas): soma do log loss dos 6 mercados por
+    parte −0,009 (Saudita, 695 jogos) e −0,010 (europeias, 964; 4 de 6 melhores) → usa-se a própria.
+    Continua estimativa* (não há forças por parte por equipa). Com < 30 jogos, a de todas as
+    competições (`partes_proprias` = false, dito na app). Recolha: `cantos.limite_partes` (até 800 por
+    atualização, sem baixar a quota da reserva; 40 se o `/status` falhar).
+31. **Remates, remates à baliza e cartões nas europeias e na Saudita (`config.ESTAT_API`, `python -m
+    pipeline.backtest_estatisticas_api`, `reports/backtest_estatisticas_api.md`):** do mesmo pedido
+    dos cantos (`/fixtures?ids=`, tabela `extra` da cache, `cantos.recolher_estat`); cartões =
+    amarelos + vermelhos. Mesmo modelo das 8 ligas (decisão 23), nas europeias com força por liga
+    nacional (`grupos`). Regra para ligar: melhor do que só a média nos três mercados (equipa com mais,
+    total, casa). Log loss modelo / só média — Saudita (695): remates 0,686/0,843, 0,696/0,699,
+    0,596/0,697; à baliza 0,805/0,973, 0,686/0,694, 0,591/0,697; cartões 1,050/1,068, 0,678/0,683,
+    0,655/0,659. Europeias (~1050): remates 0,797/0,940, 0,665/0,687, 0,598/0,679; à baliza
+    0,766/0,910, 0,662/0,692, 0,607/0,693; cartões 1,031/1,041, 0,674/0,682, 0,671/0,687 → as três
+    ligadas nas duas. Remates à baliza esperados ~4% abaixo do real. Sem odds gratuitas destes
+    mercados. Equipa com < 5 jogos (ponderados) com a estatística → indisponível nesse jogo.
 
 ## Tabela de cobertura (atualizar sempre)
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.
@@ -228,8 +259,8 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
 | Ligue 1 (F1) | ✅ + API-F | API-F (61) ✅ | 26/27 | jogo ✅ | ✅ | API-F | API-F |
 | Eredivisie (N1) | ✅ + API-F | API-F (88) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
 | Süper Lig (T1) | ✅ + API-F | API-F (203) ✅ | 26/27 ✅ | jogo ✅ | ✅ | API-F | API-F |
-| Liga dos Campeões | API-F (2) ✅ 5 épocas | API-F ✅ | ❌ | jogo API-F ✅ (sem estatísticas em parte das pré-eliminatórias) | ❌ | API-F | da liga nacional (se for uma das 9) |
-| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | jogo API-F ✅ (idem) | ❌ | LE: API-F; LC: castigos dos cartões | da liga nacional (se for uma das 9) |
+| Liga dos Campeões | API-F (2) ✅ 5 épocas | API-F ✅ | ❌ | jogo API-F ✅ (sem estatísticas em parte das pré-eliminatórias) | ❌ | API-F | da liga nacional (9 ligas + campeonatos com jogadores na API) |
+| Liga Europa / Conferência | API-F (3 / 848) ✅ | API-F ✅ | ❌ | jogo API-F ✅ (idem) | ❌ | LE: API-F; LC: castigos dos cartões | idem |
 | Ligas nacionais das equipas europeias (55) | API-F ✅ 2 épocas (só treino) | — | ❌ | API-F (só treino; ~2/3 dos jogos têm) | ❌ | — | — |
 | Liga Saudita | API-F (307) ✅ 5 épocas | API-F ✅ | ❌ | jogo API-F ✅ | ❌ | ❌ (só expulsões) | API-F |
 
@@ -238,9 +269,9 @@ As competições só com API-Football ficam indisponíveis se a chave deixar de 
 Cantos: jogo completo com dados reais (fd.co.uk) nas 8 ligas; por parte, cantos reais da API-Football
 (`/fixtures/statistics?half=true`, 1 pedido por jogo, recolhidos aos poucos) só para medir a fração em
 cada parte → mercados por parte assinalados como estimativa. Europeias e Saudita: jogo completo da
-API-Football (decisão 27); por parte, a fração medida nas 8 ligas (estimativa).
+API-Football (decisão 27); por parte, a fração medida na própria competição (decisão 30, estimativa).
 
-Remates, remates à baliza e cartões: jogo completo nas 8 ligas (fd.co.uk); indisponíveis nas
-europeias e na Saudita. Fatores de contexto: classificação e calendário nas 8 ligas (ajuste só pela
+Remates, remates à baliza e cartões: jogo completo nas 8 ligas (fd.co.uk); nas europeias e na
+Saudita, jogo completo da API-Football (decisão 31). Fatores de contexto: classificação e calendário nas 8 ligas (ajuste só pela
 classificação); nas europeias, liga nacional, ranking de força das ligas e historial na Liga dos
 Campeões (ajuste pelo historial); na Saudita, nenhum.

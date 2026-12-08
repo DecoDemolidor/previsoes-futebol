@@ -315,9 +315,10 @@ def main() -> int:
         mod_c = None
         try:
             mod_c = cantos.ajustar_cantos(hist[liga], liga, pd.Timestamp(t0))
-            mod_c.fracao_1p, mod_c.n_jogos_partes = cantos.fracao_1p(partes, liga)
+            cantos.definir_partes(mod_c, partes, liga)
             modelos_info[liga]["cantos"] = {"jogos": mod_c.n_jogos, "k": round(mod_c.k, 2),
-                                            "jogos_com_partes": mod_c.n_jogos_partes}
+                                            "jogos_com_partes": mod_c.n_jogos_partes,
+                                            "partes_proprias": mod_c.partes_proprias}
         except Exception as e:  # noqa: BLE001
             problemas.append(f"{liga}: falha no modelo de cantos ({type(e).__name__}: {e})")
         # P3: remates, remates à baliza e cartões (só jogo completo; uma falha só os torna indisponíveis)
@@ -371,17 +372,53 @@ def main() -> int:
             partes_rec.append(t.assign(prioridade=np.where(eu_lig, np.where(t["ano"] == ano, 1, 2),
                                                            np.where(t["ano"] >= ano, 3, 4))))
         com_cantos = {}
+        cols_estat = ["cantos_casa", "cantos_fora", *sum(cantos.COLUNAS_EXTRA.values(), ())]
+        estat_df = pd.DataFrame(columns=cols_estat, dtype=float)
         if partes_rec and config.CANTOS_API_ATIVO:
             todos_rec = pd.concat(partes_rec, ignore_index=True)
-            todos_rec, info_rec = cantos.recolher_cantos(cache, todos_rec, cantos.limite_lotes(cache))
-            print(f"Cantos (API-Football): {info_rec}")
+            todos_rec, info_rec = cantos.recolher_estat(cache, todos_rec, cantos.limite_lotes(cache))
+            print(f"Cantos, remates e cartões (API-Football): {info_rec}")
             recolha_cantos.update(info_rec)
             com_cantos = dict(zip(todos_rec["id_ext"].astype(int), zip(todos_rec["cantos_casa"], todos_rec["cantos_fora"])))
+            estat_df = todos_rec.assign(id_ext=todos_rec["id_ext"].astype(int)).drop_duplicates("id_ext").set_index("id_ext")[cols_estat]
+
+        # Cantos reais por parte (1 pedido por jogo, guardados 1 ano) → fração da 1.ª parte medida em
+        # cada competição: Saudita (3 épocas) e europeias juntas (2 épocas), só jogos com cantos do jogo.
+        partes_todas = partes
+        if com_cantos:
+            try:
+                fx_p = [h[(h["estado"] == "TERMINADO") & (h["ano"] >= ano - 2)].assign(liga=cod)
+                        for cod, h in ligas_api.items()]
+                if de is not None:
+                    t = de["treino"]
+                    fx_p.append(t[t["liga"].isin(["CL", "EL", "ECL"]) & (t["ano"] >= ano - 1)
+                                  & (t["estado"] == "TERMINADO")].assign(liga="europa"))
+                fx_p = pd.concat(fx_p, ignore_index=True)
+                fx_p = fx_p[[pd.notna(com_cantos.get(int(i), (np.nan,))[0]) for i in fx_p["id_ext"]]]
+                partes_api, n_p = cantos.cantos_partes(cache, fx_p, cantos.limite_partes(cache))
+                print(f"Cantos por parte (europeias e Saudita): {len(partes_api)} jogos ({n_p} pedidos novos).")
+                recolha_cantos["partes"] = {"jogos": len(partes_api), "pedidos": n_p}
+                if len(partes_api):
+                    partes_todas = pd.concat([partes, partes_api], ignore_index=True)
+            except Exception as e:  # noqa: BLE001
+                avisos.append(f"Cantos por parte (europeias e Saudita): {type(e).__name__}: {e}")
 
         def juntar_cantos(df):
-            ids = df["id_ext"].astype(int)
-            return df.assign(cantos_casa=[com_cantos.get(i, (np.nan, np.nan))[0] for i in ids],
-                             cantos_fora=[com_cantos.get(i, (np.nan, np.nan))[1] for i in ids])
+            """Cantos, remates, remates à baliza e cartões do jogo completo (NaN onde não há)."""
+            x = estat_df.reindex(df["id_ext"].astype(int)).to_numpy(dtype=float)
+            return df.assign(**{c: x[:, k] for k, c in enumerate(cols_estat)})
+
+        def modelos_estat(df, nome, grupos=None):
+            """Remates, remates à baliza e cartões validados para esta competição (config.ESTAT_API)."""
+            out = {}
+            for stat in config.ESTAT_API.get(nome, []):
+                try:
+                    out[stat] = estatisticas.ajustar(juntar_cantos(df), nome, pd.Timestamp(t0), stat, grupos=grupos)
+                except ValueError:
+                    continue   # poucos jogos com dados: fica "indisponível"
+            if out:
+                modelos_info.setdefault(nome, {})["estatisticas"] = {s: m.n_jogos for s, m in out.items()}
+            return out
 
         def modelo_cantos(df, nome, grupos=None):
             if not config.CANTOS_API_ATIVO:
@@ -390,11 +427,20 @@ def main() -> int:
                 m = cantos.ajustar_cantos(juntar_cantos(df), nome, pd.Timestamp(t0), grupos=grupos)
             except ValueError:
                 return None  # ainda poucos jogos com cantos: fica "indisponível"
-            m.fracao_1p, m.n_jogos_partes = cantos.fracao_1p(partes, nome)
+            cantos.definir_partes(m, partes_todas, nome)
             modelos_info.setdefault(nome, {})["cantos"] = {"jogos": m.n_jogos, "k": round(m.k, 2),
-                                                           "jogos_com_partes": m.n_jogos_partes}
+                                                           "jogos_com_partes": m.n_jogos_partes,
+                                                           "partes_proprias": m.partes_proprias}
             return m
 
+        # Marcadores dos clubes europeus de outros campeonatos (os que têm estatísticas de jogadores)
+        if de is not None and ctx_jog is not None:
+            try:
+                novas = ctx_jog.adicionar_ligas(de.get("ligas_info") or {})
+                print(f"Jogadores dos campeonatos dos clubes europeus: {len(novas)} ligas completas a mais; "
+                      f"{ctx_jog.orc.gastos} pedidos no total.")
+            except Exception as e:  # noqa: BLE001
+                avisos.append(f"Jogadores das ligas nacionais dos clubes europeus: {type(e).__name__}: {e}")
         if de is not None:
             try:
                 mod = ajustar(de["treino"], "europa", pd.Timestamp(t0), params=config.MODELO_EUROPA,
@@ -403,6 +449,7 @@ def main() -> int:
                                           "ligas_nacionais": de["ligas"], "equipas": len(mod.equipas),
                                           "rho": [round(x, 4) for x in mod.rho]}
                 mod_c = modelo_cantos(de["treino"], "europa", de["grupos"])
+                estat_eu = modelos_estat(de["treino"], "europa", de["grupos"])
                 eu = de["europa"]
                 ctx_eu = None
                 if ctx_fat is not None:
@@ -417,7 +464,7 @@ def main() -> int:
                         continue
                     df = eu[eu["liga"] == cod]
                     hist[cod] = juntar_cantos(df[df["estado"] == "TERMINADO"])   # (cantos para a autoavaliação)
-                    publicar(cod, mod, na_janela(df), mod_c, df, ctx_eu)
+                    publicar(cod, mod, na_janela(df), mod_c, df, ctx_eu, estat_eu)
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"competições europeias: {type(e).__name__}: {e}")
         for cod, h in ligas_api.items():
@@ -427,7 +474,7 @@ def main() -> int:
                 modelos_info[cod] = {**modelos_info.get(cod, {}), "treinado_ate": mod.data_treino,
                                      "jogos": mod.n_jogos, "rho": [round(x, 4) for x in mod.rho]}
                 hist[cod] = juntar_cantos(treino)
-                publicar(cod, mod, na_janela(h), modelo_cantos(treino, cod), h)
+                publicar(cod, mod, na_janela(h), modelo_cantos(treino, cod), h, None, modelos_estat(treino, cod))
             except Exception as e:  # noqa: BLE001
                 erros_api.append(f"{config.COMPETICOES_API[cod]['nome']}: {type(e).__name__}: {e}")
         fonte("API-Football (europeias e Liga Saudita)", not erros_api, "; ".join(erros_api[:5]), desat_api)
@@ -506,7 +553,8 @@ def main() -> int:
                                            "jogos": sorted(resumos, key=lambda x: (x["data"], x["liga"]))})
     _escrever(pasta_dados / "estado.json", estado)
     for nome in ("backtest.json", "backtest_europa.json", "backtest_cantos.json", "backtest_cantos_api.json",
-                 "backtest_estatisticas.json", "backtest_fatores.json", "backtest_historial.json",
+                 "backtest_estatisticas.json", "backtest_estatisticas_api.json", "backtest_fatores.json",
+                 "backtest_historial.json",
                  "backtest_marcadores.json"):
         bt = config.PASTA_RELATORIOS / nome
         if bt.exists():

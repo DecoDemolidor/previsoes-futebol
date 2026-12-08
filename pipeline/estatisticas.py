@@ -4,7 +4,9 @@ Mesmo modelo dos cantos (pipeline/cantos.py): forças a favor/contra por equipa,
 decaimento temporal, penalização L2 e binomial negativa com forma por liga, treinado com os dados
 reais por jogo do football-data.co.uk (8 ligas, 5 épocas). Cartões = amarelos + vermelhos (cada
 cartão conta 1; um segundo amarelo conta como amarelo + vermelho, como no football-data.co.uk).
-Não há dados gratuitos por parte nem para as europeias/Saudita: aí ficam "indisponíveis".
+Europeias e Liga Saudita: os mesmos dados da API-Football (cantos.recolher_estat), ligados por
+estatística só se validados no backtesting (config.ESTAT_API, backtest_estatisticas_api). Só jogo
+completo (sem forças por parte).
 """
 from __future__ import annotations
 
@@ -36,13 +38,15 @@ def preparar(hist: pd.DataFrame) -> pd.DataFrame:
     return h
 
 
-def ajustar(hist: pd.DataFrame, liga: str, ate: pd.Timestamp, stat: str, params: dict | None = None):
-    """Modelo de contagem (classe ModeloCantos) para uma estatística."""
+def ajustar(hist: pd.DataFrame, liga: str, ate: pd.Timestamp, stat: str, params: dict | None = None,
+            grupos: dict | None = None):
+    """Modelo de contagem (classe ModeloCantos) para uma estatística (`grupos`: força por liga
+    nacional nas europeias, como nos cantos)."""
     c1, c2 = ESTATS[stat]["colunas"]
     if c1 not in hist or c2 not in hist:
         raise ValueError(f"{liga}: sem dados de {stat}")
     j = hist.rename(columns={"cantos_casa": "_cc", "cantos_fora": "_cf"}).rename(columns={c1: "cantos_casa", c2: "cantos_fora"})
-    return cantos.ajustar_cantos(j, liga, ate, {**cantos.PARAMS, **PARAMS, **(params or {})})
+    return cantos.ajustar_cantos(j, liga, ate, {**cantos.PARAMS, **PARAMS, **(params or {})}, grupos=grupos)
 
 
 def matriz(m, casa: str, fora: str, stat: str, neutro: bool = False) -> np.ndarray:

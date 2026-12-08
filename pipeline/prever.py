@@ -84,7 +84,7 @@ def prever(modelo: ModeloLiga, liga: str, casa: str, fora: str, data: pd.Timesta
         esp_cantos = cantos.esperados(mc)
         lista += cantos.mercados(mc, casa, fora)
         info_cantos = {"forma_k": round(cantos_mod.k, 2), "jogos_treino": cantos_mod.n_jogos,
-                       "jogos_com_partes": cantos_mod.n_jogos_partes,
+                       "jogos_com_partes": cantos_mod.n_jogos_partes, "partes_proprias": getattr(cantos_mod, "partes_proprias", False),
                        "fracao_1p": [round(x, 4) for x in cantos_mod.fracao_1p] if cantos_mod.fracao_1p else None}
         reg_cantos = {"medias": [round(x, 4) for x in cantos_mod.medias(casa, fora, neutro)], "k": round(cantos_mod.k, 4),
                       "fracao_1p": info_cantos["fracao_1p"]}

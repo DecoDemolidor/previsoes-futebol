@@ -148,9 +148,14 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
       (Betano incluída, Betclic não). Na app: "mercado X% · Betano odd" em cada cartão, tabela de
       referência em "Comparar odds", Betano pré-preenchida. Guardadas no registo → Fiabilidade compara
       modelo vs mercado onde não há odds de fecho. Primeira recolha local: 136 de 142 jogos com odds.
-- [ ] Cantos reais por parte nas europeias e na Saudita (fração por competição + backtesting).
-- [ ] Remates, remates à baliza e cartões nas europeias e na Saudita (só se validados).
-- [ ] Marcadores dos clubes europeus de mais ligas nacionais (32 com estatísticas de jogadores).
+- [x] Cantos reais por parte nas europeias e na Saudita (decisão 30): 735 + 1056 jogos; a fração da
+      própria competição é um pouco melhor do que a das 8 ligas → usada (continua estimativa*).
+- [x] Remates, remates à baliza e cartões nas europeias e na Saudita (decisão 31): as três melhores
+      do que a média nos três mercados, nas duas → ligadas (nos cartões o ganho é pequeno).
+- [x] Corrigida a regra dos `null` da API (por jogo, não por equipa): recuperados 341 jogos com
+      cantos que a regra anterior deitava fora; uma resposta vazia já não apaga valores.
+- [x] Marcadores dos clubes europeus de mais ligas nacionais (as que têm estatísticas de jogadores
+      na API; decisão 29). Recolha gradual: completa ao fim de algumas atualizações.
 - Não é possível: lesões na Liga Portugal/Conferência/Saudita (a API devolve 0 registos) e odds
   históricas (a API apaga-as depois do jogo → a avaliação começa agora).
 
@@ -177,10 +182,11 @@ Abre http://localhost:8000 com as previsões reais.
   com dados públicos de resultados.
 - Os parâmetros foram afinados nas mesmas épocas do relatório (ligeiro otimismo).
 - Cantos nas europeias: o total esperado fica ~0,2 acima do real e os totais extremos (≥ 70%) estão
-  sobre-confiantes (`reports/backtest_cantos_api.md`); por parte só há a divisão das 8 ligas.
+  sobre-confiantes (`reports/backtest_cantos_api.md`); por parte, só uma fração por competição
+  (sem forças por parte de cada equipa; erro de calibração 0,03–0,04 nas europeias).
   Lesões na Liga Portugal/Conferência/Saudita: sem fonte
-  gratuita (só castigos calculados; o resto à mão). Marcadores dos clubes europeus de ligas fora das
-  9 com jogadores: indisponíveis.
+  gratuita (só castigos calculados; o resto à mão). Marcadores dos clubes europeus de campeonatos
+  sem estatísticas de jogadores na API: indisponíveis.
 - A lista de lesões da API para um jogo só aparece perto da data (atualizada 3x/dia).
 - A app do Claude no Windows virtualiza o `AppData`: as ferramentas estão em `C:\Users\pelle\.local` e `C:\Users\pelle\.uv`.
 - clubelo.com sem resposta (2026-12-06).

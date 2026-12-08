@@ -48,6 +48,7 @@ class ModeloCantos:
     n_jogos: int = 0
     fracao_1p: tuple[float, float] | None = None   # (casa, fora): fração dos cantos na 1.ª parte
     n_jogos_partes: int = 0
+    partes_proprias: bool = False                   # fração medida na própria competição (não em todas)
     peso_equipa: dict[str, float] = field(default_factory=dict)
 
     def medias(self, casa: str, fora: str, neutro: bool = False) -> tuple[float, float]:
@@ -194,6 +195,9 @@ def esperados(mat: dict[str, np.ndarray]) -> dict[str, list[float]]:
 LIMITE_LOTES = 130   # pedidos por atualização (20 jogos cada) quando não se sabe a quota do dia
 MAX_LOTES = 600      # com quota de sobra: ~12 000 jogos por atualização (uns 4 minutos)
 CORRECAO_NULOS = 1796670658.0   # 2026-12-07: até aqui, jogos sem estatísticas ficavam guardados como 0-0
+# 2026-12-07 20:40 UTC: até aqui, um jogo com cantos (ou remates/cartões) mas sem posse nem remates
+# totais ficava "sem estatísticas" (regra por equipa); agora decide-se por jogo (af.estat_jogo).
+CORRECAO_COBERTURA = 1796676000.0
 
 
 def limite_lotes(cache) -> int:
@@ -207,10 +211,15 @@ def limite_lotes(cache) -> int:
     return LIMITE_LOTES if r is None else max(0, min(MAX_LOTES, r - RESERVA))
 
 
-def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> tuple[pd.DataFrame, dict]:
-    """Junta cantos_casa/cantos_fora aos jogos terminados (colunas id_ext, data, estado e,
-    opcional, prioridade: 0 primeiro). Os cantos já obtidos ficam guardados na cache; faltando,
-    pede-os em lotes de 20, no máximo `limite` pedidos, por ordem de prioridade e do mais recente."""
+COLUNAS_EXTRA = {"remates": ("remates_casa", "remates_fora"), "remates_baliza": ("rb_casa", "rb_fora"),
+                 "cartoes": ("cartoes_casa", "cartoes_fora")}   # nomes das colunas de estatisticas.ESTATS
+
+
+def recolher_estat(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> tuple[pd.DataFrame, dict]:
+    """Junta aos jogos terminados (colunas id_ext, data, estado e, opcional, prioridade: 0 primeiro)
+    os cantos (cantos_casa/cantos_fora) e os remates, remates à baliza e cartões (COLUNAS_EXTRA) do
+    jogo completo. O que já foi obtido fica guardado na cache (tabelas estat e extra); faltando,
+    pede-o em lotes de 20, no máximo `limite` pedidos, por ordem de prioridade e do mais recente."""
     import time
 
     from .fontes import apifootball as af
@@ -220,14 +229,21 @@ def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> t
         fim["prioridade"] = 0
     fim = fim.sort_values(["prioridade", "data"], ascending=[True, False]).drop_duplicates("id_ext")
     guard = cache.estat_obter(fim["id_ext"])
+    extra = cache.extra_obter(fim["id_ext"])
     agora, recente = time.time(), pd.Timestamp.now(tz=config.FUSO) - pd.Timedelta(days=7)
     falta = []
     for i, d in zip(fim["id_ext"].astype(int), fim["data"]):
         g = guard.get(i)
         # sem cantos num jogo recente: a API pode ainda não os ter; tentar de novo (no máximo de 6 em 6 h);
-        # 0-0 guardado antes da correção dos null (podia ser um jogo sem estatísticas): pedir de novo
+        # 0-0 guardado antes da correção dos null (podia ser um jogo sem estatísticas): pedir de novo;
+        # com cantos mas sem remates/cartões (guardados antes de existir a tabela extra): pedir de novo;
+        # sem dados guardados com a regra antiga (por equipa, antes de CORRECAO_COBERTURA): pedir de novo
+        x = extra.get(i)
         if (g is None or (g[0] is None and d >= recente and agora - g[2] > 6 * 3600)
-                or (g[0] == 0 and g[1] == 0 and g[2] < CORRECAO_NULOS)):
+                or (g[0] == 0 and g[1] == 0 and g[2] < CORRECAO_NULOS)
+                or (g[0] is not None and x is None)
+                or (g[0] is None and g[2] < CORRECAO_COBERTURA)
+                or (x is not None and x[0] is None and x[1] < CORRECAO_COBERTURA)):
             falta.append(i)
     pedidos, erro = 0, None
     for k in range(0, len(falta), 20):
@@ -235,32 +251,42 @@ def recolher_cantos(cache, jogos: pd.DataFrame, limite: int = LIMITE_LOTES) -> t
             break
         lote = falta[k:k + 20]
         try:
-            res = af.cantos_lote(cache, lote)
+            res = af.estat_lote(cache, lote)
         except Exception as e:  # noqa: BLE001  (ex.: limite diário) → para e usa o que já tem
             erro = f"{type(e).__name__}: {e}"
             break
         pedidos += 1
-        cache.estat_guardar([(i, c, f) for i, (c, f) in res.items()])
-        guard.update({i: (c, f, agora) for i, (c, f) in res.items()})
+        # uma resposta sem estatísticas não apaga valores obtidos com a regra atual (os guardados com
+        # regras antigas, como os 0-0 falsos, são substituídos)
+        for i, r in res.items():
+            g, x = guard.get(i), extra.get(i)
+            if r["cantos"][0] is None and g and g[0] is not None and g[2] >= CORRECAO_COBERTURA:
+                r["cantos"] = g[:2]
+            if r["extra"] is None and x and x[0] is not None and x[1] >= CORRECAO_COBERTURA:
+                r["extra"] = x[0]
+        cache.estat_guardar([(i, *r["cantos"]) for i, r in res.items()])
+        cache.extra_guardar({i: r["extra"] for i, r in res.items()})
+        guard.update({i: (*r["cantos"], agora) for i, r in res.items()})
+        extra.update({i: (r["extra"], agora) for i, r in res.items()})
     ids = j["id_ext"].astype(int)
     j["cantos_casa"] = [guard.get(i, (None,))[0] for i in ids]
     j["cantos_fora"] = [guard.get(i, (None, None))[1] for i in ids]
-    for c in ("cantos_casa", "cantos_fora"):
+    for stat, (cc, cf) in COLUNAS_EXTRA.items():
+        x = [((extra.get(i) or (None,))[0] or {}).get(stat) for i in ids]
+        j[cc] = [v[0] if v else None for v in x]
+        j[cf] = [v[1] if v else None for v in x]
+    for c in ("cantos_casa", "cantos_fora", *sum(COLUNAS_EXTRA.values(), ())):
         j[c] = pd.to_numeric(j[c], errors="coerce")
     conhecidos = int(fim["id_ext"].astype(int).map(lambda i: i in guard).sum())
     info = {"pedidos": pedidos, "jogos_terminados": len(fim), "jogos_consultados": conhecidos,
-            "com_cantos": int(j["cantos_casa"].notna().sum()), "em_falta": len(fim) - conhecidos, "erro": erro}
+            "com_cantos": int(j["cantos_casa"].notna().sum()), "com_remates": int(j["remates_casa"].notna().sum()),
+            "em_falta": len(falta) - min(len(falta), pedidos * 20), "erro": erro}
     return j, info
 
 
 # ---------- cantos por parte (API-Football) ----------
 
 URL_STATS = "https://v3.football.api-sports.io/fixtures/statistics?fixture={id}&half=true"
-
-
-def _cantos(lista) -> float | None:
-    from .fontes import apifootball as af
-    return af.cantos_estat(lista)
 
 
 def cantos_partes(cache, fixtures: pd.DataFrame, limite: int | None = None) -> tuple[pd.DataFrame, int]:
@@ -289,25 +315,52 @@ def cantos_partes(cache, fixtures: pd.DataFrame, limite: int | None = None) -> t
         fora = next((t for t in eqs if t["team"]["id"] != r["casa_id"]), None)
         if casa is None or fora is None:
             continue
-        v = [_cantos(casa.get("statistics_1h")), _cantos(fora.get("statistics_1h")),
-             _cantos(casa.get("statistics")), _cantos(fora.get("statistics"))]
-        if any(x is None for x in v):
+        c1 = af.estat_jogo(casa.get("statistics_1h"), fora.get("statistics_1h"))["cantos"]
+        cj = af.estat_jogo(casa.get("statistics"), fora.get("statistics"))["cantos"]
+        if c1 is None or cj is None:
             continue
-        linhas.append({"liga": r["liga"], "data": r["data"], "casa_ext": r.get("casa_ext"), "fora_ext": r.get("fora_ext"),
+        v = [*c1, *cj]
+        linhas.append({"id_ext": int(r["id_ext"]), "liga": r["liga"], "data": r["data"],
+                       "casa_ext": r.get("casa_ext"), "fora_ext": r.get("fora_ext"),
                        "c1_casa": v[0], "c1_fora": v[1], "c_casa": v[2], "c_fora": v[3]})
     return pd.DataFrame(linhas), novos
+
+
+def _fracao(partes: pd.DataFrame, liga: str, ate=None) -> tuple[tuple[float, float] | None, int, bool]:
+    if partes is None or partes.empty:
+        return None, 0, False
+    p = partes if ate is None else partes[partes["data"] < ate]
+    p = p[(p["c_casa"] >= p["c1_casa"]) & (p["c_fora"] >= p["c1_fora"])]
+    sel = p[p["liga"] == liga]
+    propria = len(sel) >= MIN_JOGOS_PARTES
+    if not propria:
+        sel = p
+    if len(sel) < MIN_JOGOS_PARTES or sel["c_casa"].sum() == 0 or sel["c_fora"].sum() == 0:
+        return None, len(sel), False
+    return ((float(sel["c1_casa"].sum() / sel["c_casa"].sum()), float(sel["c1_fora"].sum() / sel["c_fora"].sum())),
+            len(sel), propria)
 
 
 def fracao_1p(partes: pd.DataFrame, liga: str, ate=None) -> tuple[tuple[float, float] | None, int]:
     """Fração dos cantos da casa e de fora na 1.ª parte, para a liga (ou todas as ligas, se a
     liga tiver poucos jogos). None se não houver dados reais suficientes."""
-    if partes is None or partes.empty:
-        return None, 0
-    p = partes if ate is None else partes[partes["data"] < ate]
-    p = p[(p["c_casa"] >= p["c1_casa"]) & (p["c_fora"] >= p["c1_fora"])]
-    sel = p[p["liga"] == liga]
-    if len(sel) < MIN_JOGOS_PARTES:
-        sel = p
-    if len(sel) < MIN_JOGOS_PARTES or sel["c_casa"].sum() == 0 or sel["c_fora"].sum() == 0:
-        return None, len(sel)
-    return (float(sel["c1_casa"].sum() / sel["c_casa"].sum()), float(sel["c1_fora"].sum() / sel["c_fora"].sum())), len(sel)
+    return _fracao(partes, liga, ate)[:2]
+
+
+def definir_partes(m: ModeloCantos, partes: pd.DataFrame, liga: str) -> None:
+    """Põe no modelo a fração da 1.ª parte e se foi medida na própria competição."""
+    m.fracao_1p, m.n_jogos_partes, m.partes_proprias = _fracao(partes, liga)
+
+
+MAX_PEDIDOS_PARTES = 800   # pedidos de cantos por parte por atualização com quota de sobra (uns 4 minutos)
+
+
+def limite_partes(cache) -> int:
+    """Pedidos de cantos por parte que esta atualização pode fazer (como limite_lotes):
+    LIMITE_PEDIDOS se não se souber a quota; nunca abaixo da reserva; 0 a poupar ou sem chave."""
+    from .fontes import apifootball as af
+    from .jogadores import RESERVA
+    if config.POUPAR or not af.chave():
+        return 0
+    r = af.restantes(cache)
+    return LIMITE_PEDIDOS if r is None else max(0, min(MAX_PEDIDOS_PARTES, r - RESERVA))

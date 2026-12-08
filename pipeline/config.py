@@ -73,6 +73,12 @@ MODELO_EUROPA = {
 # divisão medida nas 8 ligas, como estimativa). Validados no backtesting (reports/backtest_cantos_api.md):
 # melhores do que só a média nos 4 mercados testados, na Saudita (695 jogos) e nas europeias (1059).
 CANTOS_API_ATIVO = True
+# Remates, remates à baliza e cartões nas europeias ("europa") e na Liga Saudita, por estatística: só as
+# validadas no backtesting (python -m pipeline.backtest_estatisticas_api: melhores do que só a média
+# nos três mercados testados). As outras ficam "indisponíveis". 2026-12-07 (reports/backtest_estatisticas_api.md):
+# as três validadas nas duas (Saudita 695 jogos, europeias ~1050); nos cartões o ganho é pequeno.
+ESTAT_API: dict[str, list[str]] = {"SAU": ["remates", "remates_baliza", "cartoes"],
+                                   "europa": ["remates", "remates_baliza", "cartoes"]}
 EPOCAS_EUROPA = 5         # épocas de jogos europeus no treino (as ligas nacionais: 2); 5 > 3 no backtesting
                           # (como os coeficientes UEFA, que também usam 5 épocas)
 

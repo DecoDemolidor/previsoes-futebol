@@ -31,10 +31,11 @@ IDADE_JOGADORES = 3 * 86400
 IDADE_PLANTEL = 7 * 86400
 IDADE_COBERTURA = 7 * 86400
 RESERVA = 1500          # nunca baixar a quota do dia abaixo disto em recolhas graduais
-MAX_POR_CORRIDA = 150   # pedidos de acumulação por atualização
+MAX_POR_CORRIDA = 600   # pedidos de acumulação por atualização (~4 min; 150 até haver 32 ligas nacionais a mais)
 
 # Ligas cujas estatísticas de jogadores se recolhem (os clubes das europeias usam as da sua liga).
 LIGAS_JOGADORES = {**af.IDS, "SAU": 307}
+MIN_JOGADORES_EQUIPA = 14   # campeonatos acrescentados (adicionar_ligas): jogadores com minutos por equipa
 
 # Castigos calculados a partir dos cartões (só competições sem lista oficial na API).
 # amarelos: totais de amarelos na competição que dão 1 jogo de castigo; expulsão: ≥ 1 jogo.
@@ -170,8 +171,8 @@ def plantel(cache: Cache, equipa_id: int, orc: Orcamento) -> set[int] | None:
     return {int(p["id"]) for x in d["response"] for p in x.get("players") or []}
 
 
-def cobertura_lesoes(cache: Cache, ano: int) -> set[int]:
-    """Competições (id da API) com lista de lesões e castigos nesta época."""
+def _cobertura(cache: Cache, ano: int, campo: str) -> set[int]:
+    """Competições (id da API) com `campo` (ex.: injuries, players) na cobertura desta época."""
     try:
         d, _ = af.pedir(cache, COBERTURA.format(ano=ano), IDADE_COBERTURA)
     except af.ErroAPI:
@@ -179,9 +180,19 @@ def cobertura_lesoes(cache: Cache, ano: int) -> set[int]:
     out = set()
     for x in d.get("response", []):
         for s in x.get("seasons") or []:
-            if s.get("year") == ano and (s.get("coverage") or {}).get("injuries"):
+            if s.get("year") == ano and (s.get("coverage") or {}).get(campo):
                 out.add(int(x["league"]["id"]))
     return out
+
+
+def cobertura_lesoes(cache: Cache, ano: int) -> set[int]:
+    """Competições (id da API) com lista de lesões e castigos nesta época."""
+    return _cobertura(cache, ano, "injuries")
+
+
+def cobertura_jogadores(cache: Cache, ano: int) -> set[int]:
+    """Competições (id da API) com estatísticas de jogadores nesta época."""
+    return _cobertura(cache, ano, "players")
 
 
 # ---------------------------------------------------------------- eventos e castigos
@@ -254,9 +265,39 @@ class Contexto:
             for e in d["equipa_id"].unique():
                 self.equipa_liga[int(e)] = cod
         self.cobertura = cobertura_lesoes(cache, ano) if af.chave() else set()
+        self.nomes_ligas: dict[str, str] = {}
         self._lesoes: dict[int, dict | None] = {}
         self._castigos: dict[str, dict | None] = {}
         self._planteis: dict[int, set | None] = {}
+
+    def adicionar_ligas(self, ligas: dict[str, dict]) -> list[str]:
+        """Campeonatos nacionais dos clubes europeus fora das 9 ligas ({"L<id>": {"nome", "pais"}}),
+        só os que têm estatísticas de jogadores na API. Recolha gradual como a das 9 ligas: uma liga
+        só é usada com todas as páginas. Devolve as ligas completas acrescentadas."""
+        from . import marcadores
+        cob = cobertura_jogadores(self.cache, self.ano) if af.chave() else set()
+        ja = set(LIGAS_JOGADORES.values())
+        novas = {c: int(c[1:]) for c in ligas if c[1:].isdigit() and int(c[1:]) in cob and int(c[1:]) not in ja}
+        if not novas:
+            return []
+        df, info = recolher_ligas(self.cache, self.ano, self.orc, novas)
+        self.info.update(info)
+        feitas = []
+        for cod in sorted(c for c, i in info.items() if i["completa"]):
+            d = df[df["liga"] == cod]
+            if d.empty:
+                continue
+            self.df = pd.concat([self.df, d], ignore_index=True)
+            self.taxas[cod] = marcadores.taxas_liga(d)
+            self.completas.add(cod)
+            self.nomes_ligas[cod] = f"{ligas[cod]['nome']} ({ligas[cod]['pais']})"
+            n_eq = d.groupby("equipa_id").size()
+            # cobertura parcial da API (poucos jogadores numa equipa) concentraria os golos em poucos
+            # nomes: essas equipas ficam sem marcadores
+            for e in n_eq[n_eq >= MIN_JOGADORES_EQUIPA].index:
+                self.equipa_liga.setdefault(int(e), cod)   # as 9 ligas têm prioridade
+            feitas.append(cod)
+        return feitas
 
     def plantel(self, equipa_id: int) -> set | None:
         if equipa_id not in self._planteis:
@@ -342,8 +383,8 @@ class Contexto:
                 notas.append(f"{lado.capitalize()}: plantel atual ainda não confirmado (pode incluir "
                              f"jogadores que já saíram do clube).")
             if liga_j != cod and lados[lado]:
-                notas.append(f"{lado.capitalize()}: quotas de golo do campeonato nacional "
-                             f"({config.TODAS[liga_j]['nome']}).")
+                nome_l = config.TODAS[liga_j]["nome"] if liga_j in config.TODAS else self.nomes_ligas.get(liga_j, liga_j)
+                notas.append(f"{lado.capitalize()}: quotas de golo do campeonato nacional ({nome_l}).")
         if not any(lados.values()):
             return None
         nomes = {j["id"]: j["nome"] for v in lados.values() if v for j in v}

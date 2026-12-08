@@ -56,6 +56,8 @@ class Cache:
         self.db.execute("CREATE TABLE IF NOT EXISTS eventos (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
         # odds de cada jogo antes do início (resumo por mercado; a API apaga-as depois do jogo)
         self.db.execute("CREATE TABLE IF NOT EXISTS odds (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
+        # remates, remates à baliza e cartões de cada jogo (API-Football; NULL = jogo sem estatísticas)
+        self.db.execute("CREATE TABLE IF NOT EXISTS extra (id INTEGER PRIMARY KEY, dados TEXT, obtido_em REAL)")
         self.sessao = requests.Session()
         self.sessao.headers["User-Agent"] = AGENTE
         self._ultimo: dict[str, float] = {}
@@ -181,6 +183,24 @@ class Cache:
         agora = time.time()
         self.db.executemany("INSERT OR REPLACE INTO odds VALUES (?,?,?)",
                             [(int(i), json.dumps(d, separators=(",", ":")), agora) for i, d in linhas.items()])
+        self.db.commit()
+
+    def extra_obter(self, ids) -> dict[int, tuple[dict | None, float]]:
+        """{id: ({estatística: [casa, fora]} ou None se o jogo não tem estatísticas, obtido_em)}."""
+        out = {}
+        ids = [int(i) for i in ids]
+        for k in range(0, len(ids), 500):
+            parte = ids[k:k + 500]
+            q = f"SELECT id, dados, obtido_em FROM extra WHERE id IN ({','.join('?' * len(parte))})"
+            for i, d, t in self.db.execute(q, parte):
+                out[int(i)] = (json.loads(d) if d else None, t)
+        return out
+
+    def extra_guardar(self, linhas: dict[int, dict | None]) -> None:
+        agora = time.time()
+        self.db.executemany("INSERT OR REPLACE INTO extra VALUES (?,?,?)",
+                            [(int(i), json.dumps(d, separators=(",", ":")) if d else None, agora)
+                             for i, d in linhas.items()])
         self.db.commit()
 
     def esquecer(self, url: str) -> None:
