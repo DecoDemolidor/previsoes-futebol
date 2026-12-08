@@ -1,6 +1,6 @@
 /* Service worker: rede primeiro (dados sempre frescos quando há internet),
    cópia guardada quando não há (a app funciona offline com os últimos dados). */
-const CACHE = "previsoes-v9";
+const CACHE = "previsoes-v10";
 const BASE = ["./", "index.html", "style.css", "odds.js", "marcadores.js", "app.js", "manifest.webmanifest", "icons/icon-192.png",
   "dados/jogos.json", "dados/estado.json"];
 

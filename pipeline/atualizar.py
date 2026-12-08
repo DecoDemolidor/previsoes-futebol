@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from . import cantos, config, equipas, estatisticas, europa, fatores, jogadores, odds_api, recalibrar, registo
-from .avaliar import avaliar
+from .avaliar import avaliar, resultados_recentes
 from .cache import Cache, ErroFonte
 from .fontes import apifootball, fdcouk, fdorg
 from .modelo import ajustar, equipas_novas
@@ -493,6 +493,10 @@ def main() -> int:
             resultados[id_jogo(liga, r["data"], r["casa"], r["fora"])] = {
                 "int": [int(r["int_casa"]), int(r["int_fora"])], "final": [int(r["golos_casa"]), int(r["golos_fora"])]}
     _escrever(pasta_dados / "resultados.json", resultados)
+    try:   # página "Resultados": cada resultado com a previsão registada antes do jogo
+        _escrever(pasta_dados / "resultados_recentes.json", resultados_recentes(hist, agora=t0))
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"Página Resultados: {type(e).__name__}: {e}")
 
     # 5b) Autoavaliação das previsões registadas antes de cada jogo
     def eventos_fn(ids):

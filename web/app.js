@@ -9,7 +9,7 @@ const TABS = [["resultado", "Resultado"], ["golos", "Golos"], ["exato", "Resulta
   ["combinacoes", "Combinações"], ["marcadores", "Marcadores"], ["cantos", "Cantos"],
   ["estatisticas", "Remates e cartões"], ["contexto", "Contexto"], ["ausencias", "Ausências"], ["odds", "Comparar odds"]];
 const ESTATS = [["remates", "Remates"], ["remates_baliza", "Remates à baliza"], ["cartoes", "Cartões"]];
-const ui = { liga: localStorage.getItem("liga") || "todas", tab: "resultado", escopo: "jogo",
+const ui = { liga: localStorage.getItem("liga") || "todas", ligaRes: "todas", tab: "resultado", escopo: "jogo",
   oddsCasa: localStorage.getItem("oddsCasa") || "Betclic", oddsMercado: "1x2" };
 let cacheJogos = null;
 
@@ -386,6 +386,83 @@ async function ligarOdds(j) {
   desenharGuardadas();
 }
 
+// ---------- resultados: o que aconteceu vs a previsão publicada antes do jogo ----------
+const DIAS_POR_PAGINA = 4;
+const sentido = (c, f) => (c > f ? 0 : c === f ? 1 : 2);          // 1, X ou 2
+const maisProvavel = (p) => p.indexOf(Math.max(...p));
+const diaChave = (iso) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: FUSO });   // AAAA-MM-DD em Lisboa
+const pct0 = (p) => nf(0).format(p * 100) + "%";
+const classeReal = (i, real, mx) => (i === real ? (i === mx ? "real certo" : "real") : "");
+
+function linhaResultado(j) {
+  const [fc, ff] = j.final, [ic, iff] = j.int, p = j.previsao;
+  const eqs = `<div class="hora">${hora(j.data)}</div>
+    <div class="equipas"><div class="lin"><span>${esc(j.casa)}</span><b>${fc}</b></div><div class="lin"><span>${esc(j.fora)}</span><b>${ff}</b></div>
+      <div class="peq suave">intervalo ${ic}-${iff}</div></div>`;
+  if (!p) return `<div class="jogo res">${eqs}<div class="peq suave sem-prev">sem previsão<br>registada</div></div>`;
+  const pj = p.p1x2.jogo, real = sentido(fc, ff), mx = maisProvavel(pj);
+  const caixas = ["1", "X", "2"].map((n, i) => `<span class="cx ${classeReal(i, real, mx)}"><small>${n}</small>${pct0(pj[i])}</span>`).join("");
+  const partes = [["1p", "1.ª parte", [ic, iff]], ["2p", "2.ª parte", [fc - ic, ff - iff]], ["jogo", "Jogo", [fc, ff]]];
+  const tabela = `<table class="quadro res-tab"><thead><tr><th></th><th>Result.</th><th>1</th><th>X</th><th>2</th><th>Golos esp.</th></tr></thead><tbody>`
+    + partes.map(([e, n, g]) => {
+      const pr = p.p1x2[e], re = sentido(g[0], g[1]), m = maisProvavel(pr);
+      return `<tr><td>${n}</td><td><b>${g[0]}-${g[1]}</b></td>${pr.map((x, i) => `<td class="${classeReal(i, re, m)}">${fPct(x)}</td>`).join("")}
+        <td>${fN(p.esperados[e][0], 1)}–${fN(p.esperados[e][1], 1)}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+  const tot = fc + ff, extra = [];
+  if (p.over25 != null) extra.push(`Mais de 2,5 golos: ${fPct(p.over25)} → ${tot > 2 ? "sim" : "não"} (${tot} golo${tot === 1 ? "" : "s"})`);
+  if (p.btts != null) extra.push(`Ambas marcam: ${fPct(p.btts)} → ${fc > 0 && ff > 0 ? "sim" : "não"}`);
+  if (p.cantos != null && j.cantos) extra.push(`Cantos: ${fN(p.cantos, 1)} esperados → ${j.cantos[0] + j.cantos[1]} (${j.cantos[0]}-${j.cantos[1]})`);
+  return `<details class="res-jogo"><summary class="jogo res">${eqs}<div class="cxs">${caixas}</div></summary>
+    <div class="det">${tabela}${extra.length ? `<p class="peq">${extra.join("<br>")}</p>` : ""}
+    <p class="suave peq">Previsão da última atualização antes do jogo${p.registado_em ? ` (${dataHora(p.registado_em)})` : ""},
+    guardada e nunca alterada depois. Modelo ${esc(p.versao || "—")}.</p></div></details>`;
+}
+
+async function vistaResultados(nDias = DIAS_POR_PAGINA) {
+  const [r, d] = await Promise.all([getJSON("dados/resultados_recentes.json"),
+    cacheJogos || getJSON("dados/jogos.json").then((x) => (cacheJogos = x))]);
+  const ordem = (l) => d.ligas[l]?.ordem ?? 99, nome = (l) => d.ligas[l]?.nome ?? l;
+  const ligas = [...new Set(r.jogos.map((j) => j.liga))].sort((a, b) => ordem(a) - ordem(b));
+  if (!ligas.includes(ui.ligaRes)) ui.ligaRes = "todas";
+  const jogos = r.jogos.filter((j) => ui.ligaRes === "todas" || j.liga === ui.ligaRes)
+    .map((j) => ({ ...j, dia: diaChave(j.data) }))
+    .sort((a, b) => b.dia.localeCompare(a.dia) || ordem(a.liga) - ordem(b.liga) || a.data.localeCompare(b.data));
+  const comPrev = jogos.filter((j) => j.previsao);
+  const certos = comPrev.filter((j) => maisProvavel(j.previsao.p1x2.jogo) === sentido(...j.final)).length;
+  const dias = [...new Set(jogos.map((j) => j.dia))];
+  const visiveis = new Set(dias.slice(0, nDias));
+  const chips = [["todas", "Todas"], ...ligas.map((l) => [l, nome(l)])]
+    .map(([k, n]) => `<button class="chip ${ui.ligaRes === k ? "ativo" : ""}" data-liga="${k}">${esc(n)}</button>`).join("");
+  let h = `<h1>Resultados</h1>
+    <p class="suave peq">Últimos ${r.dias} dias. Ao lado de cada resultado, a previsão 1X2 que a app publicou antes do jogo (a da
+    última atualização antes do início, nunca alterada depois). <b>Contorno</b>: o que aconteceu; <b>verde</b>: era também o mais
+    provável. Toca num jogo para ver as partes, os golos esperados e os cantos.</p>
+    <div class="chips">${chips}</div>`;
+  if (comPrev.length) {
+    h += `<p class="ajuste">Jogos com previsão registada: <b>${comPrev.length}</b> de ${jogos.length}. O resultado mais provável (1X2)
+      aconteceu em <b>${certos}</b> (${fPct(certos / comPrev.length)}). Acertar o mais provável não é tudo: um resultado com 50% falha
+      metade das vezes. Métricas completas em <a href="#/fiabilidade">Fiabilidade</a>.</p>`;
+  }
+  if (comPrev.length < jogos.length) {
+    h += `<p class="suave peq">${jogos.length - comPrev.length} jogos aparecem só com o resultado: as previsões só ficam guardadas
+      desde os jogos de 7 de dezembro de 2026 (nada é calculado depois do jogo).</p>`;
+  }
+  if (!jogos.length) h += `<p class="vazio">Sem resultados nos últimos ${r.dias} dias.</p>`;
+  let diaAtual = "", ligaAtual = "";
+  for (const j of jogos) {
+    if (!visiveis.has(j.dia)) break;
+    if (j.dia !== diaAtual) { h += `<div class="dia">${esc(dataLonga(j.data))}</div>`; diaAtual = j.dia; ligaAtual = ""; }
+    if (ui.ligaRes === "todas" && j.liga !== ligaAtual) { h += `<div class="liga-tit">${esc(nome(j.liga))}</div>`; ligaAtual = j.liga; }
+    h += linhaResultado(j);
+  }
+  if (dias.length > nDias) h += `<button id="mais-dias" class="botao">Mostrar dias anteriores</button>`;
+  h += `<p class="suave peq">Atualizado: ${dataHora(r.gerado_em)}.</p>`;
+  app.innerHTML = h;
+  app.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => { ui.ligaRes = b.dataset.liga; vistaResultados(); }));
+  document.getElementById("mais-dias")?.addEventListener("click", () => vistaResultados(nDias + DIAS_POR_PAGINA));
+}
+
 // ---------- histórico das odds guardadas ----------
 const NOME_ESC = { "1p": "1.ª parte", "2p": "2.ª parte", jogo: "jogo" };
 
@@ -519,7 +596,8 @@ async function vistaFiabilidade() {
       <table class="metricas"><tr><th>Jogo</th><th>Int.</th><th>Final</th><th>Esperado</th><th>Prob. do resultado</th></tr>`
       + a.jogos.map((j) => `<tr><td>${esc(j.casa)} – ${esc(j.fora)}<div class="suave peq">${dataHora(j.data)}</div></td>
         <td>${j.intervalo.join("-")}</td><td><b>${j.final.join("-")}</b></td><td>${fN(j.esperados[0], 1)}–${fN(j.esperados[1], 1)}</td>
-        <td class="${j.acertou_1x2 ? "pos" : ""}">${fPct(j.p_resultado_real)}</td></tr>`).join("") + `</table>`;
+        <td class="${j.acertou_1x2 ? "pos" : ""}">${fPct(j.p_resultado_real)}</td></tr>`).join("") + `</table>
+      <p class="suave peq"><a href="#/resultados">Ver todos os resultados dos últimos dias, com as partes ›</a></p>`;
   } catch {
     h += `<p class="indisp">Ainda não há jogos avaliados: as métricas com previsões registadas antes de cada jogo aparecem depois da primeira jornada.</p>`;
   }
@@ -741,6 +819,7 @@ async function router() {
     else if (h === "#/estado") await vistaEstado();
     else if (h === "#/fiabilidade") await vistaFiabilidade();
     else if (h === "#/odds") await vistaHistoricoOdds();
+    else if (h === "#/resultados") await vistaResultados();
     else await vistaLista();
   } catch (e) {
     app.innerHTML = `<p class="vazio">Não foi possível carregar os dados (${esc(e.message)}).<br>Se estiveres sem internet, abre a app uma vez com ligação.</p>`;

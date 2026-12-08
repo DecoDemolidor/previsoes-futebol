@@ -159,6 +159,12 @@ Chave da API-Football nos *secrets* do GitHub desde 2026-12-07 (80 jogos das 8 l
 - Não é possível: lesões na Liga Portugal/Conferência/Saudita (a API devolve 0 registos) e odds
   históricas (a API apaga-as depois do jogo → a avaliação começa agora).
 
+### Página "Resultados" (pedido de 2026-12-08)
+- [x] Resultados dos últimos 30 dias de todas as competições (intervalo e final; cantos reais onde há),
+      com a previsão 1X2 publicada antes do jogo (do registo, nunca recalculada) e, ao tocar, as
+      partes, os golos esperados, mais de 2,5, ambas marcam e cantos esperados vs reais. Filtro por
+      competição; link no topo da app e na Fiabilidade (CLAUDE.md decisão 32).
+
 ### A seguir (ordem aprovada)
 Fecho da fase 9 (7 dias sem intervenção, só tempo) → fase 7 fechada a 2026-12-07 (falta só ver a
 avaliação contínua dos marcadores encher-se com as próximas jornadas) → cantos nas europeias/Saudita

@@ -119,6 +119,29 @@ def test_contexto_e_estatisticas_publicados_coerentes():
                 assert 0 < ec < 60 and 0 < efo < 60, (f.name, stat)
 
 
+def test_resultados_publicados_coerentes():
+    """Página Resultados: só jogos já jogados dos últimos dias; a previsão mostrada foi registada antes
+    do início e é coerente (1X2 soma 1, golos esperados do jogo = 1.ª + 2.ª parte)."""
+    r = _ler(DADOS / "resultados_recentes.json")
+    gerado = datetime.fromisoformat(r["gerado_em"])
+    ids = [j["id"] for j in r["jogos"]]
+    assert len(ids) == len(set(ids))
+    for j in r["jogos"]:
+        d = datetime.fromisoformat(j["data"])
+        assert d <= gerado and (gerado - d).days <= r["dias"], j["id"]
+        assert all(f >= i >= 0 for f, i in zip(j["final"], j["int"])), j["id"]
+        p = j.get("previsao")
+        if not p:
+            continue
+        if p.get("registado_em"):
+            assert datetime.fromisoformat(p["registado_em"]) < d, f"previsão registada depois do início: {j['id']}"
+        for e in ("1p", "2p", "jogo"):
+            assert math.isclose(sum(p["p1x2"][e]), 1, abs_tol=2e-3), (j["id"], e)
+        for k in range(2):
+            assert math.isclose(p["esperados"]["jogo"][k], p["esperados"]["1p"][k] + p["esperados"]["2p"][k],
+                                abs_tol=0.02), j["id"]
+
+
 def test_estado_valido():
     e = _ler(DADOS / "estado.json")
     assert e["estado"] in ("ok", "desatualizado", "falha")

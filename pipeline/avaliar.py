@@ -112,6 +112,53 @@ def avaliar_marcadores(regs: list[dict], eventos_fn, ids_cal: dict | None = None
     return out
 
 
+DIAS_RESULTADOS = 30   # página "Resultados" da app
+
+
+def resultados_recentes(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: datetime | None = None,
+                        dias: int = DIAS_RESULTADOS) -> dict:
+    """Resultados dos últimos `dias` dias de todas as competições, cada um com a previsão que a app
+    publicou antes do jogo, se existir no registo (congelada no início do jogo). Nada é recalculado
+    depois do jogo: sem registo, o jogo aparece só com o resultado."""
+    from .prever import id_jogo
+    raiz = raiz or config.PASTA_ESTADO
+    agora = agora or config.agora()
+    limite = pd.Timestamp(agora - timedelta(days=dias))
+    regs: dict[tuple, list[dict]] = {}
+    for reg in _carregar_registos(raiz):
+        regs.setdefault((reg["liga"], reg["casa"], reg["fora"]), []).append(reg)
+    jogos: dict[str, dict] = {}
+    for liga, h in hist.items():
+        if h is None or h.empty:
+            continue
+        rec = h[(h["data"] >= limite) & (h["data"] <= pd.Timestamp(agora))]
+        rec = rec.dropna(subset=["golos_casa", "golos_fora", "int_casa", "int_fora"])
+        for _, r in rec.iterrows():
+            d = pd.Timestamp(r["data"])
+            j = {"id": id_jogo(liga, d, r["casa"], r["fora"]), "liga": liga, "data": d.isoformat(),
+                 "casa": r["casa"], "fora": r["fora"],
+                 "int": [int(r["int_casa"]), int(r["int_fora"])], "final": [int(r["golos_casa"]), int(r["golos_fora"])]}
+            cr = [r.get("cantos_casa"), r.get("cantos_fora")]
+            if all(x is not None and pd.notna(x) for x in cr):
+                j["cantos"] = [int(cr[0]), int(cr[1])]
+            cand = [g for g in regs.get((liga, r["casa"], r["fora"]), [])
+                    if abs(pd.Timestamp(datetime.fromisoformat(g["data"])) - d) <= pd.Timedelta(days=1)]
+            if cand:
+                g = cand[0]
+                p = {"registado_em": g.get("registado_em"), "versao": g.get("versao"),
+                     "p1x2": {e: [round(float(x), 4) for x in g["p1x2"][e]] for e in mercados.ESCOPOS},
+                     "esperados": {e: [round(float(x), 2) for x in g["esperados"][e]] for e in mercados.ESCOPOS}}
+                for k in ("over25", "btts"):
+                    if g.get(k) is not None:
+                        p[k] = round(float(g[k]), 4)
+                if g.get("cantos"):
+                    p["cantos"] = round(float(sum(g["cantos"]["medias"])), 1)
+                j["previsao"] = p
+            jogos[j["id"]] = j
+    lista = sorted(jogos.values(), key=lambda j: j["data"], reverse=True)
+    return {"gerado_em": agora.isoformat(timespec="seconds"), "dias": dias, "jogos": lista}
+
+
 def avaliar(hist: dict[str, pd.DataFrame], raiz: Path | None = None, agora: datetime | None = None,
             eventos_fn=None, ids_cal: dict | None = None) -> dict | None:
     """eventos_fn(ids) → {id: eventos do jogo} (golos por jogador) para avaliar os marcadores;

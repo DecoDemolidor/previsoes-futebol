@@ -21,7 +21,10 @@ main { max-width: 760px; margin: 0 auto; padding: 8px 12px 24px; }
 .topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
   padding: 10px 14px; background: rgba(15,20,25,.95); border-bottom: 1px solid var(--linha); }
 .marca { color: var(--texto); font-weight: 700; font-size: 17px; }
-.topo nav { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.topo nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; align-items: center; font-size: 14px; }
+@media (max-width: 440px) {
+  .topo { padding: 10px; } .marca .txt { display: none; } .topo nav { gap: 4px 10px; font-size: 13.5px; }
+}
 .pill { padding: 3px 10px; border-radius: 999px; background: var(--cartao2); color: var(--suave); font-size: 13px; }
 .pill.instalar { border: 0; background: var(--acento); color: #04121f; font-weight: 600; cursor: pointer; }
 .pill.ok { color: var(--ok); } .pill.desatualizado { color: var(--aviso); } .pill.falha { color: var(--erro); }
@@ -122,3 +125,22 @@ label.op { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; c
   background: var(--alta); color: #fff; vertical-align: 1px; }
 ul.efeitos { margin: 6px 0; padding-left: 18px; font-size: 14px; }
 ul.efeitos li { margin: 3px 0; }
+/* resultados */
+.res-jogo { margin-bottom: 6px; }
+.res-jogo > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+.res-jogo > summary::-webkit-details-marker { display: none; }
+.res-jogo[open] > summary { border-radius: var(--raio) var(--raio) 0 0; }
+.jogo.res .equipas .lin { display: flex; justify-content: space-between; gap: 6px; }
+.jogo.res .equipas .lin span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.jogo.res .equipas .lin b { font-variant-numeric: tabular-nums; }
+.jogo.res .sem-prev { text-align: right; line-height: 1.3; }
+.cxs { display: flex; gap: 3px; }
+.cx { display: flex; flex-direction: column; align-items: center; min-width: 36px; padding: 2px 3px; border-radius: 6px;
+  background: var(--cartao2); font-size: 12.5px; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.cx small { color: var(--suave); font-size: 10.5px; }
+.cx.real, .res-tab td.real { box-shadow: inset 0 0 0 1.5px var(--texto); font-weight: 700; }
+.cx.real.certo, .res-tab td.real.certo { background: var(--alta); }
+.res-jogo .det { background: var(--cartao); border-radius: 0 0 var(--raio) var(--raio); padding: 4px 10px 8px;
+  border-top: 1px solid var(--linha); }
+.res-tab { background: none; }
+.res-tab th, .res-tab td { padding: 6px 3px; font-size: 13px; }

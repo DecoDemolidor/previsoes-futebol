@@ -44,7 +44,7 @@ pipeline/
   fontes/fdcouk.py football-data.co.uk (histórico, intervalo, xG, cantos, odds de fecho, fixtures.csv)
   fontes/apifootball.py API-Football (calendário 7 dias + resultados recentes; fonte principal)
   fontes/fdorg.py  football-data.org (opcional, igual mas sem Süper Lig)
-  avaliar.py       autoavaliação das previsões registadas (fase 4)
+  avaliar.py       autoavaliação das previsões registadas (fase 4) + dados da página Resultados
   europa.py        competições europeias (modelo entre ligas) e Liga Saudita, só API-Football
   backtest_europa.py  backtesting das europeias → reports/backtest_europa.md/.json
   cantos.py        modelo de cantos (jogo + divisão por parte) e cantos por parte da API-Football
@@ -246,6 +246,12 @@ durante a execução). A cache HTTP vive no `actions/cache` (é reconstruível).
     0,766/0,910, 0,662/0,692, 0,607/0,693; cartões 1,031/1,041, 0,674/0,682, 0,671/0,687 → as três
     ligadas nas duas. Remates à baliza esperados ~4% abaixo do real. Sem odds gratuitas destes
     mercados. Equipa com < 5 jogos (ponderados) com a estatística → indisponível nesse jogo.
+32. **Página "Resultados" (`avaliar.resultados_recentes` → `dados/resultados_recentes.json`):** os
+    resultados dos últimos 30 dias de todas as competições (intervalo, final, cantos reais), cada um
+    com a previsão que estava no registo antes do início (1X2 por parte, golos esperados, mais de 2,5,
+    ambas marcam, cantos esperados). **Nunca se recalcula uma previsão depois do jogo:** sem registo
+    (o registo começa nos jogos de 7 de dezembro de 2026), o jogo aparece só com o resultado. O
+    "mais provável aconteceu" é só um resumo; as métricas a sério continuam na Fiabilidade.
 
 ## Tabela de cobertura (atualizar sempre)
 "API-F" = API-Football (id da liga entre parênteses). Recentes = resultados dos últimos 21 dias.

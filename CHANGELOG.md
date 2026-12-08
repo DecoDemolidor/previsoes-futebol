@@ -4,6 +4,10 @@ Alterações ao modelo e aos parâmetros (incluindo as recalibrações automáti
 As recalibrações automáticas ficam registadas em `estado/recalibracoes.json` (ramo `dados`) e na
 página Fiabilidade da app; o modelo nunca é alterado sem esse registo.
 
+## página "Resultados" — 2026-12-08
+- **Novo (só app, o modelo não muda):** página com os resultados dos últimos 30 dias de todas as
+  competições e, ao lado, a previsão publicada antes do jogo (tirada do registo, nunca recalculada).
+
 ## remates, remates à baliza e cartões nas europeias e na Saudita — 2026-12-07
 - **Novo:** mercados de remates, remates à baliza e cartões (jogo completo) na Liga dos Campeões,
   Liga Europa, Conferência e Liga Saudita, com o modelo das 8 ligas (nas europeias, força por liga
