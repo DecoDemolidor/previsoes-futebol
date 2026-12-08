@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-07T20:30:36+00:00",
+ "atualizado_em": "2026-12-08T00:05:53+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -32,20 +32,97 @@
  "problemas": [],
  "janela": [
   "2026-12-07",
-  "2026-12-14"
+  "2026-12-15"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-07",
-   "jogos": 1339,
+   "treinado_ate": "2026-12-08",
+   "jogos": 1340,
    "rho": [
-    -0.057,
-    0.0266
+    -0.0582,
+    0.028
+   ],
+   "cantos": {
+    "jogos": 1340,
+    "k": 12.79,
+    "jogos_com_partes": 62,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1340,
+    "remates_baliza": 1340,
+    "cartoes": 1340
+   }
+  },
+  "E0": {
+   "treinado_ate": "2026-12-08",
+   "jogos": 1660,
+   "rho": [
+    0.0782,
+    -0.0187
+   ],
+   "cantos": {
+    "jogos": 1660,
+    "k": 13.79,
+    "jogos_com_partes": 100,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1660,
+    "remates_baliza": 1660,
+    "cartoes": 1660
+   }
+  },
+  "SP1": {
+   "treinado_ate": "2026-12-08",
+   "jogos": 1671,
+   "rho": [
+    -0.0646,
+    0.0463
+   ],
+   "cantos": {
+    "jogos": 1671,
+    "k": 14.22,
+    "jogos_com_partes": 98,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1671,
+    "remates_baliza": 1671,
+    "cartoes": 1671
+   }
+  },
+  "I1": {
+   "treinado_ate": "2026-12-08",
+   "jogos": 1660,
+   "rho": [
+    0.0273,
+    0.0662
+   ],
+   "cantos": {
+    "jogos": 1660,
+    "k": 10.4,
+    "jogos_com_partes": 98,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1660,
+    "remates_baliza": 1660,
+    "cartoes": 1660
+   }
+  },
+  "D1": {
+   "treinado_ate": "2026-12-08",
+   "jogos": 1331,
+   "rho": [
+    -0.053,
+    -0.1066
    ],
    "cantos": {
     "jogos": 1331,
-    "k": 13.25,
-    "jogos_com_partes": 59
+    "k": 17.75,
+    "jogos_com_partes": 81,
+    "partes_proprias": true
    },
    "estatisticas": {
     "remates": 1331,
@@ -53,150 +130,87 @@
     "cartoes": 1331
    }
   },
-  "E0": {
-   "treinado_ate": "2026-12-07",
-   "jogos": 1660,
-   "rho": [
-    0.0781,
-    -0.0188
-   ],
-   "cantos": {
-    "jogos": 1650,
-    "k": 14.59,
-    "jogos_com_partes": 94
-   },
-   "estatisticas": {
-    "remates": 1650,
-    "remates_baliza": 1650,
-    "cartoes": 1650
-   }
-  },
-  "SP1": {
-   "treinado_ate": "2026-12-07",
-   "jogos": 1670,
-   "rho": [
-    -0.0658,
-    0.0457
-   ],
-   "cantos": {
-    "jogos": 1661,
-    "k": 14.22,
-    "jogos_com_partes": 87
-   },
-   "estatisticas": {
-    "remates": 1661,
-    "remates_baliza": 1661,
-    "cartoes": 1661
-   }
-  },
-  "I1": {
-   "treinado_ate": "2026-12-07",
-   "jogos": 1659,
-   "rho": [
-    0.0274,
-    0.0629
-   ],
-   "cantos": {
-    "jogos": 1650,
-    "k": 10.4,
-    "jogos_com_partes": 94
-   },
-   "estatisticas": {
-    "remates": 1650,
-    "remates_baliza": 1650,
-    "cartoes": 1650
-   }
-  },
-  "D1": {
-   "treinado_ate": "2026-12-07",
-   "jogos": 1331,
-   "rho": [
-    -0.053,
-    -0.1058
-   ],
-   "cantos": {
-    "jogos": 1322,
-    "k": 17.59,
-    "jogos_com_partes": 75
-   },
-   "estatisticas": {
-    "remates": 1322,
-    "remates_baliza": 1322,
-    "cartoes": 1322
-   }
-  },
   "F1": {
-   "treinado_ate": "2026-12-07",
+   "treinado_ate": "2026-12-08",
    "jogos": 1415,
    "rho": [
     0.0485,
-    -0.0306
+    -0.0308
    ],
    "cantos": {
-    "jogos": 1406,
-    "k": 11.25,
-    "jogos_com_partes": 79
+    "jogos": 1415,
+    "k": 11.49,
+    "jogos_com_partes": 81,
+    "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1406,
-    "remates_baliza": 1406,
-    "cartoes": 1406
+    "remates": 1415,
+    "remates_baliza": 1415,
+    "cartoes": 1415
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-07",
+   "treinado_ate": "2026-12-08",
    "jogos": 1358,
    "rho": [
-    0.0052,
-    -0.0389
+    0.0048,
+    -0.0392
    ],
    "cantos": {
-    "jogos": 1350,
-    "k": 12.81,
-    "jogos_com_partes": 77
+    "jogos": 1358,
+    "k": 13.12,
+    "jogos_com_partes": 80,
+    "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1350,
-    "remates_baliza": 1350,
-    "cartoes": 1350
+    "remates": 1358,
+    "remates_baliza": 1358,
+    "cartoes": 1358
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-07",
+   "treinado_ate": "2026-12-08",
    "jogos": 1465,
    "rho": [
-    0.0397,
-    -0.0171
+    0.04,
+    -0.0167
    ],
    "cantos": {
-    "jogos": 1456,
-    "k": 12.51,
-    "jogos_com_partes": 75
+    "jogos": 1465,
+    "k": 12.67,
+    "jogos_com_partes": 80,
+    "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1456,
-    "remates_baliza": 1456,
-    "cartoes": 1456
+    "remates": 1465,
+    "remates_baliza": 1465,
+    "cartoes": 1465
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-07",
+   "treinado_ate": "2026-12-08",
    "jogos": 23636,
    "ligas_nacionais": 55,
    "equipas": 910,
    "rho": [
-    0.0007,
+    0.0008,
     -0.0131
    ],
    "cantos": {
-    "jogos": 13918,
-    "k": 14.56,
-    "jogos_com_partes": 640
+    "jogos": 14252,
+    "k": 14.52,
+    "jogos_com_partes": 503,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 6878,
+    "remates_baliza": 6945,
+    "cartoes": 7558
    },
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-07",
+   "treinado_ate": "2026-12-08",
    "jogos": 1282,
    "rho": [
     -0.131,
@@ -205,7 +219,13 @@
    "cantos": {
     "jogos": 1281,
     "k": 12.55,
-    "jogos_com_partes": 640
+    "jogos_com_partes": 205,
+    "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1281,
+    "remates_baliza": 1281,
+    "cartoes": 1281
    }
   }
  },
@@ -213,81 +233,86 @@
   "pedidos": 600,
   "jogos_terminados": 24918,
   "jogos_consultados": 24000,
-  "com_cantos": 15199,
-  "em_falta": 918,
-  "erro": null
+  "com_cantos": 15533,
+  "com_remates": 8159,
+  "em_falta": 12918,
+  "erro": null,
+  "partes": {
+   "jogos": 708,
+   "pedidos": 800
+  }
  },
  "recolha_odds": {
   "P1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "E0": {
    "jogos": 10,
    "com_odds": 10,
-   "pedidos": 0,
+   "pedidos": 10,
    "erro": null
   },
   "SP1": {
    "jogos": 11,
    "com_odds": 10,
-   "pedidos": 1,
+   "pedidos": 11,
    "erro": null
   },
   "I1": {
    "jogos": 10,
    "com_odds": 10,
-   "pedidos": 0,
+   "pedidos": 10,
    "erro": null
   },
   "D1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "F1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "N1": {
    "jogos": 9,
    "com_odds": 8,
-   "pedidos": 1,
+   "pedidos": 9,
    "erro": null
   },
   "T1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "CL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "EL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "ECL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "SAU": {
-   "jogos": 9,
+   "jogos": 11,
    "com_odds": 7,
-   "pedidos": 2,
+   "pedidos": 11,
    "erro": null
   }
  },
@@ -337,26 +362,221 @@
     "paginas": 29,
     "total": 29,
     "completa": true
+   },
+   "L179": {
+    "paginas": 19,
+    "total": 19,
+    "completa": true
+   },
+   "L103": {
+    "paginas": 27,
+    "total": 27,
+    "completa": true
+   },
+   "L106": {
+    "paginas": 28,
+    "total": 28,
+    "completa": true
+   },
+   "L113": {
+    "paginas": 30,
+    "total": 30,
+    "completa": true
+   },
+   "L116": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L119": {
+    "paginas": 18,
+    "total": 18,
+    "completa": true
+   },
+   "L333": {
+    "paginas": 24,
+    "total": 24,
+    "completa": true
+   },
+   "L197": {
+    "paginas": 21,
+    "total": 21,
+    "completa": true
+   },
+   "L144": {
+    "paginas": 27,
+    "total": 27,
+    "completa": true
+   },
+   "L419": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L283": {
+    "paginas": 26,
+    "total": 26,
+    "completa": true
+   },
+   "L345": {
+    "paginas": 25,
+    "total": 25,
+    "completa": true
+   },
+   "L210": {
+    "paginas": 17,
+    "total": 17,
+    "completa": true
+   },
+   "L389": {
+    "paginas": 2,
+    "total": 2,
+    "completa": true
+   },
+   "L383": {
+    "paginas": 18,
+    "total": 18,
+    "completa": true
+   },
+   "L172": {
+    "paginas": 12,
+    "total": 12,
+    "completa": true
+   },
+   "L394": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L218": {
+    "paginas": 18,
+    "total": 18,
+    "completa": true
+   },
+   "L286": {
+    "paginas": 24,
+    "total": 24,
+    "completa": true
+   },
+   "L371": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L342": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L362": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L315": {
+    "paginas": 13,
+    "total": 13,
+    "completa": true
+   },
+   "L312": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L318": {
+    "paginas": 2,
+    "total": 17,
+    "completa": false
+   },
+   "L207": {
+    "paginas": 1,
+    "total": 18,
+    "completa": false
+   },
+   "L244": {
+    "paginas": 1,
+    "total": 20,
+    "completa": false
+   },
+   "L271": {
+    "paginas": 1,
+    "total": 19,
+    "completa": false
+   },
+   "L357": {
+    "paginas": 1,
+    "total": 18,
+    "completa": false
+   },
+   "L332": {
+    "paginas": 1,
+    "total": 18,
+    "completa": false
+   },
+   "L393": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L365": {
+    "paginas": 1,
+    "total": 13,
+    "completa": false
+   },
+   "L329": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L355": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L327": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L404": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L310": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L165": {
+    "paginas": 1,
+    "total": 1,
+    "completa": true
+   },
+   "L95": {
+    "paginas": 1,
+    "total": 15,
+    "completa": false
    }
   },
-  "pedidos_disponiveis": 150
+  "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 0,
+  "novo": 2,
   "atualizado": 139,
-  "congelado": 3
+  "congelado": 0
  },
  "avaliacao": {
-  "jogos_avaliados": 3,
-  "a_espera_de_resultado": 3,
-  "marcadores_jogos_avaliados": 2
+  "jogos_avaliados": 6,
+  "a_espera_de_resultado": 0,
+  "marcadores_jogos_avaliados": 5
  },
  "recalibracao": {
   "parametros": {
    "esticar": 1.2,
    "xi": 0.0019
   },
-  "verificacao": "poucos jogos avaliados (3 < 150)"
+  "verificacao": "poucos jogos avaliados (6 < 150)"
  },
  "fatores": {
   "ligas": [
