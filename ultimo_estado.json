@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-08T01:00:29+00:00",
+ "atualizado_em": "2026-12-08T08:30:44+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -31,7 +31,7 @@
  "avisos": [],
  "problemas": [],
  "janela": [
-  "2026-12-07",
+  "2026-12-08",
   "2026-12-15"
  ],
  "modelos": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1340,
     "k": 12.79,
-    "jogos_com_partes": 69,
+    "jogos_com_partes": 72,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -64,7 +64,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 13.79,
-    "jogos_com_partes": 103,
+    "jogos_com_partes": 110,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -83,7 +83,7 @@
    "cantos": {
     "jogos": 1671,
     "k": 14.22,
-    "jogos_com_partes": 105,
+    "jogos_com_partes": 110,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -102,7 +102,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 10.4,
-    "jogos_com_partes": 106,
+    "jogos_com_partes": 110,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -121,7 +121,7 @@
    "cantos": {
     "jogos": 1331,
     "k": 17.75,
-    "jogos_com_partes": 83,
+    "jogos_com_partes": 90,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -140,7 +140,7 @@
    "cantos": {
     "jogos": 1415,
     "k": 11.49,
-    "jogos_com_partes": 84,
+    "jogos_com_partes": 90,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -153,13 +153,13 @@
    "treinado_ate": "2026-12-08",
    "jogos": 1358,
    "rho": [
-    0.0048,
+    0.0049,
     -0.0392
    ],
    "cantos": {
     "jogos": 1358,
     "k": 13.12,
-    "jogos_com_partes": 85,
+    "jogos_com_partes": 89,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -178,7 +178,7 @@
    "cantos": {
     "jogos": 1465,
     "k": 12.67,
-    "jogos_com_partes": 85,
+    "jogos_com_partes": 89,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -197,15 +197,15 @@
     -0.0128
    ],
    "cantos": {
-    "jogos": 14272,
-    "k": 14.58,
-    "jogos_com_partes": 1053,
+    "jogos": 14517,
+    "k": 14.62,
+    "jogos_com_partes": 1056,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 13848,
-    "remates_baliza": 13946,
-    "cartoes": 14890
+    "remates": 14104,
+    "remates_baliza": 14202,
+    "cartoes": 15212
    },
    "historial_completo": true
   },
@@ -219,7 +219,7 @@
    "cantos": {
     "jogos": 1281,
     "k": 12.55,
-    "jogos_com_partes": 429,
+    "jogos_com_partes": 735,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -230,89 +230,89 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 600,
+  "pedidos": 55,
   "jogos_terminados": 24950,
-  "jogos_consultados": 24032,
-  "com_cantos": 15553,
-  "com_remates": 15129,
-  "em_falta": 950,
+  "jogos_consultados": 24950,
+  "com_cantos": 15798,
+  "com_remates": 15385,
+  "em_falta": 0,
   "erro": null,
   "partes": {
-   "jogos": 1482,
-   "pedidos": 800
+   "jogos": 1791,
+   "pedidos": 309
   }
  },
  "recolha_odds": {
   "P1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "E0": {
    "jogos": 10,
    "com_odds": 10,
-   "pedidos": 0,
+   "pedidos": 10,
    "erro": null
   },
   "SP1": {
    "jogos": 11,
    "com_odds": 10,
-   "pedidos": 1,
+   "pedidos": 11,
    "erro": null
   },
   "I1": {
    "jogos": 10,
    "com_odds": 10,
-   "pedidos": 0,
+   "pedidos": 10,
    "erro": null
   },
   "D1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "F1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "N1": {
    "jogos": 9,
    "com_odds": 8,
-   "pedidos": 1,
+   "pedidos": 9,
    "erro": null
   },
   "T1": {
    "jogos": 9,
    "com_odds": 9,
-   "pedidos": 0,
+   "pedidos": 9,
    "erro": null
   },
   "CL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "EL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "ECL": {
    "jogos": 18,
    "com_odds": 18,
-   "pedidos": 0,
+   "pedidos": 18,
    "erro": null
   },
   "SAU": {
    "jogos": 11,
-   "com_odds": 7,
-   "pedidos": 4,
+   "com_odds": 8,
+   "pedidos": 11,
    "erro": null
   }
  },
