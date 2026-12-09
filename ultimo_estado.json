@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-09T14:55:06+00:00",
+ "atualizado_em": "2026-12-09T20:14:51+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -68,7 +68,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 13.79,
-    "jogos_com_partes": 122,
+    "jogos_com_partes": 125,
     "partes_proprias": true
    }
   },
@@ -82,7 +82,7 @@
    "cantos": {
     "jogos": 1671,
     "k": 14.22,
-    "jogos_com_partes": 127,
+    "jogos_com_partes": 128,
     "partes_proprias": true
    }
   },
@@ -123,8 +123,8 @@
    ],
    "cantos": {
     "jogos": 1415,
-    "k": 11.49,
-    "jogos_com_partes": 101,
+    "k": 11.48,
+    "jogos_com_partes": 103,
     "partes_proprias": true
    }
   },
@@ -138,7 +138,7 @@
    "cantos": {
     "jogos": 1358,
     "k": 13.12,
-    "jogos_com_partes": 104,
+    "jogos_com_partes": 108,
     "partes_proprias": true
    }
   },
@@ -167,7 +167,7 @@
    ],
    "cantos": {
     "jogos": 14519,
-    "k": 14.62,
+    "k": 14.63,
     "jogos_com_partes": 1058,
     "partes_proprias": true
    },
@@ -182,7 +182,7 @@
    "treinado_ate": "2026-12-09",
    "jogos": 1282,
    "rho": [
-    -0.131,
+    -0.1309,
     -0.0086
    ],
    "cantos": {
@@ -204,7 +204,7 @@
   "jogos_consultados": 24952,
   "com_cantos": 15800,
   "com_remates": 15387,
-  "em_falta": 121,
+  "em_falta": 111,
   "erro": null,
   "partes": {
    "jogos": 1793,
@@ -212,29 +212,23 @@
   }
  },
  "recolha_odds": {
-  "CL": {
-   "jogos": 9,
-   "com_odds": 9,
-   "pedidos": 0,
-   "erro": "quota baixa (80 pedidos)"
-  },
   "EL": {
    "jogos": 18,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (80 pedidos)"
+   "erro": "quota baixa (66 pedidos)"
   },
   "ECL": {
    "jogos": 18,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (80 pedidos)"
+   "erro": "quota baixa (66 pedidos)"
   },
   "SAU": {
    "jogos": 14,
    "com_odds": 8,
    "pedidos": 0,
-   "erro": "quota baixa (80 pedidos)"
+   "erro": "quota baixa (66 pedidos)"
   }
  },
  "jogadores": {
@@ -484,12 +478,12 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 59,
-  "congelado": 0
+  "atualizado": 50,
+  "congelado": 9
  },
  "avaliacao": {
   "jogos_avaliados": 8,
-  "a_espera_de_resultado": 7,
+  "a_espera_de_resultado": 17,
   "marcadores_jogos_avaliados": 7
  },
  "recalibracao": {
