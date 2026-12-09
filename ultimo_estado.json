@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-09T09:04:37+00:00",
+ "atualizado_em": "2026-12-09T14:55:06+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -54,7 +54,7 @@
    "cantos": {
     "jogos": 1340,
     "k": 12.79,
-    "jogos_com_partes": 86,
+    "jogos_com_partes": 90,
     "partes_proprias": true
    }
   },
@@ -82,7 +82,7 @@
    "cantos": {
     "jogos": 1671,
     "k": 14.22,
-    "jogos_com_partes": 124,
+    "jogos_com_partes": 127,
     "partes_proprias": true
    }
   },
@@ -96,7 +96,7 @@
    "cantos": {
     "jogos": 1660,
     "k": 10.4,
-    "jogos_com_partes": 122,
+    "jogos_com_partes": 125,
     "partes_proprias": true
    }
   },
@@ -110,7 +110,7 @@
    "cantos": {
     "jogos": 1331,
     "k": 17.75,
-    "jogos_com_partes": 100,
+    "jogos_com_partes": 101,
     "partes_proprias": true
    }
   },
@@ -124,7 +124,7 @@
    "cantos": {
     "jogos": 1415,
     "k": 11.49,
-    "jogos_com_partes": 100,
+    "jogos_com_partes": 101,
     "partes_proprias": true
    }
   },
@@ -138,7 +138,7 @@
    "cantos": {
     "jogos": 1358,
     "k": 13.12,
-    "jogos_com_partes": 102,
+    "jogos_com_partes": 104,
     "partes_proprias": true
    }
   },
@@ -167,7 +167,7 @@
    ],
    "cantos": {
     "jogos": 14519,
-    "k": 14.63,
+    "k": 14.62,
     "jogos_com_partes": 1058,
     "partes_proprias": true
    },
@@ -204,7 +204,7 @@
   "jogos_consultados": 24952,
   "com_cantos": 15800,
   "com_remates": 15387,
-  "em_falta": 125,
+  "em_falta": 121,
   "erro": null,
   "partes": {
    "jogos": 1793,
@@ -216,25 +216,25 @@
    "jogos": 9,
    "com_odds": 9,
    "pedidos": 0,
-   "erro": "quota baixa (90 pedidos)"
+   "erro": "quota baixa (80 pedidos)"
   },
   "EL": {
    "jogos": 18,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (90 pedidos)"
+   "erro": "quota baixa (80 pedidos)"
   },
   "ECL": {
    "jogos": 18,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (90 pedidos)"
+   "erro": "quota baixa (80 pedidos)"
   },
   "SAU": {
    "jogos": 14,
    "com_odds": 8,
    "pedidos": 0,
-   "erro": "quota baixa (90 pedidos)"
+   "erro": "quota baixa (80 pedidos)"
   }
  },
  "jogadores": {
@@ -483,8 +483,8 @@
   "pedidos_disponiveis": 0
  },
  "registo": {
-  "novo": 3,
-  "atualizado": 56,
+  "novo": 0,
+  "atualizado": 59,
   "congelado": 0
  },
  "avaliacao": {
