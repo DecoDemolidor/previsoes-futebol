@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-09T20:14:51+00:00",
+ "atualizado_em": "2026-12-10T09:09:23+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -40,12 +40,12 @@
   "API-Football T1: v3.football.api-sports.io: API-Football: ['Free plans do not have access to this season, try from 2022 to 2024.']"
  ],
  "janela": [
-  "2026-12-09",
-  "2026-12-16"
+  "2026-12-10",
+  "2026-12-17"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1340,
    "rho": [
     -0.0582,
@@ -54,12 +54,12 @@
    "cantos": {
     "jogos": 1340,
     "k": 12.79,
-    "jogos_com_partes": 90,
+    "jogos_com_partes": 91,
     "partes_proprias": true
    }
   },
   "E0": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1660,
    "rho": [
     0.0782,
@@ -68,26 +68,26 @@
    "cantos": {
     "jogos": 1660,
     "k": 13.79,
-    "jogos_com_partes": 125,
-    "partes_proprias": true
-   }
-  },
-  "SP1": {
-   "treinado_ate": "2026-12-09",
-   "jogos": 1671,
-   "rho": [
-    -0.0646,
-    0.0463
-   ],
-   "cantos": {
-    "jogos": 1671,
-    "k": 14.22,
     "jogos_com_partes": 128,
     "partes_proprias": true
    }
   },
+  "SP1": {
+   "treinado_ate": "2026-12-10",
+   "jogos": 1672,
+   "rho": [
+    -0.0643,
+    0.0472
+   ],
+   "cantos": {
+    "jogos": 1672,
+    "k": 14.27,
+    "jogos_com_partes": 129,
+    "partes_proprias": true
+   }
+  },
   "I1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1660,
    "rho": [
     0.0273,
@@ -96,26 +96,26 @@
    "cantos": {
     "jogos": 1660,
     "k": 10.4,
-    "jogos_com_partes": 125,
+    "jogos_com_partes": 129,
     "partes_proprias": true
    }
   },
   "D1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1331,
    "rho": [
-    -0.053,
+    -0.0529,
     -0.1066
    ],
    "cantos": {
     "jogos": 1331,
-    "k": 17.75,
-    "jogos_com_partes": 101,
+    "k": 17.74,
+    "jogos_com_partes": 104,
     "partes_proprias": true
    }
   },
   "F1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1415,
    "rho": [
     0.0486,
@@ -124,12 +124,12 @@
    "cantos": {
     "jogos": 1415,
     "k": 11.48,
-    "jogos_com_partes": 103,
+    "jogos_com_partes": 107,
     "partes_proprias": true
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1358,
    "rho": [
     0.0049,
@@ -138,12 +138,12 @@
    "cantos": {
     "jogos": 1358,
     "k": 13.12,
-    "jogos_com_partes": 108,
+    "jogos_com_partes": 109,
     "partes_proprias": true
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1465,
    "rho": [
     0.04,
@@ -152,12 +152,12 @@
    "cantos": {
     "jogos": 1465,
     "k": 12.67,
-    "jogos_com_partes": 104,
+    "jogos_com_partes": 107,
     "partes_proprias": true
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 23670,
    "ligas_nacionais": 55,
    "equipas": 910,
@@ -167,7 +167,7 @@
    ],
    "cantos": {
     "jogos": 14519,
-    "k": 14.63,
+    "k": 14.62,
     "jogos_com_partes": 1058,
     "partes_proprias": true
    },
@@ -179,7 +179,7 @@
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-09",
+   "treinado_ate": "2026-12-10",
    "jogos": 1282,
    "rho": [
     -0.1309,
@@ -216,19 +216,19 @@
    "jogos": 18,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (66 pedidos)"
+   "erro": "quota baixa (90 pedidos)"
   },
   "ECL": {
-   "jogos": 18,
+   "jogos": 36,
    "com_odds": 18,
    "pedidos": 0,
-   "erro": "quota baixa (66 pedidos)"
+   "erro": "quota baixa (90 pedidos)"
   },
   "SAU": {
-   "jogos": 14,
+   "jogos": 16,
    "com_odds": 8,
    "pedidos": 0,
-   "erro": "quota baixa (66 pedidos)"
+   "erro": "quota baixa (90 pedidos)"
   }
  },
  "jogadores": {
@@ -477,9 +477,9 @@
   "pedidos_disponiveis": 0
  },
  "registo": {
-  "novo": 0,
+  "novo": 20,
   "atualizado": 50,
-  "congelado": 9
+  "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 8,
