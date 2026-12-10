@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-10T14:55:04+00:00",
+ "atualizado_em": "2026-12-10T20:26:43+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -137,7 +137,7 @@
    ],
    "cantos": {
     "jogos": 1358,
-    "k": 13.12,
+    "k": 13.11,
     "jogos_com_partes": 109,
     "partes_proprias": true
    }
@@ -204,7 +204,7 @@
   "jogos_consultados": 24952,
   "com_cantos": 15800,
   "com_remates": 15387,
-  "em_falta": 111,
+  "em_falta": 105,
   "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Free plans do not have access to the Ids parameter.']",
   "partes": {
    "jogos": 1793,
@@ -212,21 +212,15 @@
   }
  },
  "recolha_odds": {
-  "EL": {
-   "jogos": 18,
-   "com_odds": 18,
-   "pedidos": 0,
-   "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
-  },
   "ECL": {
-   "jogos": 36,
-   "com_odds": 18,
+   "jogos": 18,
+   "com_odds": 0,
    "pedidos": 0,
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
   },
   "SAU": {
-   "jogos": 14,
-   "com_odds": 6,
+   "jogos": 13,
+   "com_odds": 5,
    "pedidos": 0,
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
   }
@@ -478,12 +472,12 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 68,
-  "congelado": 2
+  "atualizado": 31,
+  "congelado": 17
  },
  "avaliacao": {
   "jogos_avaliados": 8,
-  "a_espera_de_resultado": 19,
+  "a_espera_de_resultado": 56,
   "marcadores_jogos_avaliados": 7
  },
  "recalibracao": {
