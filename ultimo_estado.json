@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-11T08:55:52+00:00",
+ "atualizado_em": "2026-12-11T14:48:07+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -56,6 +56,11 @@
     "k": 12.79,
     "jogos_com_partes": 91,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1340,
+    "remates_baliza": 1340,
+    "cartoes": 1340
    }
   },
   "E0": {
@@ -70,6 +75,11 @@
     "k": 13.79,
     "jogos_com_partes": 128,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1660,
+    "remates_baliza": 1660,
+    "cartoes": 1660
    }
   },
   "SP1": {
@@ -84,6 +94,11 @@
     "k": 14.27,
     "jogos_com_partes": 129,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1672,
+    "remates_baliza": 1672,
+    "cartoes": 1672
    }
   },
   "I1": {
@@ -98,6 +113,11 @@
     "k": 10.4,
     "jogos_com_partes": 129,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1660,
+    "remates_baliza": 1660,
+    "cartoes": 1660
    }
   },
   "D1": {
@@ -112,6 +132,11 @@
     "k": 17.74,
     "jogos_com_partes": 104,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1331,
+    "remates_baliza": 1331,
+    "cartoes": 1331
    }
   },
   "F1": {
@@ -126,6 +151,11 @@
     "k": 11.48,
     "jogos_com_partes": 107,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1415,
+    "remates_baliza": 1415,
+    "cartoes": 1415
    }
   },
   "N1": {
@@ -140,6 +170,11 @@
     "k": 13.11,
     "jogos_com_partes": 109,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1358,
+    "remates_baliza": 1358,
+    "cartoes": 1358
    }
   },
   "T1": {
@@ -154,6 +189,11 @@
     "k": 12.67,
     "jogos_com_partes": 107,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1465,
+    "remates_baliza": 1465,
+    "cartoes": 1465
    }
   },
   "europa": {
@@ -204,7 +244,7 @@
   "jogos_consultados": 24952,
   "com_cantos": 15800,
   "com_remates": 15387,
-  "em_falta": 105,
+  "em_falta": 101,
   "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Free plans do not have access to the Ids parameter.']",
   "partes": {
    "jogos": 1793,
@@ -219,8 +259,8 @@
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
   },
   "SAU": {
-   "jogos": 15,
-   "com_odds": 5,
+   "jogos": 14,
+   "com_odds": 4,
    "pedidos": 0,
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
   }
@@ -471,13 +511,13 @@
   "pedidos_disponiveis": 0
  },
  "registo": {
-  "novo": 2,
-  "atualizado": 31,
+  "novo": 0,
+  "atualizado": 106,
   "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 8,
-  "a_espera_de_resultado": 56,
+  "a_espera_de_resultado": 57,
   "marcadores_jogos_avaliados": 7
  },
  "recalibracao": {
