@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-10T20:26:43+00:00",
+ "atualizado_em": "2026-12-11T08:55:52+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -40,16 +40,16 @@
   "API-Football T1: v3.football.api-sports.io: API-Football: ['Free plans do not have access to this season, try from 2022 to 2024.']"
  ],
  "janela": [
-  "2026-12-10",
-  "2026-12-17"
+  "2026-12-11",
+  "2026-12-18"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1340,
    "rho": [
     -0.0582,
-    0.028
+    0.0281
    ],
    "cantos": {
     "jogos": 1340,
@@ -59,7 +59,7 @@
    }
   },
   "E0": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1660,
    "rho": [
     0.0782,
@@ -73,7 +73,7 @@
    }
   },
   "SP1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1672,
    "rho": [
     -0.0643,
@@ -87,7 +87,7 @@
    }
   },
   "I1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1660,
    "rho": [
     0.0273,
@@ -101,7 +101,7 @@
    }
   },
   "D1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1331,
    "rho": [
     -0.0529,
@@ -115,7 +115,7 @@
    }
   },
   "F1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1415,
    "rho": [
     0.0486,
@@ -129,7 +129,7 @@
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1358,
    "rho": [
     0.0049,
@@ -143,7 +143,7 @@
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1465,
    "rho": [
     0.04,
@@ -157,7 +157,7 @@
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 23670,
    "ligas_nacionais": 55,
    "equipas": 910,
@@ -179,7 +179,7 @@
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-10",
+   "treinado_ate": "2026-12-11",
    "jogos": 1282,
    "rho": [
     -0.1309,
@@ -219,7 +219,7 @@
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
   },
   "SAU": {
-   "jogos": 13,
+   "jogos": 15,
    "com_odds": 5,
    "pedidos": 0,
    "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Your account is suspended, check on https://dashboard.api-football.com.']"
@@ -471,9 +471,9 @@
   "pedidos_disponiveis": 0
  },
  "registo": {
-  "novo": 0,
+  "novo": 2,
   "atualizado": 31,
-  "congelado": 17
+  "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 8,
