@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-11T20:26:52+00:00",
+ "atualizado_em": "2026-12-12T08:45:53+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -40,12 +40,12 @@
   "API-Football T1: v3.football.api-sports.io: API-Football: ['Free plans do not have access to this season, try from 2022 to 2024.']"
  ],
  "janela": [
-  "2026-12-11",
-  "2026-12-18"
+  "2026-12-12",
+  "2026-12-19"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1340,
    "rho": [
     -0.0582,
@@ -53,7 +53,7 @@
    ],
    "cantos": {
     "jogos": 1340,
-    "k": 12.79,
+    "k": 12.78,
     "jogos_com_partes": 91,
     "partes_proprias": true
    },
@@ -64,7 +64,7 @@
    }
   },
   "E0": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1660,
    "rho": [
     0.0782,
@@ -83,7 +83,7 @@
    }
   },
   "SP1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1672,
    "rho": [
     -0.0643,
@@ -91,7 +91,7 @@
    ],
    "cantos": {
     "jogos": 1672,
-    "k": 14.27,
+    "k": 14.26,
     "jogos_com_partes": 129,
     "partes_proprias": true
    },
@@ -102,7 +102,7 @@
    }
   },
   "I1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1660,
    "rho": [
     0.0273,
@@ -121,7 +121,7 @@
    }
   },
   "D1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1331,
    "rho": [
     -0.0529,
@@ -140,7 +140,7 @@
    }
   },
   "F1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1415,
    "rho": [
     0.0486,
@@ -159,7 +159,7 @@
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1358,
    "rho": [
     0.0049,
@@ -178,7 +178,7 @@
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1465,
    "rho": [
     0.04,
@@ -197,12 +197,12 @@
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 23670,
    "ligas_nacionais": 55,
    "equipas": 910,
    "rho": [
-    0.0009,
+    0.001,
     -0.0129
    ],
    "cantos": {
@@ -219,7 +219,7 @@
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-11",
+   "treinado_ate": "2026-12-12",
    "jogos": 1282,
    "rho": [
     -0.1309,
@@ -513,7 +513,7 @@
  "registo": {
   "novo": 0,
   "atualizado": 98,
-  "congelado": 5
+  "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 8,
