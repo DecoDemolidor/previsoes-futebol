@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-12T20:20:12+00:00",
+ "atualizado_em": "2026-12-13T08:57:25+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -40,15 +40,15 @@
   "API-Football T1: v3.football.api-sports.io: API-Football: ['Free plans do not have access to this season, try from 2022 to 2024.']"
  ],
  "janela": [
-  "2026-12-12",
-  "2026-12-19"
+  "2026-12-13",
+  "2026-12-20"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1340,
    "rho": [
-    -0.0582,
+    -0.0581,
     0.0281
    ],
    "cantos": {
@@ -64,7 +64,7 @@
    }
   },
   "E0": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1660,
    "rho": [
     0.0782,
@@ -83,7 +83,7 @@
    }
   },
   "SP1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1672,
    "rho": [
     -0.0643,
@@ -102,7 +102,7 @@
    }
   },
   "I1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1660,
    "rho": [
     0.0273,
@@ -121,7 +121,7 @@
    }
   },
   "D1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1331,
    "rho": [
     -0.0529,
@@ -140,7 +140,7 @@
    }
   },
   "F1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1415,
    "rho": [
     0.0486,
@@ -159,7 +159,7 @@
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1358,
    "rho": [
     0.0049,
@@ -178,7 +178,7 @@
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1465,
    "rho": [
     0.04,
@@ -197,7 +197,7 @@
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 23670,
    "ligas_nacionais": 55,
    "equipas": 910,
@@ -219,10 +219,10 @@
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-12",
+   "treinado_ate": "2026-12-13",
    "jogos": 1282,
    "rho": [
-    -0.1309,
+    -0.1308,
     -0.0086
    ],
    "cantos": {
@@ -512,12 +512,12 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 66,
-  "congelado": 8
+  "atualizado": 65,
+  "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 8,
-  "a_espera_de_resultado": 97,
+  "a_espera_de_resultado": 98,
   "marcadores_jogos_avaliados": 7
  },
  "recalibracao": {
