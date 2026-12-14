@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-14T09:36:33+00:00",
+ "atualizado_em": "2026-12-14T14:54:35+00:00",
  "estado": "falha",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -229,7 +229,7 @@
   "jogos_consultados": 24952,
   "com_cantos": 15800,
   "com_remates": 15387,
-  "em_falta": 12,
+  "em_falta": 6,
   "erro": "ErroAPI: v3.football.api-sports.io: API-Football: ['Free plans do not have access to the Ids parameter.']",
   "partes": {
    "jogos": 1793,
@@ -496,8 +496,8 @@
   "pedidos_disponiveis": 0
  },
  "registo": {
-  "novo": 2,
-  "atualizado": 33,
+  "novo": 0,
+  "atualizado": 35,
   "congelado": 0
  },
  "avaliacao": {
