@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-16T13:52:38+00:00",
+ "atualizado_em": "2026-12-16T19:34:58+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1349,
     "k": 13.11,
-    "jogos_com_partes": 124,
+    "jogos_com_partes": 125,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -154,7 +154,7 @@
    "cantos": {
     "jogos": 1366,
     "k": 12.94,
-    "jogos_com_partes": 140,
+    "jogos_com_partes": 142,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -206,35 +206,35 @@
   },
   "SAU": {
    "treinado_ate": "2026-12-16",
-   "jogos": 1293,
+   "jogos": 1296,
    "rho": [
-    -0.121,
-    -0.013
+    -0.1086,
+    -0.0125
    ],
    "cantos": {
-    "jogos": 1292,
-    "k": 11.61,
-    "jogos_com_partes": 746,
+    "jogos": 1295,
+    "k": 11.33,
+    "jogos_com_partes": 749,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1292,
-    "remates_baliza": 1292,
-    "cartoes": 1292
+    "remates": 1295,
+    "remates_baliza": 1295,
+    "cartoes": 1295
    }
   }
  },
  "recolha_cantos": {
-  "pedidos": 1,
-  "jogos_terminados": 25278,
-  "jogos_consultados": 25278,
-  "com_cantos": 16044,
-  "com_remates": 15631,
+  "pedidos": 4,
+  "jogos_terminados": 25281,
+  "jogos_consultados": 25281,
+  "com_cantos": 16047,
+  "com_remates": 15634,
   "em_falta": 0,
   "erro": null,
   "partes": {
-   "jogos": 1856,
-   "pedidos": 0
+   "jogos": 1859,
+   "pedidos": 3
   }
  },
  "recolha_odds": {
@@ -287,9 +287,9 @@
    "erro": null
   },
   "SAU": {
-   "jogos": 9,
-   "com_odds": 7,
-   "pedidos": 9,
+   "jogos": 6,
+   "com_odds": 4,
+   "pedidos": 6,
    "erro": null
   }
  },
@@ -539,21 +539,37 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 4,
-  "atualizado": 89,
+  "novo": 0,
+  "atualizado": 90,
   "congelado": 0
  },
  "avaliacao": {
-  "jogos_avaliados": 148,
+  "jogos_avaliados": 151,
   "a_espera_de_resultado": 5,
-  "marcadores_jogos_avaliados": 70
+  "marcadores_jogos_avaliados": 73
  },
  "recalibracao": {
   "parametros": {
    "esticar": 1.2,
    "xi": 0.0019
   },
-  "verificacao": "poucos jogos avaliados (148 < 150)"
+  "verificacao": "erro de calibração ou2.5_jogo 0.057 > 0.05",
+  "ultima": {
+   "data": "2026-12-16T19:34:58+00:00",
+   "motivo": "erro de calibração ou2.5_jogo 0.057 > 0.05",
+   "jogos_janela": 1059,
+   "antes": {
+    "xi": 0.0019,
+    "esticar": 1.2
+   },
+   "ll_antes": 0.81628,
+   "melhor": {
+    "xi": 0.00266,
+    "esticar": 1.4
+   },
+   "ll_melhor": 0.81504,
+   "mudou": false
+  }
  },
  "fatores": {
   "ligas": [

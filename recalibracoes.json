@@ -1,0 +1,18 @@
+[
+ {
+  "data": "2026-12-16T19:34:58+00:00",
+  "motivo": "erro de calibração ou2.5_jogo 0.057 > 0.05",
+  "jogos_janela": 1059,
+  "antes": {
+   "xi": 0.0019,
+   "esticar": 1.2
+  },
+  "ll_antes": 0.81628,
+  "melhor": {
+   "xi": 0.00266,
+   "esticar": 1.4
+  },
+  "ll_melhor": 0.81504,
+  "mudou": false
+ }
+]
