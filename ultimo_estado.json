@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-16T07:55:17+00:00",
+ "atualizado_em": "2026-12-16T13:52:38+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1349,
     "k": 13.11,
-    "jogos_com_partes": 110,
+    "jogos_com_partes": 124,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -83,7 +83,7 @@
    "cantos": {
     "jogos": 1682,
     "k": 13.98,
-    "jogos_com_partes": 158,
+    "jogos_com_partes": 162,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -154,7 +154,7 @@
    "cantos": {
     "jogos": 1366,
     "k": 12.94,
-    "jogos_com_partes": 124,
+    "jogos_com_partes": 140,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -173,7 +173,7 @@
    "cantos": {
     "jogos": 1474,
     "k": 12.5,
-    "jogos_com_partes": 129,
+    "jogos_com_partes": 135,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -184,23 +184,23 @@
   },
   "europa": {
    "treinado_ate": "2026-12-16",
-   "jogos": 23983,
+   "jogos": 23985,
    "ligas_nacionais": 55,
    "equipas": 912,
    "rho": [
     0.0034,
-    -0.015
+    -0.0149
    ],
    "cantos": {
-    "jogos": 14751,
-    "k": 14.54,
+    "jogos": 14752,
+    "k": 14.55,
     "jogos_com_partes": 1110,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 14338,
-    "remates_baliza": 14437,
-    "cartoes": 15454
+    "remates": 14339,
+    "remates_baliza": 14438,
+    "cartoes": 15455
    },
    "historial_completo": true
   },
@@ -225,11 +225,11 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 4,
-  "jogos_terminados": 25276,
-  "jogos_consultados": 25276,
-  "com_cantos": 16043,
-  "com_remates": 15630,
+  "pedidos": 1,
+  "jogos_terminados": 25278,
+  "jogos_consultados": 25278,
+  "com_cantos": 16044,
+  "com_remates": 15631,
   "em_falta": 0,
   "erro": null,
   "partes": {
@@ -539,8 +539,8 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 0,
-  "atualizado": 93,
+  "novo": 4,
+  "atualizado": 89,
   "congelado": 0
  },
  "avaliacao": {
