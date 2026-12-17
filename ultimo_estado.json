@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-17T07:55:05+00:00",
+ "atualizado_em": "2026-12-17T13:53:23+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -184,23 +184,23 @@
   },
   "europa": {
    "treinado_ate": "2026-12-17",
-   "jogos": 23985,
+   "jogos": 23989,
    "ligas_nacionais": 55,
    "equipas": 912,
    "rho": [
-    0.0034,
+    0.0033,
     -0.0149
    ],
    "cantos": {
-    "jogos": 14752,
-    "k": 14.54,
+    "jogos": 14755,
+    "k": 14.56,
     "jogos_com_partes": 1110,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 14339,
-    "remates_baliza": 14438,
-    "cartoes": 15455
+    "remates": 14342,
+    "remates_baliza": 14441,
+    "cartoes": 15458
    },
    "historial_completo": true
   },
@@ -225,11 +225,11 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 4,
-  "jogos_terminados": 25281,
-  "jogos_consultados": 25281,
-  "com_cantos": 16047,
-  "com_remates": 15634,
+  "pedidos": 1,
+  "jogos_terminados": 25285,
+  "jogos_consultados": 25285,
+  "com_cantos": 16050,
+  "com_remates": 15637,
   "em_falta": 0,
   "erro": null,
   "partes": {
