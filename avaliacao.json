@@ -1,13 +1,13 @@
 {
- "gerado_em": "2026-12-19T07:44:09+00:00",
- "n_jogos": 179,
- "pendentes": 5,
+ "gerado_em": "2026-12-19T13:37:03+00:00",
+ "n_jogos": 180,
+ "pendentes": 8,
  "mercados": {
   "1x2_1p": {
-   "n": 179,
-   "log_loss": 1.07394,
-   "brier": 0.64625,
-   "erro_calibracao": 0.04784,
+   "n": 180,
+   "log_loss": 1.07296,
+   "brier": 0.64575,
+   "erro_calibracao": 0.04694,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -17,9 +17,9 @@
     },
     {
      "intervalo": "10-20%",
-     "n": 66,
-     "previsto": 0.1525,
-     "observado": 0.1667
+     "n": 67,
+     "previsto": 0.1527,
+     "observado": 0.1642
     },
     {
      "intervalo": "20-30%",
@@ -35,9 +35,9 @@
     },
     {
      "intervalo": "40-50%",
-     "n": 115,
-     "previsto": 0.4389,
-     "observado": 0.4087
+     "n": 117,
+     "previsto": 0.4384,
+     "observado": 0.4103
     },
     {
      "intervalo": "50-60%",
@@ -65,10 +65,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 1.04209,
-    "brier": 0.62789,
-    "erro_calibracao": 0.01915,
+    "n": 97,
+    "log_loss": 1.03796,
+    "brier": 0.62527,
+    "erro_calibracao": 0.01791,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -78,9 +78,9 @@
      },
      {
       "intervalo": "10-20%",
-      "n": 39,
-      "previsto": 0.1612,
-      "observado": 0.1538
+      "n": 40,
+      "previsto": 0.1597,
+      "observado": 0.15
      },
      {
       "intervalo": "20-30%",
@@ -90,9 +90,9 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 115,
-      "previsto": 0.359,
-      "observado": 0.3652
+      "n": 116,
+      "previsto": 0.3591,
+      "observado": 0.3621
      },
      {
       "intervalo": "40-50%",
@@ -102,9 +102,9 @@
      },
      {
       "intervalo": "50-60%",
-      "n": 15,
-      "previsto": 0.5501,
-      "observado": 0.5333
+      "n": 16,
+      "previsto": 0.5487,
+      "observado": 0.5625
      },
      {
       "intervalo": "60-70%",
@@ -121,10 +121,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 1.04131,
-    "brier": 0.62517,
-    "erro_calibracao": 0.03633,
+    "n": 97,
+    "log_loss": 1.03982,
+    "brier": 0.62446,
+    "erro_calibracao": 0.03714,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -134,9 +134,9 @@
      },
      {
       "intervalo": "10-20%",
-      "n": 40,
-      "previsto": 0.1531,
-      "observado": 0.125
+      "n": 41,
+      "previsto": 0.1536,
+      "observado": 0.122
      },
      {
       "intervalo": "20-30%",
@@ -152,9 +152,9 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 55,
-      "previsto": 0.4368,
-      "observado": 0.4545
+      "n": 57,
+      "previsto": 0.436,
+      "observado": 0.4561
      },
      {
       "intervalo": "50-60%",
@@ -184,10 +184,10 @@
    }
   },
   "ou0.5_1p": {
-   "n": 179,
-   "log_loss": 0.47276,
-   "brier": 0.29755,
-   "erro_calibracao": 0.09608,
+   "n": 180,
+   "log_loss": 0.47233,
+   "brier": 0.29709,
+   "erro_calibracao": 0.09737,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -209,9 +209,9 @@
     },
     {
      "intervalo": "30-40%",
-     "n": 55,
-     "previsto": 0.3375,
-     "observado": 0.2
+     "n": 56,
+     "previsto": 0.3373,
+     "observado": 0.1964
     },
     {
      "intervalo": "40-50%",
@@ -227,9 +227,9 @@
     },
     {
      "intervalo": "60-70%",
-     "n": 55,
-     "previsto": 0.6625,
-     "observado": 0.8
+     "n": 56,
+     "previsto": 0.6627,
+     "observado": 0.8036
     },
     {
      "intervalo": "70-80%",
@@ -251,10 +251,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.48771,
-    "brier": 0.30893,
-    "erro_calibracao": 0.06364,
+    "n": 97,
+    "log_loss": 0.48631,
+    "brier": 0.30756,
+    "erro_calibracao": 0.06604,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -264,9 +264,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 73,
-      "previsto": 0.2527,
-      "observado": 0.1918
+      "n": 74,
+      "previsto": 0.2533,
+      "observado": 0.1892
      },
      {
       "intervalo": "30-40%",
@@ -282,9 +282,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 73,
-      "previsto": 0.7473,
-      "observado": 0.8082
+      "n": 74,
+      "previsto": 0.7467,
+      "observado": 0.8108
      },
      {
       "intervalo": "80-90%",
@@ -295,10 +295,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.48515,
-    "brier": 0.30846,
-    "erro_calibracao": 0.07509,
+    "n": 97,
+    "log_loss": 0.48424,
+    "brier": 0.30749,
+    "erro_calibracao": 0.07769,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -320,9 +320,9 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 23,
-      "previsto": 0.3343,
-      "observado": 0.2609
+      "n": 24,
+      "previsto": 0.334,
+      "observado": 0.25
      },
      {
       "intervalo": "40-50%",
@@ -338,9 +338,9 @@
      },
      {
       "intervalo": "60-70%",
-      "n": 23,
-      "previsto": 0.6657,
-      "observado": 0.7391
+      "n": 24,
+      "previsto": 0.666,
+      "observado": 0.75
      },
      {
       "intervalo": "70-80%",
@@ -364,16 +364,16 @@
    }
   },
   "ou1.5_1p": {
-   "n": 179,
-   "log_loss": 0.69117,
-   "brier": 0.49657,
-   "erro_calibracao": 0.08881,
+   "n": 180,
+   "log_loss": 0.6893,
+   "brier": 0.49481,
+   "erro_calibracao": 0.08665,
    "calibracao": [
     {
      "intervalo": "20-30%",
-     "n": 28,
-     "previsto": 0.264,
-     "observado": 0.4286
+     "n": 29,
+     "previsto": 0.2652,
+     "observado": 0.4138
     },
     {
      "intervalo": "30-40%",
@@ -401,22 +401,22 @@
     },
     {
      "intervalo": "70-80%",
-     "n": 28,
-     "previsto": 0.736,
-     "observado": 0.5714
+     "n": 29,
+     "previsto": 0.7348,
+     "observado": 0.5862
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.68012,
-    "brier": 0.48658,
-    "erro_calibracao": 0.06844,
+    "n": 97,
+    "log_loss": 0.67785,
+    "brier": 0.48437,
+    "erro_calibracao": 0.06393,
     "calibracao": [
      {
       "intervalo": "30-40%",
-      "n": 31,
-      "previsto": 0.3674,
-      "observado": 0.4516
+      "n": 32,
+      "previsto": 0.3675,
+      "observado": 0.4375
      },
      {
       "intervalo": "40-50%",
@@ -432,23 +432,23 @@
      },
      {
       "intervalo": "60-70%",
-      "n": 31,
-      "previsto": 0.6326,
-      "observado": 0.5484
+      "n": 32,
+      "previsto": 0.6325,
+      "observado": 0.5625
      }
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.69265,
-    "brier": 0.49809,
-    "erro_calibracao": 0.0991,
+    "n": 97,
+    "log_loss": 0.68917,
+    "brier": 0.4948,
+    "erro_calibracao": 0.095,
     "calibracao": [
      {
       "intervalo": "20-30%",
-      "n": 10,
-      "previsto": 0.2618,
-      "observado": 0.4
+      "n": 11,
+      "previsto": 0.2652,
+      "observado": 0.3636
      },
      {
       "intervalo": "30-40%",
@@ -476,24 +476,24 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 10,
-      "previsto": 0.7382,
-      "observado": 0.6
+      "n": 11,
+      "previsto": 0.7348,
+      "observado": 0.6364
      }
     ]
    }
   },
   "btts_1p": {
-   "n": 179,
-   "log_loss": 0.53023,
-   "brier": 0.34509,
-   "erro_calibracao": 0.01752,
+   "n": 180,
+   "log_loss": 0.52824,
+   "brier": 0.34345,
+   "erro_calibracao": 0.01655,
    "calibracao": [
     {
      "intervalo": "10-20%",
-     "n": 83,
-     "previsto": 0.1674,
-     "observado": 0.1807
+     "n": 84,
+     "previsto": 0.1673,
+     "observado": 0.1786
     },
     {
      "intervalo": "20-30%",
@@ -533,22 +533,22 @@
     },
     {
      "intervalo": "80-90%",
-     "n": 83,
-     "previsto": 0.8326,
-     "observado": 0.8193
+     "n": 84,
+     "previsto": 0.8327,
+     "observado": 0.8214
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.52191,
-    "brier": 0.33983,
-    "erro_calibracao": 0.03141,
+    "n": 97,
+    "log_loss": 0.51844,
+    "brier": 0.33692,
+    "erro_calibracao": 0.03283,
     "calibracao": [
      {
       "intervalo": "10-20%",
-      "n": 8,
-      "previsto": 0.1764,
-      "observado": 0.125
+      "n": 9,
+      "previsto": 0.1757,
+      "observado": 0.1111
      },
      {
       "intervalo": "20-30%",
@@ -576,23 +576,23 @@
      },
      {
       "intervalo": "80-90%",
-      "n": 8,
-      "previsto": 0.8236,
-      "observado": 0.875
+      "n": 9,
+      "previsto": 0.8243,
+      "observado": 0.8889
      }
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.52132,
-    "brier": 0.33936,
-    "erro_calibracao": 0.06855,
+    "n": 97,
+    "log_loss": 0.51771,
+    "brier": 0.33637,
+    "erro_calibracao": 0.06947,
     "calibracao": [
      {
       "intervalo": "10-20%",
-      "n": 42,
-      "previsto": 0.1681,
-      "observado": 0.1429
+      "n": 43,
+      "previsto": 0.1678,
+      "observado": 0.1395
      },
      {
       "intervalo": "20-30%",
@@ -632,18 +632,18 @@
      },
      {
       "intervalo": "80-90%",
-      "n": 42,
-      "previsto": 0.8319,
-      "observado": 0.8571
+      "n": 43,
+      "previsto": 0.8322,
+      "observado": 0.8605
      }
     ]
    }
   },
   "1x2_2p": {
-   "n": 179,
-   "log_loss": 0.97854,
-   "brier": 0.58451,
-   "erro_calibracao": 0.04767,
+   "n": 180,
+   "log_loss": 0.97839,
+   "brier": 0.58458,
+   "erro_calibracao": 0.04513,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -653,9 +653,9 @@
     },
     {
      "intervalo": "10-20%",
-     "n": 50,
-     "previsto": 0.1546,
-     "observado": 0.18
+     "n": 51,
+     "previsto": 0.1551,
+     "observado": 0.1765
     },
     {
      "intervalo": "20-30%",
@@ -665,15 +665,15 @@
     },
     {
      "intervalo": "30-40%",
-     "n": 229,
-     "previsto": 0.3461,
-     "observado": 0.3406
+     "n": 230,
+     "previsto": 0.3462,
+     "observado": 0.3435
     },
     {
      "intervalo": "40-50%",
-     "n": 59,
-     "previsto": 0.4423,
-     "observado": 0.5593
+     "n": 60,
+     "previsto": 0.4421,
+     "observado": 0.55
     },
     {
      "intervalo": "50-60%",
@@ -701,10 +701,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.95001,
-    "brier": 0.56516,
-    "erro_calibracao": 0.04142,
+    "n": 97,
+    "log_loss": 0.95216,
+    "brier": 0.56774,
+    "erro_calibracao": 0.04175,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -714,9 +714,9 @@
      },
      {
       "intervalo": "10-20%",
-      "n": 31,
-      "previsto": 0.1571,
-      "observado": 0.129
+      "n": 32,
+      "previsto": 0.1556,
+      "observado": 0.125
      },
      {
       "intervalo": "20-30%",
@@ -726,9 +726,9 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 112,
-      "previsto": 0.3381,
-      "observado": 0.3482
+      "n": 113,
+      "previsto": 0.3379,
+      "observado": 0.354
      },
      {
       "intervalo": "40-50%",
@@ -738,9 +738,9 @@
      },
      {
       "intervalo": "50-60%",
-      "n": 21,
-      "previsto": 0.542,
-      "observado": 0.6667
+      "n": 22,
+      "previsto": 0.5435,
+      "observado": 0.6364
      },
      {
       "intervalo": "60-70%",
@@ -757,10 +757,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.95521,
-    "brier": 0.56876,
-    "erro_calibracao": 0.04257,
+    "n": 97,
+    "log_loss": 0.95518,
+    "brier": 0.56906,
+    "erro_calibracao": 0.04158,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -770,9 +770,9 @@
      },
      {
       "intervalo": "10-20%",
-      "n": 30,
-      "previsto": 0.1506,
-      "observado": 0.1667
+      "n": 31,
+      "previsto": 0.1515,
+      "observado": 0.1613
      },
      {
       "intervalo": "20-30%",
@@ -782,15 +782,15 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 113,
-      "previsto": 0.3458,
-      "observado": 0.3451
+      "n": 114,
+      "previsto": 0.3462,
+      "observado": 0.3509
      },
      {
       "intervalo": "40-50%",
-      "n": 30,
-      "previsto": 0.4382,
-      "observado": 0.5
+      "n": 31,
+      "previsto": 0.438,
+      "observado": 0.4839
      },
      {
       "intervalo": "50-60%",
@@ -820,10 +820,10 @@
    }
   },
   "ou0.5_2p": {
-   "n": 179,
-   "log_loss": 0.51149,
-   "brier": 0.33321,
-   "erro_calibracao": 0.06818,
+   "n": 180,
+   "log_loss": 0.51595,
+   "brier": 0.33731,
+   "erro_calibracao": 0.06374,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -839,9 +839,9 @@
     },
     {
      "intervalo": "20-30%",
-     "n": 72,
-     "previsto": 0.2376,
-     "observado": 0.1944
+     "n": 73,
+     "previsto": 0.238,
+     "observado": 0.2055
     },
     {
      "intervalo": "30-40%",
@@ -857,9 +857,9 @@
     },
     {
      "intervalo": "70-80%",
-     "n": 72,
-     "previsto": 0.7624,
-     "observado": 0.8056
+     "n": 73,
+     "previsto": 0.762,
+     "observado": 0.7945
     },
     {
      "intervalo": "80-90%",
@@ -875,10 +875,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.49738,
-    "brier": 0.32145,
-    "erro_calibracao": 0.02912,
+    "n": 97,
+    "log_loss": 0.50764,
+    "brier": 0.33053,
+    "erro_calibracao": 0.03681,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -888,15 +888,15 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 34,
+      "n": 35,
       "previsto": 0.2225,
-      "observado": 0.2941
+      "observado": 0.3143
      },
      {
       "intervalo": "70-80%",
-      "n": 34,
+      "n": 35,
       "previsto": 0.7775,
-      "observado": 0.7059
+      "observado": 0.6857
      },
      {
       "intervalo": "80-90%",
@@ -907,10 +907,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.49858,
-    "brier": 0.32199,
-    "erro_calibracao": 0.06872,
+    "n": 97,
+    "log_loss": 0.50701,
+    "brier": 0.32971,
+    "erro_calibracao": 0.06047,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -926,9 +926,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 33,
-      "previsto": 0.2374,
-      "observado": 0.1818
+      "n": 34,
+      "previsto": 0.2383,
+      "observado": 0.2059
      },
      {
       "intervalo": "30-40%",
@@ -944,9 +944,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 33,
-      "previsto": 0.7626,
-      "observado": 0.8182
+      "n": 34,
+      "previsto": 0.7617,
+      "observado": 0.7941
      },
      {
       "intervalo": "80-90%",
@@ -964,10 +964,10 @@
    }
   },
   "ou1.5_2p": {
-   "n": 179,
-   "log_loss": 0.68087,
-   "brier": 0.48752,
-   "erro_calibracao": 0.02902,
+   "n": 180,
+   "log_loss": 0.67977,
+   "brier": 0.48644,
+   "erro_calibracao": 0.03099,
    "calibracao": [
     {
      "intervalo": "20-30%",
@@ -977,9 +977,9 @@
     },
     {
      "intervalo": "30-40%",
-     "n": 44,
-     "previsto": 0.3675,
-     "observado": 0.3409
+     "n": 45,
+     "previsto": 0.3678,
+     "observado": 0.3333
     },
     {
      "intervalo": "40-50%",
@@ -995,9 +995,9 @@
     },
     {
      "intervalo": "60-70%",
-     "n": 44,
-     "previsto": 0.6325,
-     "observado": 0.6591
+     "n": 45,
+     "previsto": 0.6322,
+     "observado": 0.6667
     },
     {
      "intervalo": "70-80%",
@@ -1007,10 +1007,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.69273,
-    "brier": 0.49916,
-    "erro_calibracao": 0.06559,
+    "n": 97,
+    "log_loss": 0.69215,
+    "brier": 0.49858,
+    "erro_calibracao": 0.06976,
     "calibracao": [
      {
       "intervalo": "20-30%",
@@ -1026,15 +1026,15 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 79,
-      "previsto": 0.4621,
-      "observado": 0.4177
+      "n": 80,
+      "previsto": 0.4622,
+      "observado": 0.4125
      },
      {
       "intervalo": "50-60%",
-      "n": 79,
-      "previsto": 0.5379,
-      "observado": 0.5823
+      "n": 80,
+      "previsto": 0.5378,
+      "observado": 0.5875
      },
      {
       "intervalo": "60-70%",
@@ -1051,10 +1051,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.70054,
-    "brier": 0.50614,
-    "erro_calibracao": 0.06157,
+    "n": 97,
+    "log_loss": 0.69829,
+    "brier": 0.50394,
+    "erro_calibracao": 0.06487,
     "calibracao": [
      {
       "intervalo": "20-30%",
@@ -1064,9 +1064,9 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 23,
-      "previsto": 0.3685,
-      "observado": 0.3478
+      "n": 24,
+      "previsto": 0.3691,
+      "observado": 0.3333
      },
      {
       "intervalo": "40-50%",
@@ -1082,9 +1082,9 @@
      },
      {
       "intervalo": "60-70%",
-      "n": 23,
-      "previsto": 0.6315,
-      "observado": 0.6522
+      "n": 24,
+      "previsto": 0.6309,
+      "observado": 0.6667
      },
      {
       "intervalo": "70-80%",
@@ -1096,10 +1096,10 @@
    }
   },
   "btts_2p": {
-   "n": 179,
-   "log_loss": 0.60213,
-   "brier": 0.41224,
-   "erro_calibracao": 0.02035,
+   "n": 180,
+   "log_loss": 0.60011,
+   "brier": 0.41045,
+   "erro_calibracao": 0.01905,
    "calibracao": [
     {
      "intervalo": "10-20%",
@@ -1109,9 +1109,9 @@
     },
     {
      "intervalo": "20-30%",
-     "n": 99,
-     "previsto": 0.2534,
-     "observado": 0.2727
+     "n": 100,
+     "previsto": 0.253,
+     "observado": 0.27
     },
     {
      "intervalo": "30-40%",
@@ -1139,9 +1139,9 @@
     },
     {
      "intervalo": "70-80%",
-     "n": 99,
-     "previsto": 0.7466,
-     "observado": 0.7273
+     "n": 100,
+     "previsto": 0.747,
+     "observado": 0.73
     },
     {
      "intervalo": "80-90%",
@@ -1151,10 +1151,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.59904,
-    "brier": 0.40893,
-    "erro_calibracao": 0.05411,
+    "n": 97,
+    "log_loss": 0.5955,
+    "brier": 0.40576,
+    "erro_calibracao": 0.05123,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -1164,9 +1164,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 21,
-      "previsto": 0.2703,
-      "observado": 0.2857
+      "n": 22,
+      "previsto": 0.2683,
+      "observado": 0.2727
      },
      {
       "intervalo": "30-40%",
@@ -1194,9 +1194,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 21,
-      "previsto": 0.7297,
-      "observado": 0.7143
+      "n": 22,
+      "previsto": 0.7317,
+      "observado": 0.7273
      },
      {
       "intervalo": "80-90%",
@@ -1207,10 +1207,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.6019,
-    "brier": 0.41113,
-    "erro_calibracao": 0.02112,
+    "n": 97,
+    "log_loss": 0.59817,
+    "brier": 0.40783,
+    "erro_calibracao": 0.0187,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -1220,9 +1220,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 49,
-      "previsto": 0.2507,
-      "observado": 0.2653
+      "n": 50,
+      "previsto": 0.25,
+      "observado": 0.26
      },
      {
       "intervalo": "30-40%",
@@ -1250,9 +1250,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 49,
-      "previsto": 0.7493,
-      "observado": 0.7347
+      "n": 50,
+      "previsto": 0.75,
+      "observado": 0.74
      },
      {
       "intervalo": "80-90%",
@@ -1264,10 +1264,10 @@
    }
   },
   "1x2_jogo": {
-   "n": 179,
-   "log_loss": 0.95172,
-   "brier": 0.56287,
-   "erro_calibracao": 0.01232,
+   "n": 180,
+   "log_loss": 0.94967,
+   "brier": 0.56137,
+   "erro_calibracao": 0.01225,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -1277,15 +1277,15 @@
     },
     {
      "intervalo": "10-20%",
-     "n": 82,
-     "previsto": 0.1538,
-     "observado": 0.1585
+     "n": 83,
+     "previsto": 0.1543,
+     "observado": 0.1566
     },
     {
      "intervalo": "20-30%",
-     "n": 179,
+     "n": 180,
      "previsto": 0.2454,
-     "observado": 0.2514
+     "observado": 0.25
     },
     {
      "intervalo": "30-40%",
@@ -1301,9 +1301,9 @@
     },
     {
      "intervalo": "50-60%",
-     "n": 34,
-     "previsto": 0.5485,
-     "observado": 0.5588
+     "n": 35,
+     "previsto": 0.5488,
+     "observado": 0.5714
     },
     {
      "intervalo": "60-70%",
@@ -1331,22 +1331,22 @@
     }
    ],
    "odds_fecho": {
-    "n": 176,
-    "log_loss": 0.93443,
-    "brier": 0.55218,
-    "erro_calibracao": 0.02174,
+    "n": 177,
+    "log_loss": 0.93089,
+    "brier": 0.54969,
+    "erro_calibracao": 0.02165,
     "calibracao": [
      {
       "intervalo": "0-10%",
-      "n": 34,
-      "previsto": 0.0687,
-      "observado": 0.0588
+      "n": 35,
+      "previsto": 0.0691,
+      "observado": 0.0571
      },
      {
       "intervalo": "10-20%",
-      "n": 83,
-      "previsto": 0.1603,
-      "observado": 0.1446
+      "n": 84,
+      "previsto": 0.1606,
+      "observado": 0.1429
      },
      {
       "intervalo": "20-30%",
@@ -1380,9 +1380,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 15,
-      "previsto": 0.7504,
-      "observado": 0.7333
+      "n": 16,
+      "previsto": 0.7494,
+      "observado": 0.75
      },
      {
       "intervalo": "80-90%",
@@ -1399,10 +1399,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 176,
-    "log_loss": 0.94084,
-    "brier": 0.55511,
-    "erro_calibracao": 0.01139,
+    "n": 177,
+    "log_loss": 0.93882,
+    "brier": 0.55364,
+    "erro_calibracao": 0.01205,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -1412,15 +1412,15 @@
      },
      {
       "intervalo": "10-20%",
-      "n": 81,
-      "previsto": 0.1544,
-      "observado": 0.1481
+      "n": 82,
+      "previsto": 0.1549,
+      "observado": 0.1463
      },
      {
       "intervalo": "20-30%",
-      "n": 176,
+      "n": 177,
       "previsto": 0.245,
-      "observado": 0.25
+      "observado": 0.2486
      },
      {
       "intervalo": "30-40%",
@@ -1436,9 +1436,9 @@
      },
      {
       "intervalo": "50-60%",
-      "n": 34,
-      "previsto": 0.5485,
-      "observado": 0.5588
+      "n": 35,
+      "previsto": 0.5488,
+      "observado": 0.5714
      },
      {
       "intervalo": "60-70%",
@@ -1468,10 +1468,10 @@
    }
   },
   "ou2.5_jogo": {
-   "n": 179,
-   "log_loss": 0.6416,
-   "brier": 0.45026,
-   "erro_calibracao": 0.04822,
+   "n": 180,
+   "log_loss": 0.64123,
+   "brier": 0.44988,
+   "erro_calibracao": 0.05038,
    "calibracao": [
     {
      "intervalo": "10-20%",
@@ -1493,15 +1493,15 @@
     },
     {
      "intervalo": "40-50%",
-     "n": 91,
-     "previsto": 0.4534,
-     "observado": 0.4396
+     "n": 92,
+     "previsto": 0.4533,
+     "observado": 0.4348
     },
     {
      "intervalo": "50-60%",
-     "n": 91,
-     "previsto": 0.5466,
-     "observado": 0.5604
+     "n": 92,
+     "previsto": 0.5467,
+     "observado": 0.5652
     },
     {
      "intervalo": "60-70%",
@@ -1523,10 +1523,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 176,
-    "log_loss": 0.64375,
-    "brier": 0.45297,
-    "erro_calibracao": 0.04701,
+    "n": 177,
+    "log_loss": 0.64427,
+    "brier": 0.45348,
+    "erro_calibracao": 0.0438,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -1548,15 +1548,15 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 89,
-      "previsto": 0.4543,
-      "observado": 0.382
+      "n": 90,
+      "previsto": 0.4546,
+      "observado": 0.3889
      },
      {
       "intervalo": "50-60%",
-      "n": 89,
-      "previsto": 0.5457,
-      "observado": 0.618
+      "n": 90,
+      "previsto": 0.5454,
+      "observado": 0.6111
      },
      {
       "intervalo": "60-70%",
@@ -1579,10 +1579,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 176,
-    "log_loss": 0.64164,
-    "brier": 0.45008,
-    "erro_calibracao": 0.05667,
+    "n": 177,
+    "log_loss": 0.64126,
+    "brier": 0.4497,
+    "erro_calibracao": 0.05882,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -1604,15 +1604,15 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 90,
-      "previsto": 0.4533,
-      "observado": 0.4333
+      "n": 91,
+      "previsto": 0.4531,
+      "observado": 0.4286
      },
      {
       "intervalo": "50-60%",
-      "n": 90,
-      "previsto": 0.5467,
-      "observado": 0.5667
+      "n": 91,
+      "previsto": 0.5469,
+      "observado": 0.5714
      },
      {
       "intervalo": "60-70%",
@@ -1636,10 +1636,10 @@
    }
   },
   "btts_jogo": {
-   "n": 179,
-   "log_loss": 0.67062,
-   "brier": 0.47858,
-   "erro_calibracao": 0.04685,
+   "n": 180,
+   "log_loss": 0.6702,
+   "brier": 0.47815,
+   "erro_calibracao": 0.0441,
    "calibracao": [
     {
      "intervalo": "20-30%",
@@ -1655,15 +1655,15 @@
     },
     {
      "intervalo": "40-50%",
-     "n": 126,
+     "n": 127,
      "previsto": 0.4562,
-     "observado": 0.5079
+     "observado": 0.5039
     },
     {
      "intervalo": "50-60%",
-     "n": 126,
+     "n": 127,
      "previsto": 0.5438,
-     "observado": 0.4921
+     "observado": 0.4961
     },
     {
      "intervalo": "60-70%",
@@ -1679,10 +1679,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.66799,
-    "brier": 0.47577,
-    "erro_calibracao": 0.03544,
+    "n": 97,
+    "log_loss": 0.66666,
+    "brier": 0.47445,
+    "erro_calibracao": 0.03423,
     "calibracao": [
      {
       "intervalo": "20-30%",
@@ -1698,15 +1698,15 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 60,
-      "previsto": 0.4458,
-      "observado": 0.45
+      "n": 61,
+      "previsto": 0.4454,
+      "observado": 0.4426
      },
      {
       "intervalo": "50-60%",
-      "n": 60,
-      "previsto": 0.5542,
-      "observado": 0.55
+      "n": 61,
+      "previsto": 0.5546,
+      "observado": 0.5574
      },
      {
       "intervalo": "60-70%",
@@ -1723,10 +1723,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.66268,
-    "brier": 0.47126,
-    "erro_calibracao": 0.03798,
+    "n": 97,
+    "log_loss": 0.66197,
+    "brier": 0.47054,
+    "erro_calibracao": 0.03297,
     "calibracao": [
      {
       "intervalo": "20-30%",
@@ -1742,15 +1742,15 @@
      },
      {
       "intervalo": "40-50%",
-      "n": 66,
-      "previsto": 0.4525,
-      "observado": 0.4848
+      "n": 67,
+      "previsto": 0.4524,
+      "observado": 0.4776
      },
      {
       "intervalo": "50-60%",
-      "n": 66,
-      "previsto": 0.5475,
-      "observado": 0.5152
+      "n": 67,
+      "previsto": 0.5476,
+      "observado": 0.5224
      },
      {
       "intervalo": "60-70%",
@@ -1768,10 +1768,10 @@
    }
   },
   "ou1.5_jogo": {
-   "n": 179,
-   "log_loss": 0.44938,
-   "brier": 0.28192,
-   "erro_calibracao": 0.03379,
+   "n": 180,
+   "log_loss": 0.45353,
+   "brier": 0.28576,
+   "erro_calibracao": 0.03412,
    "calibracao": [
     {
      "intervalo": "0-10%",
@@ -1793,9 +1793,9 @@
     },
     {
      "intervalo": "30-40%",
-     "n": 19,
-     "previsto": 0.3317,
-     "observado": 0.3158
+     "n": 20,
+     "previsto": 0.3302,
+     "observado": 0.35
     },
     {
      "intervalo": "40-50%",
@@ -1811,9 +1811,9 @@
     },
     {
      "intervalo": "60-70%",
-     "n": 19,
-     "previsto": 0.6683,
-     "observado": 0.6842
+     "n": 20,
+     "previsto": 0.6698,
+     "observado": 0.65
     },
     {
      "intervalo": "70-80%",
@@ -1835,10 +1835,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.49278,
-    "brier": 0.31513,
-    "erro_calibracao": 0.02233,
+    "n": 97,
+    "log_loss": 0.50181,
+    "brier": 0.32335,
+    "erro_calibracao": 0.027,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -1854,9 +1854,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 39,
-      "previsto": 0.2342,
-      "observado": 0.2308
+      "n": 40,
+      "previsto": 0.2347,
+      "observado": 0.25
      },
      {
       "intervalo": "30-40%",
@@ -1872,9 +1872,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 39,
-      "previsto": 0.7658,
-      "observado": 0.7692
+      "n": 40,
+      "previsto": 0.7653,
+      "observado": 0.75
      },
      {
       "intervalo": "80-90%",
@@ -1891,10 +1891,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.48138,
-    "brier": 0.30821,
-    "erro_calibracao": 0.02752,
+    "n": 97,
+    "log_loss": 0.48875,
+    "brier": 0.31507,
+    "erro_calibracao": 0.03443,
     "calibracao": [
      {
       "intervalo": "0-10%",
@@ -1916,15 +1916,15 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 8,
-      "previsto": 0.3398,
-      "observado": 0.375
+      "n": 9,
+      "previsto": 0.3356,
+      "observado": 0.4444
      },
      {
       "intervalo": "60-70%",
-      "n": 8,
-      "previsto": 0.6602,
-      "observado": 0.625
+      "n": 9,
+      "previsto": 0.6644,
+      "observado": 0.5556
      },
      {
       "intervalo": "70-80%",
@@ -1948,10 +1948,10 @@
    }
   },
   "ou3.5_jogo": {
-   "n": 179,
-   "log_loss": 0.6522,
-   "brier": 0.4599,
-   "erro_calibracao": 0.08745,
+   "n": 180,
+   "log_loss": 0.65001,
+   "brier": 0.45792,
+   "erro_calibracao": 0.08822,
    "calibracao": [
     {
      "intervalo": "10-20%",
@@ -1961,9 +1961,9 @@
     },
     {
      "intervalo": "20-30%",
-     "n": 52,
-     "previsto": 0.2562,
-     "observado": 0.2308
+     "n": 53,
+     "previsto": 0.2557,
+     "observado": 0.2264
     },
     {
      "intervalo": "30-40%",
@@ -1991,9 +1991,9 @@
     },
     {
      "intervalo": "70-80%",
-     "n": 52,
-     "previsto": 0.7438,
-     "observado": 0.7692
+     "n": 53,
+     "previsto": 0.7443,
+     "observado": 0.7736
     },
     {
      "intervalo": "80-90%",
@@ -2003,10 +2003,10 @@
     }
    ],
    "odds_fecho": {
-    "n": 96,
-    "log_loss": 0.65628,
-    "brier": 0.46378,
-    "erro_calibracao": 0.03724,
+    "n": 97,
+    "log_loss": 0.65339,
+    "brier": 0.46102,
+    "erro_calibracao": 0.03363,
     "calibracao": [
      {
       "intervalo": "20-30%",
@@ -2016,9 +2016,9 @@
      },
      {
       "intervalo": "30-40%",
-      "n": 38,
-      "previsto": 0.3563,
-      "observado": 0.3947
+      "n": 39,
+      "previsto": 0.3552,
+      "observado": 0.3846
      },
      {
       "intervalo": "40-50%",
@@ -2034,9 +2034,9 @@
      },
      {
       "intervalo": "60-70%",
-      "n": 38,
-      "previsto": 0.6437,
-      "observado": 0.6053
+      "n": 39,
+      "previsto": 0.6448,
+      "observado": 0.6154
      },
      {
       "intervalo": "70-80%",
@@ -2047,10 +2047,10 @@
     ]
    },
    "modelo_mesmos_jogos": {
-    "n": 96,
-    "log_loss": 0.67632,
-    "brier": 0.48225,
-    "erro_calibracao": 0.08472,
+    "n": 97,
+    "log_loss": 0.67199,
+    "brier": 0.47833,
+    "erro_calibracao": 0.08151,
     "calibracao": [
      {
       "intervalo": "10-20%",
@@ -2060,9 +2060,9 @@
      },
      {
       "intervalo": "20-30%",
-      "n": 22,
-      "previsto": 0.2605,
-      "observado": 0.2727
+      "n": 23,
+      "previsto": 0.259,
+      "observado": 0.2609
      },
      {
       "intervalo": "30-40%",
@@ -2090,9 +2090,9 @@
      },
      {
       "intervalo": "70-80%",
-      "n": 22,
-      "previsto": 0.7395,
-      "observado": 0.7273
+      "n": 23,
+      "previsto": 0.741,
+      "observado": 0.7391
      },
      {
       "intervalo": "80-90%",
@@ -2106,22 +2106,48 @@
  },
  "golos_esperados": {
   "1p": {
-   "esperado_medio": 1.356,
-   "real_medio": 1.57,
-   "erro_medio_absoluto": 0.932
+   "esperado_medio": 1.354,
+   "real_medio": 1.567,
+   "erro_medio_absoluto": 0.927
   },
   "2p": {
-   "esperado_medio": 1.705,
-   "real_medio": 1.732,
-   "erro_medio_absoluto": 1.107
+   "esperado_medio": 1.703,
+   "real_medio": 1.722,
+   "erro_medio_absoluto": 1.108
   },
   "jogo": {
-   "esperado_medio": 3.061,
-   "real_medio": 3.302,
+   "esperado_medio": 3.057,
+   "real_medio": 3.289,
    "erro_medio_absoluto": 1.486
   }
  },
  "jogos": [
+  {
+   "id": "T1-20261219-konyaspor-eyupspor",
+   "liga": "T1",
+   "data": "2026-12-19T10:30:00+00:00",
+   "casa": "Konyaspor",
+   "fora": "Eyupspor",
+   "intervalo": [
+    1,
+    0
+   ],
+   "final": [
+    1,
+    0
+   ],
+   "esperados": [
+    1.6,
+    0.82
+   ],
+   "p1x2": [
+    0.5583,
+    0.2491,
+    0.1926
+   ],
+   "acertou_1x2": true,
+   "p_resultado_real": 0.5583
+  },
   {
    "id": "I1-20261218-lecce-inter",
    "liga": "I1",
@@ -3655,32 +3681,6 @@
    ],
    "acertou_1x2": false,
    "p_resultado_real": 0.2635
-  },
-  {
-   "id": "D1-20261213-mainz-freiburg",
-   "liga": "D1",
-   "data": "2026-12-13T14:30:00+00:00",
-   "casa": "Mainz",
-   "fora": "Freiburg",
-   "intervalo": [
-    1,
-    2
-   ],
-   "final": [
-    1,
-    4
-   ],
-   "esperados": [
-    1.58,
-    1.34
-   ],
-   "p1x2": [
-    0.4289,
-    0.2519,
-    0.3193
-   ],
-   "acertou_1x2": false,
-   "p_resultado_real": 0.3193
   }
  ],
  "cantos_esperados": {
@@ -3692,38 +3692,38 @@
   }
  },
  "marcadores": {
-  "jogos": 101,
+  "jogos": 102,
   "sem_eventos": 0,
-  "jogador_jogo": 2590,
-  "marcadores_esperados": 251.8,
-  "marcadores_reais": 258,
-  "golos_jogadores": 335,
+  "jogador_jogo": 2620,
+  "marcadores_esperados": 253.9,
+  "marcadores_reais": 259,
+  "golos_jogadores": 336,
   "golos_fora_da_lista": 45,
   "jogo": {
-   "n": 2590,
-   "log_loss": 0.2918,
-   "brier": 0.08259,
-   "previsto_medio": 0.0972,
-   "observado": 0.0996,
-   "erro_calibracao": 0.004,
+   "n": 2620,
+   "log_loss": 0.29021,
+   "brier": 0.08204,
+   "previsto_medio": 0.0969,
+   "observado": 0.0989,
+   "erro_calibracao": 0.0042,
    "calibracao": [
     {
      "intervalo": "0–5%",
-     "n": 935,
+     "n": 950,
      "previsto": 0.0337,
-     "observado": 0.0374
+     "observado": 0.0368
     },
     {
      "intervalo": "5–10%",
-     "n": 784,
-     "previsto": 0.0718,
-     "observado": 0.0727
+     "n": 792,
+     "previsto": 0.0719,
+     "observado": 0.0732
     },
     {
      "intervalo": "10–15%",
-     "n": 391,
-     "previsto": 0.1221,
-     "observado": 0.1176
+     "n": 397,
+     "previsto": 0.1222,
+     "observado": 0.1159
     },
     {
      "intervalo": "15–20%",
@@ -3733,9 +3733,9 @@
     },
     {
      "intervalo": "20–30%",
-     "n": 191,
-     "previsto": 0.2421,
-     "observado": 0.2408
+     "n": 192,
+     "previsto": 0.2422,
+     "observado": 0.2396
     },
     {
      "intervalo": "30–40%",
@@ -3752,30 +3752,30 @@
    ]
   },
   "1p": {
-   "n": 2590,
-   "log_loss": 0.1716,
-   "brier": 0.04307,
-   "previsto_medio": 0.0455,
-   "observado": 0.0471,
-   "erro_calibracao": 0.0047,
+   "n": 2620,
+   "log_loss": 0.17122,
+   "brier": 0.04295,
+   "previsto_medio": 0.0454,
+   "observado": 0.0469,
+   "erro_calibracao": 0.0043,
    "calibracao": [
     {
      "intervalo": "0–5%",
-     "n": 1810,
+     "n": 1833,
      "previsto": 0.0242,
-     "observado": 0.0238
+     "observado": 0.024
     },
     {
      "intervalo": "5–10%",
-     "n": 533,
-     "previsto": 0.069,
-     "observado": 0.0713
+     "n": 539,
+     "previsto": 0.0689,
+     "observado": 0.0705
     },
     {
      "intervalo": "10–15%",
-     "n": 159,
+     "n": 160,
      "previsto": 0.1216,
-     "observado": 0.1635
+     "observado": 0.1625
     },
     {
      "intervalo": "15–20%",
@@ -3793,42 +3793,42 @@
   },
   "suficiente": true,
   "se_jogar": {
-   "n": 2020,
-   "log_loss": 0.34649,
-   "brier": 0.10204,
-   "previsto_medio": 0.1234,
-   "observado": 0.1277,
-   "erro_calibracao": 0.0066,
+   "n": 2045,
+   "log_loss": 0.34449,
+   "brier": 0.10132,
+   "previsto_medio": 0.123,
+   "observado": 0.1267,
+   "erro_calibracao": 0.0058,
    "calibracao": [
     {
      "intervalo": "0–5%",
-     "n": 380,
-     "previsto": 0.0376,
-     "observado": 0.0474
+     "n": 390,
+     "previsto": 0.0375,
+     "observado": 0.0462
     },
     {
      "intervalo": "5–10%",
-     "n": 681,
-     "previsto": 0.0718,
-     "observado": 0.0705
+     "n": 688,
+     "previsto": 0.0719,
+     "observado": 0.0712
     },
     {
      "intervalo": "10–15%",
-     "n": 390,
-     "previsto": 0.1225,
-     "observado": 0.1231
+     "n": 394,
+     "previsto": 0.1224,
+     "observado": 0.1218
     },
     {
      "intervalo": "15–20%",
-     "n": 233,
-     "previsto": 0.1729,
-     "observado": 0.176
+     "n": 235,
+     "previsto": 0.1728,
+     "observado": 0.1745
     },
     {
      "intervalo": "20–30%",
-     "n": 231,
-     "previsto": 0.2436,
-     "observado": 0.2597
+     "n": 233,
+     "previsto": 0.2435,
+     "observado": 0.2575
     },
     {
      "intervalo": "30–40%",
