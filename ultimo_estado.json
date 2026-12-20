@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-20T07:46:52+00:00",
+ "atualizado_em": "2026-12-20T13:49:21+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -94,10 +94,10 @@
   },
   "I1": {
    "treinado_ate": "2026-12-20",
-   "jogos": 1675,
+   "jogos": 1676,
    "rho": [
-    0.0436,
-    0.0575
+    0.0484,
+    0.0582
    ],
    "cantos": {
     "jogos": 1670,
@@ -146,14 +146,14 @@
   },
   "N1": {
    "treinado_ate": "2026-12-20",
-   "jogos": 1370,
+   "jogos": 1371,
    "rho": [
-    0.0068,
-    -0.0655
+    0.0097,
+    -0.0653
    ],
    "cantos": {
     "jogos": 1366,
-    "k": 12.94,
+    "k": 12.93,
     "jogos_com_partes": 146,
     "partes_proprias": true
    },
@@ -165,10 +165,10 @@
   },
   "T1": {
    "treinado_ate": "2026-12-20",
-   "jogos": 1479,
+   "jogos": 1480,
    "rho": [
-    0.0376,
-    -0.0139
+    0.0293,
+    -0.0098
    ],
    "cantos": {
     "jogos": 1474,
@@ -208,7 +208,7 @@
    "treinado_ate": "2026-12-20",
    "jogos": 1300,
    "rho": [
-    -0.1068,
+    -0.1067,
     -0.011
    ],
    "cantos": {
@@ -225,7 +225,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 7,
+  "pedidos": 3,
   "jogos_terminados": 25403,
   "jogos_consultados": 25403,
   "com_cantos": 16138,
@@ -251,15 +251,15 @@
    "erro": null
   },
   "SP1": {
-   "jogos": 6,
-   "com_odds": 6,
-   "pedidos": 6,
-   "erro": null
-  },
-  "I1": {
    "jogos": 5,
    "com_odds": 5,
    "pedidos": 5,
+   "erro": null
+  },
+  "I1": {
+   "jogos": 4,
+   "com_odds": 4,
+   "pedidos": 4,
    "erro": null
   },
   "D1": {
@@ -269,15 +269,15 @@
    "erro": null
   },
   "N1": {
-   "jogos": 5,
-   "com_odds": 5,
-   "pedidos": 5,
+   "jogos": 2,
+   "com_odds": 2,
+   "pedidos": 2,
    "erro": null
   },
   "T1": {
-   "jogos": 4,
-   "com_odds": 4,
-   "pedidos": 4,
+   "jogos": 2,
+   "com_odds": 2,
+   "pedidos": 2,
    "erro": null
   },
   "SAU": {
@@ -533,14 +533,14 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 4,
-  "atualizado": 44,
-  "congelado": 0
+  "novo": 0,
+  "atualizado": 41,
+  "congelado": 5
  },
  "avaliacao": {
-  "jogos_avaliados": 204,
-  "a_espera_de_resultado": 5,
-  "marcadores_jogos_avaliados": 126
+  "jogos_avaliados": 207,
+  "a_espera_de_resultado": 9,
+  "marcadores_jogos_avaliados": 129
  },
  "recalibracao": {
   "parametros": {
