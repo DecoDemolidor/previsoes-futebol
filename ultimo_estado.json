@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-21T08:24:01+00:00",
+ "atualizado_em": "2026-12-21T13:57:23+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -210,7 +210,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 6,
+  "pedidos": 0,
   "jogos_terminados": 25469,
   "jogos_consultados": 25469,
   "com_cantos": 16188,
@@ -277,8 +277,8 @@
     "completa": true
    },
    "D1": {
-    "paginas": 25,
-    "total": 25,
+    "paginas": 26,
+    "total": 26,
     "completa": true
    },
    "F1": {
@@ -287,8 +287,8 @@
     "completa": true
    },
    "N1": {
-    "paginas": 28,
-    "total": 28,
+    "paginas": 29,
+    "total": 29,
     "completa": true
    },
    "T1": {
@@ -342,8 +342,8 @@
     "completa": true
    },
    "L144": {
-    "paginas": 27,
-    "total": 27,
+    "paginas": 28,
+    "total": 28,
     "completa": true
    },
    "L419": {
@@ -500,8 +500,8 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 3,
-  "atualizado": 20,
+  "novo": 0,
+  "atualizado": 23,
   "congelado": 0
  },
  "avaliacao": {
