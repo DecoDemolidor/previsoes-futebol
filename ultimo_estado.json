@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-22T13:57:08+00:00",
+ "atualizado_em": "2026-12-22T19:46:13+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -200,7 +200,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 1,
+  "pedidos": 3,
   "jogos_terminados": 25483,
   "jogos_consultados": 25483,
   "com_cantos": 16199,
@@ -214,9 +214,9 @@
  },
  "recolha_odds": {
   "P1": {
-   "jogos": 8,
-   "com_odds": 8,
-   "pedidos": 8,
+   "jogos": 7,
+   "com_odds": 7,
+   "pedidos": 7,
    "erro": null
   },
   "E0": {
@@ -473,12 +473,12 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 21,
-  "congelado": 0
+  "atualizado": 20,
+  "congelado": 1
  },
  "avaliacao": {
   "jogos_avaliados": 239,
-  "a_espera_de_resultado": 9,
+  "a_espera_de_resultado": 10,
   "marcadores_jogos_avaliados": 161
  },
  "recalibracao": {
