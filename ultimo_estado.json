@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-25T08:02:21+00:00",
+ "atualizado_em": "2026-12-25T13:50:20+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -40,7 +40,7 @@
    "jogos": 1358,
    "rho": [
     -0.0231,
-    0.0397
+    0.0398
    ],
    "cantos": {
     "jogos": 1358,
@@ -200,7 +200,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 4,
+  "pedidos": 0,
   "jogos_terminados": 25498,
   "jogos_consultados": 25498,
   "com_cantos": 16204,
@@ -478,8 +478,8 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 4,
-  "atualizado": 30,
+  "novo": 0,
+  "atualizado": 34,
   "congelado": 0
  },
  "avaliacao": {
