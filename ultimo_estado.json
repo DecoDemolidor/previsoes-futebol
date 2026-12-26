@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-25T19:39:55+00:00",
+ "atualizado_em": "2026-12-26T07:51:00+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -31,12 +31,12 @@
  "avisos": [],
  "problemas": [],
  "janela": [
-  "2026-12-25",
-  "2027-01-01"
+  "2026-12-26",
+  "2027-01-02"
  ],
  "modelos": {
   "P1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1358,
    "rho": [
     -0.0231,
@@ -55,7 +55,7 @@
    }
   },
   "E0": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1680,
    "rho": [
     0.0788,
@@ -74,7 +74,7 @@
    }
   },
   "SP1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1693,
    "rho": [
     -0.034,
@@ -85,24 +85,34 @@
     "k": 14.41,
     "jogos_com_partes": 172,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1692,
+    "remates_baliza": 1692,
+    "cartoes": 1692
    }
   },
   "I1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1680,
    "rho": [
     0.0407,
-    0.0637
+    0.0638
    ],
    "cantos": {
     "jogos": 1680,
     "k": 10.62,
     "jogos_com_partes": 160,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1680,
+    "remates_baliza": 1680,
+    "cartoes": 1680
    }
   },
   "D1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1349,
    "rho": [
     -0.0314,
@@ -116,7 +126,7 @@
    }
   },
   "F1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1424,
    "rho": [
     0.0553,
@@ -127,10 +137,15 @@
     "k": 10.83,
     "jogos_com_partes": 126,
     "partes_proprias": true
+   },
+   "estatisticas": {
+    "remates": 1424,
+    "remates_baliza": 1424,
+    "cartoes": 1424
    }
   },
   "N1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1375,
    "rho": [
     0.0016,
@@ -144,7 +159,7 @@
    }
   },
   "T1": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1483,
    "rho": [
     0.0343,
@@ -158,7 +173,7 @@
    }
   },
   "europa": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 24196,
    "ligas_nacionais": 55,
    "equipas": 913,
@@ -180,7 +195,7 @@
    "historial_completo": true
   },
   "SAU": {
-   "treinado_ate": "2026-12-25",
+   "treinado_ate": "2026-12-26",
    "jogos": 1302,
    "rho": [
     -0.1069,
@@ -214,21 +229,39 @@
  },
  "recolha_odds": {
   "P1": {
-   "jogos": 7,
+   "jogos": 8,
    "com_odds": 7,
-   "pedidos": 7,
+   "pedidos": 8,
    "erro": null
   },
   "E0": {
-   "jogos": 21,
+   "jogos": 28,
    "com_odds": 20,
-   "pedidos": 21,
+   "pedidos": 28,
+   "erro": null
+  },
+  "SP1": {
+   "jogos": 4,
+   "com_odds": 4,
+   "pedidos": 4,
+   "erro": null
+  },
+  "I1": {
+   "jogos": 5,
+   "com_odds": 5,
+   "pedidos": 5,
+   "erro": null
+  },
+  "F1": {
+   "jogos": 5,
+   "com_odds": 5,
+   "pedidos": 5,
    "erro": null
   },
   "SAU": {
-   "jogos": 6,
-   "com_odds": 3,
-   "pedidos": 6,
+   "jogos": 9,
+   "com_odds": 6,
+   "pedidos": 9,
    "erro": null
   }
  },
@@ -478,7 +511,7 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 0,
+  "novo": 25,
   "atualizado": 34,
   "congelado": 0
  },
