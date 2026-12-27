@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-27T07:50:19+00:00",
+ "atualizado_em": "2026-12-27T13:43:03+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -64,7 +64,7 @@
    "cantos": {
     "jogos": 1680,
     "k": 13.41,
-    "jogos_com_partes": 160,
+    "jogos_com_partes": 167,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -174,23 +174,23 @@
   },
   "europa": {
    "treinado_ate": "2026-12-27",
-   "jogos": 24196,
+   "jogos": 24227,
    "ligas_nacionais": 55,
    "equipas": 913,
    "rho": [
-    0.0043,
-    -0.015
+    0.0046,
+    -0.0153
    ],
    "cantos": {
-    "jogos": 14903,
-    "k": 14.63,
+    "jogos": 14921,
+    "k": 14.65,
     "jogos_com_partes": 1128,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 14490,
-    "remates_baliza": 14588,
-    "cartoes": 15609
+    "remates": 14508,
+    "remates_baliza": 14606,
+    "cartoes": 15627
    },
    "historial_completo": true
   },
@@ -216,10 +216,10 @@
  },
  "recolha_cantos": {
   "pedidos": 2,
-  "jogos_terminados": 25498,
-  "jogos_consultados": 25498,
-  "com_cantos": 16204,
-  "com_remates": 15791,
+  "jogos_terminados": 25529,
+  "jogos_consultados": 25529,
+  "com_cantos": 16222,
+  "com_remates": 15809,
   "em_falta": 0,
   "erro": null,
   "partes": {
@@ -230,7 +230,7 @@
  "recolha_odds": {
   "P1": {
    "jogos": 10,
-   "com_odds": 9,
+   "com_odds": 10,
    "pedidos": 10,
    "erro": null
   },
@@ -511,8 +511,8 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 18,
-  "atualizado": 52,
+  "novo": 0,
+  "atualizado": 70,
   "congelado": 0
  },
  "avaliacao": {
