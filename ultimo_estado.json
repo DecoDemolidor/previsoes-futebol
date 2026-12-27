@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-27T13:43:03+00:00",
+ "atualizado_em": "2026-12-27T19:34:25+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -37,10 +37,10 @@
  "modelos": {
   "P1": {
    "treinado_ate": "2026-12-27",
-   "jogos": 1358,
+   "jogos": 1359,
    "rho": [
-    -0.0231,
-    0.0398
+    -0.0203,
+    0.0395
    ],
    "cantos": {
     "jogos": 1358,
@@ -56,10 +56,10 @@
   },
   "E0": {
    "treinado_ate": "2026-12-27",
-   "jogos": 1687,
+   "jogos": 1689,
    "rho": [
-    0.0895,
-    -0.0634
+    0.0906,
+    -0.0626
    ],
    "cantos": {
     "jogos": 1680,
@@ -215,7 +215,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 2,
+  "pedidos": 1,
   "jogos_terminados": 25529,
   "jogos_consultados": 25529,
   "com_cantos": 16222,
@@ -229,15 +229,15 @@
  },
  "recolha_odds": {
   "P1": {
-   "jogos": 10,
-   "com_odds": 10,
-   "pedidos": 10,
+   "jogos": 9,
+   "com_odds": 9,
+   "pedidos": 9,
    "erro": null
   },
   "E0": {
-   "jogos": 23,
-   "com_odds": 20,
-   "pedidos": 23,
+   "jogos": 20,
+   "com_odds": 17,
+   "pedidos": 20,
    "erro": null
   },
   "SP1": {
@@ -512,13 +512,13 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 70,
-  "congelado": 0
+  "atualizado": 66,
+  "congelado": 1
  },
  "avaliacao": {
-  "jogos_avaliados": 248,
-  "a_espera_de_resultado": 9,
-  "marcadores_jogos_avaliados": 170
+  "jogos_avaliados": 251,
+  "a_espera_de_resultado": 10,
+  "marcadores_jogos_avaliados": 173
  },
  "recalibracao": {
   "parametros": {
