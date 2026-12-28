@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-28T08:27:17+00:00",
+ "atualizado_em": "2026-12-28T14:00:05+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -45,7 +45,7 @@
    "cantos": {
     "jogos": 1358,
     "k": 12.72,
-    "jogos_com_partes": 134,
+    "jogos_com_partes": 135,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -64,7 +64,7 @@
    "cantos": {
     "jogos": 1680,
     "k": 13.41,
-    "jogos_com_partes": 167,
+    "jogos_com_partes": 170,
     "partes_proprias": true
    },
    "estatisticas": {
@@ -174,23 +174,23 @@
   },
   "europa": {
    "treinado_ate": "2026-12-28",
-   "jogos": 24227,
+   "jogos": 24239,
    "ligas_nacionais": 55,
    "equipas": 913,
    "rho": [
-    0.0046,
-    -0.0153
+    0.0039,
+    -0.0147
    ],
    "cantos": {
-    "jogos": 14921,
-    "k": 14.65,
+    "jogos": 14931,
+    "k": 14.66,
     "jogos_com_partes": 1128,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 14508,
-    "remates_baliza": 14606,
-    "cartoes": 15627
+    "remates": 14518,
+    "remates_baliza": 14616,
+    "cartoes": 15639
    },
    "historial_completo": true
   },
@@ -198,7 +198,7 @@
    "treinado_ate": "2026-12-28",
    "jogos": 1302,
    "rho": [
-    -0.1069,
+    -0.1068,
     -0.0082
    ],
    "cantos": {
@@ -215,11 +215,11 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 2,
-  "jogos_terminados": 25529,
-  "jogos_consultados": 25529,
-  "com_cantos": 16222,
-  "com_remates": 15809,
+  "pedidos": 1,
+  "jogos_terminados": 25541,
+  "jogos_consultados": 25541,
+  "com_cantos": 16232,
+  "com_remates": 15819,
   "em_falta": 0,
   "erro": null,
   "partes": {
@@ -511,8 +511,8 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 2,
-  "atualizado": 66,
+  "novo": 0,
+  "atualizado": 68,
   "congelado": 0
  },
  "avaliacao": {
