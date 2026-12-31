@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-31T13:56:30+00:00",
+ "atualizado_em": "2026-12-31T19:40:28+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -43,34 +43,34 @@
     0.0439
    ],
    "cantos": {
-    "jogos": 1362,
-    "k": 13.07,
+    "jogos": 1365,
+    "k": 12.5,
     "jogos_com_partes": 140,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1362,
-    "remates_baliza": 1362,
-    "cartoes": 1362
+    "remates": 1365,
+    "remates_baliza": 1365,
+    "cartoes": 1365
    }
   },
   "E0": {
    "treinado_ate": "2026-12-31",
    "jogos": 1700,
    "rho": [
-    0.0812,
-    -0.0691
+    0.0815,
+    -0.0687
    ],
    "cantos": {
-    "jogos": 1690,
-    "k": 13.4,
+    "jogos": 1700,
+    "k": 13.25,
     "jogos_com_partes": 173,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1690,
-    "remates_baliza": 1690,
-    "cartoes": 1690
+    "remates": 1700,
+    "remates_baliza": 1700,
+    "cartoes": 1700
    }
   },
   "SP1": {
@@ -196,35 +196,35 @@
   },
   "SAU": {
    "treinado_ate": "2026-12-31",
-   "jogos": 1302,
+   "jogos": 1305,
    "rho": [
-    -0.1068,
-    -0.0082
+    -0.0918,
+    -0.0141
    ],
    "cantos": {
-    "jogos": 1301,
-    "k": 11.21,
-    "jogos_com_partes": 755,
+    "jogos": 1304,
+    "k": 11.17,
+    "jogos_com_partes": 758,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1301,
-    "remates_baliza": 1301,
-    "cartoes": 1301
+    "remates": 1304,
+    "remates_baliza": 1304,
+    "cartoes": 1304
    }
   }
  },
  "recolha_cantos": {
-  "pedidos": 0,
-  "jogos_terminados": 25572,
-  "jogos_consultados": 25572,
-  "com_cantos": 16256,
-  "com_remates": 15843,
+  "pedidos": 2,
+  "jogos_terminados": 25575,
+  "jogos_consultados": 25575,
+  "com_cantos": 16259,
+  "com_remates": 15846,
   "em_falta": 0,
   "erro": null,
   "partes": {
-   "jogos": 1883,
-   "pedidos": 0
+   "jogos": 1886,
+   "pedidos": 3
   }
  },
  "recolha_odds": {
@@ -259,9 +259,9 @@
    "erro": null
   },
   "SAU": {
-   "jogos": 11,
-   "com_odds": 8,
-   "pedidos": 11,
+   "jogos": 9,
+   "com_odds": 6,
+   "pedidos": 9,
    "erro": null
   }
  },
@@ -512,13 +512,13 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 74,
+  "atualizado": 72,
   "congelado": 0
  },
  "avaliacao": {
-  "jogos_avaliados": 267,
-  "a_espera_de_resultado": 11,
-  "marcadores_jogos_avaliados": 189
+  "jogos_avaliados": 270,
+  "a_espera_de_resultado": 10,
+  "marcadores_jogos_avaliados": 192
  },
  "recalibracao": {
   "parametros": {
