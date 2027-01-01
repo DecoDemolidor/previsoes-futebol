@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2027-01-01T13:53:17+00:00",
+ "atualizado_em": "2027-01-01T19:41:09+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -206,35 +206,35 @@
   },
   "SAU": {
    "treinado_ate": "2027-01-01",
-   "jogos": 1305,
+   "jogos": 1308,
    "rho": [
-    -0.0918,
-    -0.014
+    -0.0924,
+    -0.0296
    ],
    "cantos": {
-    "jogos": 1304,
-    "k": 11.17,
-    "jogos_com_partes": 758,
+    "jogos": 1307,
+    "k": 10.88,
+    "jogos_com_partes": 761,
     "partes_proprias": true
    },
    "estatisticas": {
-    "remates": 1304,
-    "remates_baliza": 1304,
-    "cartoes": 1304
+    "remates": 1307,
+    "remates_baliza": 1307,
+    "cartoes": 1307
    }
   }
  },
  "recolha_cantos": {
-  "pedidos": 0,
-  "jogos_terminados": 25587,
-  "jogos_consultados": 25587,
-  "com_cantos": 16267,
-  "com_remates": 15854,
+  "pedidos": 2,
+  "jogos_terminados": 25590,
+  "jogos_consultados": 25590,
+  "com_cantos": 16270,
+  "com_remates": 15857,
   "em_falta": 0,
   "erro": null,
   "partes": {
-   "jogos": 1886,
-   "pedidos": 0
+   "jogos": 1889,
+   "pedidos": 3
   }
  },
  "recolha_odds": {
@@ -281,9 +281,9 @@
    "erro": null
   },
   "SAU": {
-   "jogos": 11,
-   "com_odds": 6,
-   "pedidos": 11,
+   "jogos": 9,
+   "com_odds": 5,
+   "pedidos": 9,
    "erro": null
   }
  },
@@ -534,13 +534,13 @@
  },
  "registo": {
   "novo": 0,
-  "atualizado": 77,
+  "atualizado": 75,
   "congelado": 0
  },
  "avaliacao": {
-  "jogos_avaliados": 270,
-  "a_espera_de_resultado": 11,
-  "marcadores_jogos_avaliados": 192
+  "jogos_avaliados": 273,
+  "a_espera_de_resultado": 10,
+  "marcadores_jogos_avaliados": 195
  },
  "recalibracao": {
   "parametros": {
