@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2027-01-01T08:10:00+00:00",
+ "atualizado_em": "2027-01-01T13:53:17+00:00",
  "estado": "ok",
  "fontes": {
   "football-data.co.uk (resultados)": {
@@ -59,7 +59,7 @@
    "jogos": 1700,
    "rho": [
     0.0815,
-    -0.0687
+    -0.0686
    ],
    "cantos": {
     "jogos": 1700,
@@ -225,7 +225,7 @@
   }
  },
  "recolha_cantos": {
-  "pedidos": 2,
+  "pedidos": 0,
   "jogos_terminados": 25587,
   "jogos_consultados": 25587,
   "com_cantos": 16267,
@@ -281,9 +281,9 @@
    "erro": null
   },
   "SAU": {
-   "jogos": 12,
+   "jogos": 11,
    "com_odds": 6,
-   "pedidos": 12,
+   "pedidos": 11,
    "erro": null
   }
  },
@@ -533,13 +533,13 @@
   "pedidos_disponiveis": 600
  },
  "registo": {
-  "novo": 6,
-  "atualizado": 72,
+  "novo": 0,
+  "atualizado": 77,
   "congelado": 0
  },
  "avaliacao": {
   "jogos_avaliados": 270,
-  "a_espera_de_resultado": 10,
+  "a_espera_de_resultado": 11,
   "marcadores_jogos_avaliados": 192
  },
  "recalibracao": {
